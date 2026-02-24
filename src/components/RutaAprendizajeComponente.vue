@@ -52,7 +52,7 @@
               type="button"
             >
               <span class="seg-label">Semestre {{ s.num }}</span>
-              <span class="seg-count">{{ conteoPorSemestre(s.key) }}</span>
+             
             </button>
           </div>
 
@@ -271,12 +271,19 @@ export default {
       modalGuardados: false,
       materiaGuardados: null,
 
+
+      //Es enecesario cargar los semestres para que identifique cuantos existe
+      //y automaticamente se eactualiza en el frontEnd
       semestres: [
         { key: "PRIMERO", num: 1 },
         { key: "SEGUNDO", num: 2 },
         { key: "TERCERO", num: 3 },
         { key: "CUARTO", num: 4 },
         { key: "QUINTO", num: 5 },
+        { key: "SEXTO", num: 6 },
+        { key: "SEPTIMO", num: 7 },
+        { key: "OCTAVO", num: 8 },
+        { key: "NOVENO", num: 9 },
       ],
     };
   },

@@ -26,7 +26,7 @@
     </div>
 
     <!-- Chat -->
-    <div class="chat-container">
+    <div class="chat-container" ref="chatContainer">
       <div
         v-for="(msg, index) in chatHistory"
         :key="index"
@@ -44,18 +44,19 @@
           ]"
           style="display:inline-block; width:fit-content; max-width:75%; text-align:left; padding:10px 12px; border-radius:14px;"
         >
+          <!-- ✅ Loading progresivo tipo chatbot -->
+          <div v-if="msg.pending" class="typing">
+            <span class="typing-text">Pensando</span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+
+          <!-- ✅ Mensaje normal -->
           <div
+            v-else
             style="line-height:1.35; word-break:break-word;"
-            v-html="((msg.text || '')
-              .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-              .replace(/\r\n/g,'\n')
-              .replace(/\*\*(Para[^*]+)\*\*/g,'<br><br><strong>$1</strong>')
-              .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-              .replace(/(^|\\s)(\\d+)\\.\\s+/g,'$1<br>$2. ')
-              .replace(/\\n/g,'<br>')
-              .replace(/^(<br>\\s*)+/,'')
-              .replace(/(<br>\\s*){3,}/g,'<br><br>')
-            )"
+            v-html="formatText(msg.text || '')"
           ></div>
         </div>
       </div>
@@ -77,7 +78,7 @@ export default {
 
   data() {
     return {
-      storageKey: "ollamaChatHistory", // se setea en mounted() según usuario
+      storageKey: "ollamaChatHistory",
       query: "",
       chatHistory: [],
       loading: false,
@@ -93,7 +94,7 @@ export default {
 
     this.storageKey = id ? `ollamaChatHistory_${id}` : "ollamaChatHistory";
 
-    // ✅ Cargar SOLO desde la key correcta (NO duplicar)
+    // ✅ Cargar SOLO desde la key correcta
     try {
       const raw = localStorage.getItem(this.storageKey);
       this.chatHistory = raw ? JSON.parse(raw) : [];
@@ -101,21 +102,50 @@ export default {
       console.error("Error cargando historial:", e);
       this.chatHistory = [];
     }
+
+    // ✅ Si quedó un pending guardado por algún cierre inesperado, lo apagamos
+    this.chatHistory = this.chatHistory.map(m => ({ ...m, pending: false }));
+
+    this.$nextTick(() => this.scrollToBottom());
   },
 
   methods: {
-    async generarRespuesta() {
-      if (!this.query.trim()) return;
+    formatText(text) {
+      // ✅ Mantiene tu formato actual (sanitiza + negritas + saltos)
+      return (text || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\r\n/g, "\n")
+        .replace(/\*\*(Para[^*]+)\*\*/g, "<br><br><strong>$1</strong>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|\s)(\d+)\.\s+/g, "$1<br>$2. ")
+        .replace(/\n/g, "<br>")
+        .replace(/^(<br>\s*)+/, "")
+        .replace(/(<br>\s*){3,}/g, "<br><br>");
+    },
 
-      // ✅ guarda el texto antes de limpiar
+    scrollToBottom() {
+      const el = this.$refs.chatContainer;
+      if (!el) return;
+      el.scrollTop = el.scrollHeight;
+    },
+
+    async generarRespuesta() {
+      if (!this.query.trim() || this.loading) return;
+
       const prompt = this.query.trim();
 
-      // añade mensaje del usuario
+      // Mensaje del usuario
       this.chatHistory.push({ from: "user", text: prompt });
       this._persistHistory();
 
+      // ✅ Mensaje placeholder del bot (loading progresivo)
+      const pendingIndex = this.chatHistory.length;
+      this.chatHistory.push({ from: "bot", text: "", pending: true });
       this.loading = true;
       this.error = "";
+      this.query = "";
+
+      this.$nextTick(() => this.scrollToBottom());
 
       try {
         let responseText = await enviarMensajeFachada(
@@ -127,29 +157,34 @@ export default {
           responseText = "Sin respuesta del servidor. Verifica que el backend esté activo.";
         }
 
-        this.chatHistory.push({ from: "bot", text: responseText });
+        // ✅ Reemplaza el mensaje pending por el texto final
+        this.chatHistory[pendingIndex].text = responseText;
+        this.chatHistory[pendingIndex].pending = false;
+
         this._persistHistory();
+        this.$nextTick(() => this.scrollToBottom());
       } catch (err) {
         console.error("Error generando respuesta:", err);
         this.error = `Error: ${err?.message || "Sin respuesta del servidor"}`;
 
-        this.chatHistory.push({ from: "bot", text: "Error al conectar con el backend." });
+        // ✅ Reemplaza pending por error del bot
+        this.chatHistory[pendingIndex].text = "Error al conectar con el backend.";
+        this.chatHistory[pendingIndex].pending = false;
+
         this._persistHistory();
+        this.$nextTick(() => this.scrollToBottom());
       } finally {
         this.loading = false;
-        this.query = "";
       }
     },
 
     limpiarChat() {
       this.chatHistory = [];
-      // ✅ borra el chat SOLO del usuario actual
       localStorage.removeItem(this.storageKey);
     },
 
     _persistHistory() {
       try {
-        // ✅ guarda el chat SOLO del usuario actual
         localStorage.setItem(this.storageKey, JSON.stringify(this.chatHistory));
       } catch (e) {
         console.error("Error guardando historial:", e);
@@ -191,12 +226,6 @@ export default {
   border-radius: 12px;
   padding: 1rem;
   background-color: #f9fafb;
-}
-
-.message {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
 }
 
 .message-bubble {
@@ -292,76 +321,52 @@ export default {
   font-size: 0.9rem;
 }
 
+/* ✅ Animación “escribiendo…” */
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.typing-text {
+  font-weight: 600;
+  color: #374151;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6b7280;
+  opacity: 0.5;
+  animation: bounce 1.1s infinite ease-in-out;
+}
+
+.dot:nth-child(2) { animation-delay: 0.15s; }
+.dot:nth-child(3) { animation-delay: 0.3s; }
+.dot:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
 @media (max-width: 768px) {
-  .ollama-component {
-    padding: 1.25rem;
-  }
-
-  .input-group {
-    gap: 0.5rem;
-  }
-
-  .input-group input {
-    min-width: 150px;
-    font-size: 0.9rem;
-    padding: 0.6rem 0.75rem;
-  }
-
-  .input-group button {
-    padding: 0.6rem 1rem;
-    font-size: 0.85rem;
-  }
-
-  .chat-container {
-    max-height: 280px;
-    padding: 0.75rem;
-  }
-
-  .message-bubble {
-    max-width: 90%;
-    padding: 8px 10px;
-    font-size: 0.9rem;
-  }
+  .ollama-component { padding: 1.25rem; }
+  .input-group { gap: 0.5rem; }
+  .input-group input { min-width: 150px; font-size: 0.9rem; padding: 0.6rem 0.75rem; }
+  .input-group button { padding: 0.6rem 1rem; font-size: 0.85rem; }
+  .chat-container { max-height: 280px; padding: 0.75rem; }
+  .message-bubble { max-width: 90%; padding: 8px 10px; font-size: 0.9rem; }
 }
 
 @media (max-width: 480px) {
-  .ollama-component {
-    padding: 1rem;
-  }
-
-  .ollama-component h2 {
-    font-size: 1rem;
-  }
-
-  .input-group {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .input-group input {
-    width: 100%;
-    min-width: unset;
-    font-size: 0.9rem;
-  }
-
-  .input-group button {
-    width: 100%;
-  }
-
-  .btn-clear {
-    width: 100%;
-  }
-
-  .chat-container {
-    max-height: 200px;
-    padding: 0.5rem;
-    border-radius: 8px;
-  }
-
-  .message-bubble {
-    max-width: 95%;
-    padding: 8px;
-    font-size: 0.85rem;
-  }
+  .ollama-component { padding: 1rem; }
+  .ollama-component h2 { font-size: 1rem; }
+  .input-group { flex-direction: column; gap: 0.5rem; }
+  .input-group input { width: 100%; min-width: unset; font-size: 0.9rem; }
+  .input-group button, .btn-clear { width: 100%; }
+  .chat-container { max-height: 200px; padding: 0.5rem; border-radius: 8px; }
+  .message-bubble { max-width: 95%; padding: 8px; font-size: 0.85rem; }
 }
 </style>
