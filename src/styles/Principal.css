@@ -1,0 +1,513 @@
+/* ====== LAYOUT ====== */
+.principal-page {
+  position: relative;
+}
+
+.page-wrap {
+  transition: margin-left 0.25s ease;
+}
+
+/* Empuje a la derecha SOLO desktop */
+@media (min-width: 1024px) {
+  .page-wrap.with-sidebar {
+    margin-left: 280px;
+  }
+}
+
+/* ====== BOTÓN MENÚ ====== */
+.menu-btn {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 4000;
+  border: none;
+  cursor: pointer;
+  font-size: 22px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0f2a3b;
+  color: #fff;
+}
+
+/* ====== OVERLAY ====== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 2000;
+}
+
+/* ====== SIDEBAR ====== */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 280px;
+  background: #243746;
+  z-index: 3000;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  padding-top: 70px;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.menu-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-content a {
+  color: #fff;
+  text-decoration: none;
+  padding: 14px 18px;
+  font-size: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.menu-content a:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.menu-content a.router-link-active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 82vw;
+    max-width: 320px;
+  }
+}
+
+/* ====== TU HOME ====== */
+.home-container {
+  min-height: auto;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, #f9fafb 0%, #eef2ff 35%, #e0f2fe 70%, #f9fafb 100%);
+  color: #0f172a;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ====== OLLAMA SECTION (FOOTER) ====== */
+.ollama-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  width: 100%;
+}
+
+.home-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.home-header h1 {
+  font-size: clamp(2.2rem, 3vw, 3rem);
+  font-weight: 800;
+  margin: 0 0 0.75rem;
+  background: linear-gradient(90deg, #1d4ed8, #0ea5e9);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+.buscador-section {
+  margin-bottom: 1.75rem;
+}
+
+/* ========================================================= */
+/* ====== BUSCADOR + BOTÓN RUTA DE APRENDIZAJE ====== */
+/* ========================================================= */
+
+.buscador-section {
+  margin-bottom: 1.75rem;
+}
+
+/* Contenedor general */
+.buscador-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Barra blanca */
+.buscador-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: #ffffff;
+  padding: 0.6rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+  flex: 1;
+}
+
+/* Input */
+.buscador-bar input[type="text"] {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  background-color: transparent;
+  color: #0f172a;
+}
+
+.buscador-bar input::placeholder {
+  color: #9ca3af;
+}
+
+/* ====== BOTONES (Buscar + Ruta) ====== */
+
+.buscador-bar button,
+.btn-ruta {
+  border: none;
+  outline: none;
+  padding: 0.60rem 1.4rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+
+  transition: transform 0.15s ease,
+              box-shadow 0.15s ease,
+              opacity 0.15s ease;
+
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+}
+
+/* Hover */
+.buscador-bar button:hover,
+.btn-ruta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
+}
+
+/* Disabled */
+.buscador-bar button:disabled {
+  opacity: 0.7;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ========================================================= */
+/* ====== RESPONSIVE ====== */
+/* ========================================================= */
+
+@media (max-width: 768px) {
+
+  .buscador-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buscador-bar {
+    flex-direction: column;
+    border-radius: 1rem;
+  }
+
+  .buscador-bar input[type="text"] {
+    border-radius: 0.7rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .buscador-bar button,
+  .btn-ruta {
+    width: 100%;
+  }
+}
+
+
+/* ========================================================= */
+
+.filtros-row {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+
+.filtros-row label {
+  font-size: 0.9rem;
+  color: #4b5563;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filtros-row select {
+  min-width: 180px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5f5;
+  background-color: #ffffff;
+  font-size: 0.9rem;
+  color: #111827;
+  outline: none;
+}
+
+.estado-section {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.mensaje-error {
+  padding: 0.7rem 1rem;
+  border-radius: 0.75rem;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+.texto-vacio {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-top: 1.2rem;
+}
+
+.resultados-section {
+  margin-top: 2rem;
+}
+
+.titulo-resultados {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+/* ========================================================= */
+/* ✅ FLEX WRAP PARA EVITAR MONTAJE */
+/* ========================================================= */
+
+.lista-resultados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  align-items: stretch;
+  justify-content: center;
+}
+
+/* ✅ 3 columnas */
+.lista-resultados > li {
+  flex: 0 0 calc(33.333% - 1.066rem);
+  min-width: 0;
+}
+
+/* ✅ Ajuste tablet (2 columnas) */
+@media (max-width: 1024px) {
+  .lista-resultados > li {
+    flex: 0 0 calc(50% - 0.8rem);
+  }
+}
+
+/* ✅ Ajuste móvil (1 columna) */
+@media (max-width: 640px) {
+  .lista-resultados > li {
+    flex: 0 0 100%;
+  }
+}
+
+/* ====== CARD BONITA ====== */
+.card-recurso {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  padding: 1.15rem 2.20rem;
+
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+
+  backdrop-filter: blur(8px);
+
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+  min-height: 190px;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.card-recurso:hover {
+  transform: translateY(-4px);
+  border-color: rgba(96, 165, 250, 0.9);
+  box-shadow:
+    0 18px 45px rgba(15, 23, 42, 0.14),
+    0 2px 0 rgba(255, 255, 255, 0.7) inset;
+}
+
+/* ====== HEADER DE CARD (título + like) ====== */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+/* ✅ Título a 2 líneas (uniforme) */
+.recurso-titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ✅ Meta se mantiene compacta */
+.recurso-meta {
+  margin: 0.25rem 0 0.55rem;
+  font-size: 0.82rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* (si en algún momento usas resumen, esto evita que estire) */
+.recurso-resumen {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  color: #334155;
+  line-height: 1.45;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ====== BOTÓN LIKE ====== */
+.btn-favorito {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(248, 250, 252, 0.9);
+  border-radius: 999px;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-favorito:hover {
+  transform: translateY(-1px);
+  border-color: rgba(96, 165, 250, 0.9);
+  background: #eff6ff;
+}
+
+.btn-favorito.activo {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* ====== ACCIONES ====== */
+.recurso-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+
+  margin-top: auto;
+}
+
+.recurso-acciones button {
+  border: none;
+  outline: none;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  background: rgba(239, 246, 255, 0.9);
+  color: #1d4ed8;
+  border: 1px solid rgba(129, 140, 248, 0.6);
+
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.recurso-acciones button:hover {
+  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px rgba(37, 99, 235, 0.25);
+}
+
+/* ========================================================= */
+/* ✅ Responsive */
+/* ========================================================= */
+@media (max-width: 768px) {
+  .home-container {
+    padding: 2rem 1rem 3rem;
+  }
+
+  .ollama-section {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+  }
+
+  .home-header h1 {
+    font-size: 2rem;
+  }
+
+  .filtros-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filtros-row select {
+    width: 100%;
+  }
+
+  /* ✅ buscador en móvil: baja a columna */
+  .buscador-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buscador-actions {
+    width: 100%;
+  }
+
+  .btn-buscar,
+  .btn-ruta {
+    width: 100%;
+  }
+
+
+
+  /*Para los botones buscar y ruta del buscador */
+
+  
+}
