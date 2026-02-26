@@ -93,3 +93,12 @@ export const obtenerRecursosPorMateriaFachada = async (materiaId) =>
   await obtenerRecursosPorMateria(materiaId);
 
 export const guardarRecursoFachada = async (recurso) => await guardarRecurso(recurso);
+
+
+// ✅ Obtener recurso por ID (para Casillero / Ruta)
+const obtenerRecursoPorId = async (id) => {
+  const { data } = await api.get(`/${Number(id)}`);
+  return data;
+};
+
+export const obtenerRecursoPorIdFachada = async (id) => await obtenerRecursoPorId(id);

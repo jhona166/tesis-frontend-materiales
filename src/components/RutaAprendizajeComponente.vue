@@ -7,13 +7,13 @@
     <div v-if="menuAbierto" class="overlay" @click="cerrarMenu"></div>
 
     <!-- Sidebar -->
-    <aside :class="['sidebar', { open: menuAbierto }]">
+    <aside :class="['sidebar', { open: menuAbierto }]" aria-label="Menú lateral">
       <nav class="menu-content">
-        <router-link to="/home" @click="cerrarMenu">Inicio</router-link>
-        <router-link to="/ruta-aprendizaje" @click="cerrarMenu">Ruta de aprendizaje</router-link>
-        <router-link to="/proyectos" @click="cerrarMenu">Proyectos</router-link>
-        <router-link to="/servicios" @click="cerrarMenu">Servicios</router-link>
-        <router-link to="/contacto" @click="cerrarMenu">Contacto</router-link>
+        <router-link to="/home">Inicio</router-link>
+        <router-link to="/ruta-aprendizaje">Ruta de aprendizaje</router-link>
+        <router-link to="/historial">Historial</router-link>
+        <router-link to="/informacion">Información</router-link>
+        <router-link to="/contacto">Contacto</router-link>
       </nav>
     </aside>
 
@@ -92,15 +92,7 @@
               </span>
             </div>
 
-            <!-- ✅ LISTA de guardados (por usuario y por materia) -->
-            <div class="guardados-mini" v-if="guardadosCount(m.id) > 0">
-              <p class="mini-title">Tus recursos guardados:</p>
-              <ul class="mini-list">
-                <li v-for="r in guardadosPreview(m.id)" :key="r.id">
-                  • {{ r.titulo || "Sin título" }}
-                </li>
-              </ul>
-            </div>
+         
 
             <div class="card-foot">
               <button
@@ -461,10 +453,15 @@ export default {
       return this.guardadosPorMateria(materiaId).slice(0, 2);
     },
 
-    abrirGuardadosMateria(m) {
-      this.materiaGuardados = m;
-      this.modalGuardados = true;
+abrirGuardadosMateria(m) {
+  this.$router.push({
+    path: "/casillero",
+    query: {
+      semestre: this.semestreActivo,
+      materiaId: m.id, // ✅ materiaId
     },
+  });
+},
 
     cerrarModalGuardados() {
       this.modalGuardados = false;

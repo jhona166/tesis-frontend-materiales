@@ -44,6 +44,41 @@
   margin: 1.2rem 0;
 }
 
+/* ✅ NUEVO: contenedor de grupos */
+.grupos-historial {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ✅ NUEVO: bloque de cada fecha */
+.grupo-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* ✅ NUEVO: encabezado de fecha */
+.fecha-encabezado {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 14px;
+
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-transform: capitalize;
+
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.65) inset;
+
+  backdrop-filter: blur(8px);
+}
+
 .lista-historial {
   list-style: none;
   margin: 0;

@@ -12,6 +12,7 @@
         <router-link to="/home">Inicio</router-link>
         <router-link to="/ruta-aprendizaje">Ruta de aprendizaje</router-link>
         <router-link to="/historial">Historial</router-link>
+        <router-link to="/informacion">Información</router-link>
         <router-link to="/contacto">Contacto</router-link>
       </nav>
     </aside>
@@ -31,6 +32,7 @@
 
         <!-- BUSCADOR -->
         <section class="buscador-section">
+          <!-- fila 1: input + buscar -->
           <div class="buscador-row">
             <input
               v-model="searchText"
@@ -48,11 +50,18 @@
               >
                 {{ cargandoBusqueda || cargandoOpenAlex ? "Buscando..." : "Buscar" }}
               </button>
-
-              <button class="btn-buscar" @click="irRutaAprendizaje">
-                Ruta de aprendizaje
-              </button>
             </div>
+          </div>
+
+          <!-- ✅ fila 2: botones centrados en otro div -->
+          <div class="botonera-centrada">
+            <button class="btn-buscar" @click="irRutaAprendizaje">
+              Ruta de aprendizaje
+            </button>
+
+            <button class="btn-temas" @click="irRutaAprendizaje">
+              Temas de estudio
+            </button>
           </div>
 
           <!-- ✅ clave por usuario para reiniciar conversación -->
@@ -214,7 +223,7 @@
       </div>
     </div>
 
-    <!-- Modal: Seleccionar Semestre y Materia para guardar Paper -->
+    <!-- Modal -->
     <div v-if="modalSeleccionarMateria" class="modal-overlay" @click.self="cancelarGuardarPaper">
       <div class="modal-contenido">
         <h2>Guardando en tu Ruta de Aprendizaje</h2>
@@ -230,7 +239,6 @@
               @click="semestreSeleccionado = semestre.key"
             >
               Semestre {{ semestre.num }}
-             
             </button>
           </div>
         </div>
@@ -278,7 +286,7 @@ import { guardarRecursoFachada } from "../client/RecursoClient.js";
 import { obtenerTodosFachada } from "../client/Materias.js";
 import { obtenerRecomendacionesFachada } from "../client/RecommendationClient.js";
 import { getUsuarioSesion } from "../client/UserClient.js";
-import { guardarUserResourceFachada } from "../client/UserResourceClient.js"; // ✅ NUEVO
+import { guardarUserResourceFachada } from "../client/UserResourceClient.js";
 
 const API_BUSQUEDA_INTELIGENTE = "http://localhost:8080/api/busqueda/inteligente";
 const API_OPENALEX_PAGED = "http://localhost:8080/api/openalex/cards-paged";
@@ -310,15 +318,12 @@ export default {
       openAlexHasNext: false,
       cargandoMasOpenAlex: false,
 
-      // ✅ favoritos por usuario
       favoritosInternos: new Set(),
       favoritosExternos: new Map(),
 
-      // ✅ guardados por usuario
       savedExternos: new Set(),
       savingExternos: new Set(),
 
-      // modal guardar
       modalSeleccionarMateria: false,
       todasLasMaterias: [],
       semestreSeleccionado: null,
@@ -341,7 +346,6 @@ export default {
   },
 
   methods: {
-    // ========= keys por usuario =========
     favoritosKey() {
       return this.usuarioId ? `bibliotecaFavoritos_${this.usuarioId}` : "bibliotecaFavoritos";
     },
@@ -386,7 +390,6 @@ export default {
       }
     },
 
-    // ========= navegación/ui =========
     irRutaAprendizaje() {
       this.$router.push("/ruta-aprendizaje");
       this.menuAbierto = false;
@@ -395,7 +398,6 @@ export default {
     cerrarMenu() { this.menuAbierto = false; },
     resumenCorto(t) { return t && t.length > 220 ? t.slice(0, 220) + "..." : t; },
 
-    // ========= recomendaciones =========
     async cargarRecomendaciones() {
       try {
         if (!this.usuarioId) return;
@@ -412,7 +414,6 @@ export default {
       }
     },
 
-    // ========= historial clicks =========
     async registrarClickOpenAlex(paper, url, relevancia = 1) {
       try {
         if (!this.usuarioId) return;
@@ -473,7 +474,6 @@ export default {
       await this.cargarRecomendaciones();
     },
 
-    // ========= favoritos =========
     esFavorito(recursoId) { return this.favoritosInternos.has(recursoId); },
     toggleFavorito(recursoId) {
       if (this.favoritosInternos.has(recursoId)) this.favoritosInternos.delete(recursoId);
@@ -488,7 +488,6 @@ export default {
       this.guardarFavoritos();
     },
 
-    // ========= búsqueda =========
     async buscarInterno() {
       try {
         const params = {
@@ -572,7 +571,6 @@ export default {
       await this.cargarRecomendaciones();
     },
 
-    // ========= guardar (ruta) =========
     keyForPaper(paper) { return paper.doi || paper.title || JSON.stringify(paper); },
 
     async abrirModalGuardarPaper(paper) {
@@ -583,17 +581,6 @@ export default {
       this.materiaSeleccionada = null;
       await this.cargarMateriasDelNivel();
       this.modalSeleccionarMateria = true;
-    },
-    async guardarPaper(paper) {
-      await this.abrirModalGuardarPaper(paper);
-    },
-
-    // ✅ Logging de semestre y materia seleccionada
-    logSeleccion() {
-      console.log("Guardando paper con los siguientes datos:");
-      console.log("Usuario ID:", this.usuarioId);
-      console.log("Semestre seleccionado:", this.semestreSeleccionado);
-      console.log("Materia seleccionada:", this.materiaSeleccionada);
     },
 
     async cargarMateriasDelNivel() {
@@ -612,35 +599,14 @@ export default {
     },
 
     async confirmarGuardarPaper() {
-      if (!this.paperEnCurso) {
-        console.error("No hay un paper en curso para guardar.");
-        return;
-      }
-      if (!this.materiaSeleccionada) {
-        alert("Por favor selecciona una materia");
-        console.error("No se seleccionó una materia.");
-        return;
-      }
-      if (!this.semestreSeleccionado) {
-        alert("Por favor selecciona un semestre");
-        console.error("No se seleccionó un semestre.");
-        return;
-      }
-      if (!this.usuarioId) {
-        console.error("No se encontró un usuario válido.");
-        return;
-      }
+      if (!this.paperEnCurso || !this.materiaSeleccionada || !this.semestreSeleccionado || !this.usuarioId) return;
 
-      console.log("Semestre seleccionado:", this.semestreSeleccionado);
-      console.log("Materia seleccionada:", this.materiaSeleccionada);
-      console.log("Usuario ID:", this.usuarioId);
       this.modalSeleccionarMateria = false;
       const key = this.keyForPaper(this.paperEnCurso);
       this.savingExternos.add(key);
 
       const paper = this.paperEnCurso;
 
-      // 1) Guardar en tabla recursos
       const recursoPayload = {
         titulo: paper.title || paper.display_name || "Sin título",
         autores: (paper.authors || []).map((a) => a.display_name).join(", ") || "Autor desconocido",
@@ -656,45 +622,29 @@ export default {
         openAlexRaw: paper,
       };
 
-      console.log("Payload para guardar recurso (con valores nulos si faltan):", recursoPayload);
-
       try {
         const resp = await guardarRecursoFachada(recursoPayload);
-        console.log("Respuesta al guardar recurso:", resp);
-
-        // ✅ obtener id real devuelto por backend
         const recursoId = resp?.id ?? resp?.rec_id ?? resp?.recursoId ?? resp?.data?.id;
 
         if (!recursoId) {
-          console.error("No se recibió recursoId al guardar recurso:", resp);
           alert("No se pudo guardar (no llegó ID del recurso).");
           return;
         }
 
-        // 2) Guardar relación en usuario_recurso (RUTA)
-const userResourcePayload = {
-  usuarioId: Number(this.usuarioId),
-  recursoId: Number(recursoId),
-  semestreId: String(this.semestreSeleccionado),
-  materiaId: Number(this.materiaSeleccionada.id),
-  tipo: "RUTA",
-};
-
-        console.log("materiaid", this.materiaSeleccionada?.id);
-
-        console.log("Payload forzado para guardar relación usuario-recurso:", userResourcePayload);
+        const userResourcePayload = {
+          usuarioId: Number(this.usuarioId),
+          recursoId: Number(recursoId),
+          semestreId: String(this.semestreSeleccionado),
+          materiaId: Number(this.materiaSeleccionada.id),
+          tipo: "RUTA",
+        };
 
         const userResourceResp = await guardarUserResourceFachada(userResourcePayload);
-        console.log("Respuesta al guardar relación usuario-recurso:", userResourceResp);
-
-        // Validar respuesta del backend
         if (!userResourceResp || userResourceResp.error) {
-          console.error("Error en la respuesta al guardar relación usuario-recurso:", userResourceResp);
           alert("No se pudo guardar la relación usuario-recurso.");
           return;
         }
 
-        // UI local (solo para deshabilitar botón "Guardado")
         this.savedExternos.add(key);
         this.persistirGuardados();
 
@@ -702,7 +652,7 @@ const userResourcePayload = {
         await this.cargarRecomendaciones();
       } catch (e) {
         console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
-        alert("Ocurrió un error al guardar el recurso. Revisa la consola para más detalles.");
+        alert("Ocurrió un error al guardar el recurso. Revisa la consola.");
       } finally {
         this.savingExternos.delete(key);
         this.paperEnCurso = null;
@@ -733,7 +683,6 @@ const userResourcePayload = {
     this.usuarioId = Number(uid);
     this.rol = (u.rol || "").toString().trim().toUpperCase();
 
-    // ✅ carga por usuario
     this.cargarFavoritos();
     this.cargarGuardados();
     this.cargarRecomendaciones();
@@ -749,7 +698,7 @@ const userResourcePayload = {
 .buscador-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   width: 100%;
 }
 
@@ -769,6 +718,15 @@ const userResourcePayload = {
   flex-shrink: 0;
 }
 
+/* ✅ nuevo div centrado para Ruta/Temas */
+.botonera-centrada {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .btn-buscar {
   padding: 10px 16px;
   border-radius: 999px;
@@ -779,11 +737,25 @@ const userResourcePayload = {
   font-weight: 700;
 }
 
+
+
+.btn-temas {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+
 .btn-buscar:disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }
 
+/* Modal */
 .modal-overlay {
   position: fixed;
   top: 0;

@@ -70,6 +70,13 @@ const routes = [
     meta: { requiresAuth: true, roles: ["ESTUDIANTE", "PROFESOR"] },
   },
 
+{
+  path: "/casillero",
+  name: "Casillero",
+  component: () => import("../components/CasilleroComponente.vue"),
+},
+
+
   // ✅ fallback
   { path: "/:pathMatch(.*)*", redirect: "/login" },
 ];
