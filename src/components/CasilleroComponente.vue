@@ -1,18 +1,6 @@
 <template>
   <div class="casillero-page">
-    <button class="menu-btn" @click="toggleMenu" aria-label="Abrir menú">☰</button>
-
-    <div v-if="menuAbierto" class="overlay" @click="cerrarMenu"></div>
-
-    <aside :class="['sidebar', { open: menuAbierto }]" aria-label="Menú lateral">
-      <nav class="menu-content">
-        <router-link to="/home">Inicio</router-link>
-        <router-link to="/ruta-aprendizaje">Ruta de aprendizaje</router-link>
-        <router-link to="/historial">Historial</router-link>
-        <router-link to="/informacion">Información</router-link>
-        <router-link to="/contacto">Contacto</router-link>
-      </nav>
-    </aside>
+   
 
     <header class="casillero-header">
       <h1>Casillero</h1>

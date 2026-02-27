@@ -1,8 +1,9 @@
 import axios from "axios";
+import { getTokenSesion, cerrarSesionFachada } from "./UserClient.js";
 
 const API_BASE = "http://localhost:8080/api/user-resources";
 
-// Axios instance (opcional pero recomendado)
+// Axios instance
 const api = axios.create({
   baseURL: API_BASE,
   headers: {
@@ -11,10 +12,34 @@ const api = axios.create({
   },
 });
 
+// ✅ interceptor: agrega Authorization a esta instancia
+api.interceptors.request.use(
+  (config) => {
+    const token = getTokenSesion();
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// ✅ si da 401, limpia sesión (opcional)
+api.interceptors.response.use(
+  (resp) => resp,
+  (error) => {
+    if (error?.response?.status === 401) {
+      cerrarSesionFachada();
+    }
+    return Promise.reject(error);
+  }
+);
+
 // Helpers
 const normUpper = (v) => (v == null ? null : String(v).trim().toUpperCase());
 
-// ✅ Quita null/undefined para query params (axios no debe mandar semestreId= o materiaId=)
+// ✅ Quita null/undefined para query params
 const cleanParams = (params = {}) => {
   const out = {};
   Object.entries(params).forEach(([k, v]) => {
@@ -24,7 +49,6 @@ const cleanParams = (params = {}) => {
 };
 
 // ✅ POST correcto: backend espera UserResourceRequest
-// { usuarioId, recursoId, semestreId, materiaId, tipo }
 export const guardarUserResourceFachada = async (payload) => {
   try {
     const body = {
@@ -46,7 +70,6 @@ export const guardarUserResourceFachada = async (payload) => {
   }
 };
 
-// /api/user-resources/usuario/{usuarioId}?tipo=HISTORIAL
 export const listarPorUsuarioYTipoFachada = async (usuarioId, tipo) => {
   const { data } = await api.get(`/usuario/${Number(usuarioId)}`, {
     params: cleanParams({ tipo: tipo ? normUpper(tipo) : undefined }),
@@ -54,7 +77,6 @@ export const listarPorUsuarioYTipoFachada = async (usuarioId, tipo) => {
   return data;
 };
 
-// /api/user-resources/usuario/{usuarioId}/paged?tipo=HISTORIAL&page=0&size=12
 export const listarPorUsuarioYTipoPaginadoFachada = async (
   usuarioId,
   tipo,
@@ -71,7 +93,6 @@ export const listarPorUsuarioYTipoPaginadoFachada = async (
   return data;
 };
 
-// /api/user-resources/ruta/usuario/{usuarioId}?semestre=PRIMERO&materiaId=10
 export const listarRutaPorSemestreMateriaFachada = async (
   usuarioId,
   semestre,
@@ -86,7 +107,6 @@ export const listarRutaPorSemestreMateriaFachada = async (
   return data;
 };
 
-// DELETE /api/user-resources?usuarioId=..&recursoId=..&semestreId=..&materiaId=..&tipo=RUTA
 export const eliminarUnoFachada = async ({
   usuarioId,
   recursoId,
@@ -106,7 +126,6 @@ export const eliminarUnoFachada = async ({
   return true;
 };
 
-// DELETE /api/user-resources/usuario/{usuarioId}?tipo=HISTORIAL
 export const eliminarTodoPorTipoFachada = async (usuarioId, tipo) => {
   await api.delete(`/usuario/${Number(usuarioId)}`, {
     params: cleanParams({ tipo: normUpper(tipo) }),

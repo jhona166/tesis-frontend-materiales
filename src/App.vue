@@ -1,11 +1,12 @@
-
-
-<script setup>
-import { RouterView } from 'vue-router';
-</script>
-
 <template>
-  <RouterView />
+  <!-- ✅ Menú global -->
+  <SidebarMenu />
+
+  <!-- Pantallas -->
+  <router-view />
+
 </template>
 
-<style></style>
+<script setup>
+import SidebarMenu from "./components/SidebarMenu.vue";
+</script>

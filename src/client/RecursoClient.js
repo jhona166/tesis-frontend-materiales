@@ -1,5 +1,6 @@
 // src/client/RecursoClient.js
 import axios from "axios";
+import { getTokenSesion, cerrarSesionFachada } from "./UserClient.js";
 
 const API_BASE = "http://localhost:8080/api/recursos";
 
@@ -12,6 +13,30 @@ const api = axios.create({
   },
   timeout: 15000,
 });
+
+// ✅ interceptor: agrega Authorization a esta instancia
+api.interceptors.request.use(
+  (config) => {
+    const token = getTokenSesion();
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// ✅ si da 401, limpia sesión (opcional)
+api.interceptors.response.use(
+  (resp) => resp,
+  (error) => {
+    if (error?.response?.status === 401) {
+      cerrarSesionFachada();
+    }
+    return Promise.reject(error);
+  }
+);
 
 // Quita params vacíos (por si usas filtros)
 const cleanParams = (params = {}) => {
@@ -69,7 +94,6 @@ const obtenerRecursosPorMateria = async (materiaId) => {
 // ✅ Guardar un recurso (OpenAlex) -> JSON EN EL BODY
 const guardarRecurso = async (recurso) => {
   try {
-    // 👇 IMPORTANTE: aquí NO usamos "params"
     const response = await api.post("", recurso);
     return response.data;
   } catch (e) {
@@ -81,24 +105,16 @@ const guardarRecurso = async (recurso) => {
   }
 };
 
-// ================== FACHADAS ================== //
-export const buscarRecursosFachada = async (params) => await buscarRecursos(params);
-
-export const obtenerRecomendadosFachada = async (usuarioId) =>
-  await obtenerRecomendados(usuarioId);
-
-export const obtenerRecientesFachada = async () => await obtenerRecientes();
-
-export const obtenerRecursosPorMateriaFachada = async (materiaId) =>
-  await obtenerRecursosPorMateria(materiaId);
-
-export const guardarRecursoFachada = async (recurso) => await guardarRecurso(recurso);
-
-
 // ✅ Obtener recurso por ID (para Casillero / Ruta)
 const obtenerRecursoPorId = async (id) => {
   const { data } = await api.get(`/${Number(id)}`);
   return data;
 };
 
+// ================== FACHADAS ================== //
+export const buscarRecursosFachada = async (params) => await buscarRecursos(params);
+export const obtenerRecomendadosFachada = async (usuarioId) => await obtenerRecomendados(usuarioId);
+export const obtenerRecientesFachada = async () => await obtenerRecientes();
+export const obtenerRecursosPorMateriaFachada = async (materiaId) => await obtenerRecursosPorMateria(materiaId);
+export const guardarRecursoFachada = async (recurso) => await guardarRecurso(recurso);
 export const obtenerRecursoPorIdFachada = async (id) => await obtenerRecursoPorId(id);

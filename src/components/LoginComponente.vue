@@ -26,14 +26,9 @@
         </button>
       </div>
 
-      <label class="campo">
+    <label class="campo">
         <span class="label-text">Correo electrónico</span>
-        <input
-          v-model.trim="correo"
-          type="email"
-          placeholder="usuario@ejemplo.com"
-          autocomplete="email"
-        />
+        <input v-model.trim="correo" type="email" placeholder="usuario@ejemplo.com" />
       </label>
 
       <label class="campo">
@@ -42,7 +37,6 @@
           v-model="password"
           type="password"
           placeholder="********"
-          autocomplete="current-password"
           @keyup.enter="iniciarSesion"
         />
       </label>
@@ -65,12 +59,7 @@
 import "../styles/Login.css";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import {
-  loginFachada,
-  getUsuarioSesion,
-  getUsuarioIdSesion,
-  cerrarSesionFachada
-} from "../client/UserClient.js";
+import { loginFachada, getUsuarioSesion, cerrarSesionFachada } from "../client/UserClient.js";
 
 const router = useRouter();
 
@@ -78,20 +67,18 @@ const correo = ref("");
 const password = ref("");
 const cargando = ref(false);
 const errorMsg = ref("");
-
-// UI: lo que el usuario elige
 const rolSeleccionado = ref("ESTUDIANTE");
 
 const normalizar = (v) => (v ?? "").toString().trim().toUpperCase();
 
-// ✅ Mapea roles del backend a roles de tu UI
-// Ajusta si tu BD usa otros nombres (ej: "ALUMNO")
 const mapearRolBackendAUI = (rolBackend) => {
   const r = normalizar(rolBackend);
-  if (r === "USUARIO") return "ESTUDIANTE";   // <-- CLAVE (tu caso típico)
+  if (r === "USUARIO") return "ESTUDIANTE";
   if (r === "ESTUDIANTE") return "ESTUDIANTE";
+  if (r === "DOCENTE") return "PROFESOR";
   if (r === "PROFESOR") return "PROFESOR";
-  return r; // por si mañana agregas ADMIN, etc.
+  if (r === "ADMIN") return "ADMIN";
+  return r;
 };
 
 const iniciarSesion = async () => {
@@ -104,46 +91,27 @@ const iniciarSesion = async () => {
 
   cargando.value = true;
   try {
-    // login -> guarda en localStorage (auth_user)
     await loginFachada(correo.value, password.value);
 
     const u = getUsuarioSesion();
     const rolUI = mapearRolBackendAUI(u?.rol);
 
-    if (!rolUI) {
-      cerrarSesionFachada();
-      errorMsg.value = "No se detectó el rol del usuario. Revisa backend/UserClient.";
-      return;
-    }
-
-    // ✅ valida contra lo que eligió el usuario
+    // valida rol vs selector
     if (rolUI !== rolSeleccionado.value) {
-      // importante: cierra sesión para evitar que el guard lo deje pasar
       cerrarSesionFachada();
-
       errorMsg.value =
         rolSeleccionado.value === "ESTUDIANTE"
           ? `Tu cuenta no es de Estudiante (rol detectado: ${rolUI}).`
           : `Tu cuenta no es de Profesor (rol detectado: ${rolUI}).`;
-
       return;
     }
 
-    // ✅ Limpia el chat individual (ollama) al entrar
-    const id = getUsuarioIdSesion();
-    if (id) localStorage.removeItem(`ollamaChatHistory_${id}`);
-
-    router.push("/home");
+    // ✅ redirige por rol
+    router.push(rolUI === "PROFESOR" || rolUI === "ADMIN" ? "/profesor" : "/home");
   } catch (e) {
     console.error(e);
-
-    // si algo falla, aseguro no dejar sesión “a medias”
     cerrarSesionFachada();
-
-    errorMsg.value =
-      e?.response?.status === 401
-        ? "Correo o contraseña incorrectos."
-        : "No se pudo iniciar sesión. Verifica que el backend esté encendido.";
+    errorMsg.value = "No se pudo iniciar sesión. Verifica credenciales y backend.";
   } finally {
     cargando.value = false;
   }
@@ -171,13 +139,7 @@ const iniciarSesion = async () => {
   font-weight: 700;
   background: #e5e7eb;
   color: #0f172a;
-  transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
 }
-
-.rol-btn:hover {
-  transform: translateY(-1px);
-}
-
 .rol-btn.activo {
   background: linear-gradient(135deg, #2563eb, #0ea5e9);
   color: #fff;

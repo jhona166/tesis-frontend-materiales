@@ -1,21 +1,8 @@
 <template>
   <div class="ruta-page">
-    <!-- Botón hamburguesa -->
-    <button class="menu-btn" @click="toggleMenu" aria-label="Abrir menú">☰</button>
+    
 
-    <!-- Overlay -->
-    <div v-if="menuAbierto" class="overlay" @click="cerrarMenu"></div>
-
-    <!-- Sidebar -->
-    <aside :class="['sidebar', { open: menuAbierto }]" aria-label="Menú lateral">
-      <nav class="menu-content">
-        <router-link to="/home">Inicio</router-link>
-        <router-link to="/ruta-aprendizaje">Ruta de aprendizaje</router-link>
-        <router-link to="/historial">Historial</router-link>
-        <router-link to="/informacion">Información</router-link>
-        <router-link to="/contacto">Contacto</router-link>
-      </nav>
-    </aside>
+    
 
     <!-- Contenido -->
     <main :class="['page-wrap', { 'with-sidebar': menuAbierto }]">

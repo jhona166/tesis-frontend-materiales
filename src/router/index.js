@@ -1,3 +1,4 @@
+// src/router/index.js
 import { createRouter, createWebHistory } from "vue-router";
 
 import PrincipalPage from "../pages/PrincipalPage.vue";
@@ -5,29 +6,34 @@ import LoginPage from "../pages/LoginPage.vue";
 import RegistroUserPage from "../pages/RegistroUserPage.vue";
 import RutaAprendizajePage from "../pages/RutaAprendizajePage.vue";
 import HistorialPage from "../pages/HistorialPage.vue";
+import ProfesorPage from "../pages/ProfesorPage.vue";
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
 
-// ✅ Normaliza roles del backend y del frontend
 const normalizarRol = (rol) => (rol ?? "").toString().trim().toUpperCase();
 
-// ✅ Mapea equivalencias (TU CASO CLAVE)
+// ✅ Mapea roles del backend/BD a los roles de la UI
 const mapearRol = (rol) => {
   const r = normalizarRol(rol);
-  if (r === "USUARIO") return "ESTUDIANTE";   // backend -> UI
+
+  // por si en BD tienes "USUARIO"
+  if (r === "USUARIO") return "ESTUDIANTE";
+
+  // caso típico: profesor en BD como DOCENTE
+  if (r === "DOCENTE") return "PROFESOR";
+
   if (r === "ESTUDIANTE") return "ESTUDIANTE";
   if (r === "PROFESOR") return "PROFESOR";
+  if (r === "ADMIN") return "ADMIN";
   return r;
 };
 
-// ✅ Valida rol con equivalencias
 const tieneRol = (rolesPermitidos = []) => {
   if (!rolesPermitidos.length) return true;
 
   const user = getUsuarioSesion();
   const rolUser = mapearRol(user?.rol);
 
-  // roles permitidos también se mapean
   const permitidos = rolesPermitidos.map(mapearRol);
   return permitidos.includes(rolUser);
 };
@@ -49,35 +55,51 @@ const routes = [
     meta: { public: true },
   },
 
+  // ✅ Home estudiante (si profesor entra aquí, igual está protegido por rol dentro de componentes)
   {
     path: "/home",
     name: "Home",
     component: PrincipalPage,
-    meta: { requiresAuth: true, roles: ["ESTUDIANTE", "PROFESOR"] }, // ✅ ya con tu UI
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
 
   {
     path: "/historial",
     name: "Historial",
     component: HistorialPage,
-    meta: { requiresAuth: true, roles: ["ESTUDIANTE", "PROFESOR"] },
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
 
   {
     path: "/ruta-aprendizaje",
     name: "RutaAprendizaje",
     component: RutaAprendizajePage,
-    meta: { requiresAuth: true, roles: ["ESTUDIANTE", "PROFESOR"] },
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
 
-{
-  path: "/casillero",
-  name: "Casillero",
-  component: () => import("../components/CasilleroComponente.vue"),
-},
+  {
+    path: "/casillero",
+    name: "Casillero",
+    component: () => import("../components/CasilleroComponente.vue"),
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
 
+  // ✅ Panel profesor
+  {
+    path: "/profesor",
+    name: "Profesor",
+    component: ProfesorPage,
+    meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
+  },
 
-  // ✅ fallback
+  // ✅ Profesor puede ver historial de un estudiante (por ruta)
+  {
+    path: "/profesor/estudiante/:usuarioId/historial",
+    name: "ProfesorHistorialEstudiante",
+    component: HistorialPage,
+    meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
+  },
+
   { path: "/:pathMatch(.*)*", redirect: "/login" },
 ];
 
@@ -90,19 +112,24 @@ router.beforeEach((to, from, next) => {
   const isPublic = !!to.meta?.public;
   const needsAuth = !!to.meta?.requiresAuth;
 
-  // 1) públicas -> pasar
-  if (isPublic) return next();
-
-  // 2) protegidas -> exige sesión
-  if (needsAuth && !sesionActiva()) return next("/login");
-
-  // 3) rol
-  const roles = to.meta?.roles || [];
-  if (roles.length && !tieneRol(roles)) {
-    return next("/login");
+  // públicas
+  if (isPublic) {
+    // si ya hay sesión y quiere ir a login => redirige por rol
+    if (to.path === "/login" && sesionActiva()) {
+      const rol = mapearRol(getUsuarioSesion()?.rol);
+      return next(rol === "PROFESOR" || rol === "ADMIN" ? "/profesor" : "/home");
+    }
+    return next();
   }
 
-  return next();
+  // protegidas
+  if (needsAuth && !sesionActiva()) return next("/login");
+
+  // rol
+  const roles = to.meta?.roles || [];
+  if (roles.length && !tieneRol(roles)) return next("/login");
+
+  next();
 });
 
 export default router;
