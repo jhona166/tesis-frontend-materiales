@@ -1,7 +1,7 @@
 <template>
-  <!-- Botón hamburguesa (global) -->
+  <!-- Botón hamburguesa (solo PC) -->
   <button
-    v-if="mostrar"
+    v-if="mostrar && esPC"
     class="menu-btn"
     @click="toggleMenu"
     aria-label="Abrir menú"
@@ -9,18 +9,17 @@
     ☰
   </button>
 
-  <!-- Overlay -->
-  <div v-if="mostrar && menuAbierto" class="overlay" @click="cerrarMenu"></div>
+  <!-- Overlay (solo PC) -->
+  <div v-if="mostrar && menuAbierto && esPC" class="overlay" @click="cerrarMenu"></div>
 
-  <!-- Menú Lateral -->
+  <!-- Menú Lateral (solo PC) -->
   <aside
-    v-if="mostrar"
+    v-if="mostrar && esPC"
     :class="['sidebar', { open: menuAbierto }]"
     aria-label="Menú lateral"
   >
     <div class="sidebar-inner">
       <nav class="menu-content">
-        <!-- Links por rol -->
         <router-link
           v-for="(l, idx) in links"
           :key="idx"
@@ -31,7 +30,6 @@
         </router-link>
       </nav>
 
-      <!-- Botón abajo -->
       <div class="logout-zone">
         <button class="logout-btn" @click="cerrarSesion">
           Cerrar sesión
@@ -41,9 +39,10 @@
   </aside>
 </template>
 
+
 <script setup>
 import "../styles/Sidebar.css";
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getRolSesion, cerrarSesionFachada, sesionActiva } from "../client/UserClient.js";
 
@@ -51,24 +50,62 @@ const router = useRouter();
 const route = useRoute();
 const menuAbierto = ref(false);
 
-const rol = computed(() => (getRolSesion() || "").toString().trim().toUpperCase());
-const esProfesor = computed(() => ["PROFESOR", "DOCENTE", "ADMIN"].includes(rol.value));
+// Rol reactivo
+const rolRef = ref("");
 
-/**
- * ✅ Mostrar menú SOLO si:
- * - la ruta requiereAuth
- * - y hay sesión activa
- */
+const normalizarRol = (r) => (r || "").toString().trim().toUpperCase();
+
+const mapearRol = (rol) => {
+  const r = normalizarRol(rol);
+  if (r === "USUARIO") return "ESTUDIANTE";
+  if (r === "DOCENTE") return "PROFESOR";
+  return r;
+};
+
+const syncRol = () => {
+  rolRef.value = mapearRol(getRolSesion());
+};
+
+// inicial
+syncRol();
+
+// refresca rol al navegar
+watch(
+  () => route.fullPath,
+  () => {
+    syncRol();
+    menuAbierto.value = false;
+  },
+  { immediate: true }
+);
+
+const esProfesor = computed(() => ["PROFESOR", "ADMIN"].includes(rolRef.value));
+
+// ✅ esPC debe ser ref (porque lo actualizas con resize)
+const esPC = ref(window.innerWidth >= 1024);
+
+const onResize = () => {
+  esPC.value = window.innerWidth >= 1024;
+};
+
+onMounted(() => {
+  window.addEventListener("resize", onResize);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", onResize);
+});
+
 const mostrar = computed(() => !!route.meta?.requiresAuth && sesionActiva());
 
 const links = computed(() => {
   if (esProfesor.value) {
     return [
       { label: "Panel Profesor", to: "/profesor" },
+      { label: "Administración Preguntas", to: "/profesor/preguntas" },
     ];
   }
 
-  // Estudiante
   return [
     { label: "Inicio", to: "/home" },
     { label: "Ruta de aprendizaje", to: "/ruta-aprendizaje" },
@@ -94,15 +131,8 @@ const ir = (to) => {
 
 const cerrarSesion = () => {
   cerrarSesionFachada();
+  rolRef.value = "";
   cerrarMenu();
   router.replace("/login");
 };
-
-// ✅ si cambias de pantalla, se cierra el menú
-watch(
-  () => route.fullPath,
-  () => {
-    cerrarMenu();
-  }
-);
 </script>

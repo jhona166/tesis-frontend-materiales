@@ -84,17 +84,22 @@
 }
 
 /* ====== TU HOME ====== */
-.home-container {
-  min-height: auto;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 4rem;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: linear-gradient(180deg, #f9fafb 0%, #eef2ff 35%, #e0f2fe 70%, #f9fafb 100%);
-  color: #0f172a;
+/* =========================
+   Centrar y reducir ancho del panel principal
+========================= */
+.home-container{
+  max-width: 750px;      /* ✅ menos ancho (ajusta a 900/1000 si quieres) */
+  margin: 0 auto;        /* ✅ centrado */
   width: 100%;
-  display: flex;
-  flex-direction: column;
+}
+
+/* opcional: un poco menos padding en pantallas medianas */
+@media (max-width: 1200px){
+  .home-container{
+    max-width: 900px;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
 }
 
 /* ====== OLLAMA SECTION (FOOTER) ====== */

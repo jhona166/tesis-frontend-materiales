@@ -1,13 +1,13 @@
 <template>
   <div class="ollama-component">
-    <h2>Generador de respuestas</h2>
+    <h2>Asistente virtual</h2>
 
     <!-- Campo de texto -->
     <div class="input-group">
       <input
         v-model="query"
         type="text"
-        placeholder="Escribe lo que necesitas..."
+        placeholder="Hola, ¿en qué puedo ayudarte?"
         @keyup.enter="generarRespuesta"
         :disabled="loading"
       />

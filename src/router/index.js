@@ -100,6 +100,13 @@ const routes = [
     meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
   },
 
+{
+  path: "/profesor/preguntas",
+  name: "PreguntasProfesor",
+  component: () => import("../components/PreguntasProfesorComponente.vue"),
+  meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
+},
+
   { path: "/:pathMatch(.*)*", redirect: "/login" },
 ];
 

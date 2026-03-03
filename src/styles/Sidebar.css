@@ -1,98 +1,125 @@
 /* src/styles/Sidebar.css */
 
-/* Botón hamburguesa */
-.menu-btn {
+/* Botón hamburguesa (solo PC) */
+.menu-btn{
   position: fixed;
   top: 14px;
   left: 14px;
   z-index: 1200;
-  border: none;
-  cursor: pointer;
+
   width: 42px;
   height: 42px;
   border-radius: 12px;
+
+  border: none;
+  cursor: pointer;
+
   font-size: 18px;
-  font-weight: 700;
-  background: rgba(15, 23, 42, 0.9);
-  color: white;
+  font-weight: 800;
+
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+
+  display: none; /* ✅ oculto por defecto */
+  place-items: center;
 }
 
-/* Overlay */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  background: rgba(0, 0, 0, 0.35);
+@media (min-width: 1024px){
+  .menu-btn{ display: grid; }
 }
 
-/* Sidebar */
-.sidebar {
+/* Sidebar (solo PC) */
+.sidebar{
   position: fixed;
   top: 0;
   left: 0;
-  height: 100vh;
-  width: 280px;
+  height: 100dvh;
   z-index: 1150;
+
+  width: var(--sidebar-w, 280px);
 
   transform: translateX(-100%);
   transition: transform 0.25s ease;
 
   background: rgba(15, 23, 42, 0.98);
-  color: white;
-  padding-top: 70px; /* espacio del botón */
+  color: #fff;
+
+  padding-top: 70px;
+
+  box-shadow: 14px 0 40px rgba(0,0,0,.28);
+  border-right: 1px solid rgba(255,255,255,.06);
+
+  display: none; /* ✅ solo PC */
 }
 
-.sidebar.open {
+@media (min-width: 1024px){
+  .sidebar{ display: block; }
+}
+
+.sidebar.open{
   transform: translateX(0);
 }
 
-/* Para empujar botón "Cerrar sesión" abajo */
-.sidebar-inner {
-  height: calc(100vh - 70px);
+/* Contenedor interno */
+.sidebar-inner{
+  height: calc(100dvh - 70px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
-/* Menú */
-.menu-content {
+/* Menú con scroll */
+.menu-content{
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 14px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.menu-content a {
-  color: white;
+.menu-content a{
+  color: #fff;
   text-decoration: none;
-  font-weight: 600;
-  padding: 10px 12px;
+  font-weight: 700;
+
+  padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+
+  background: rgba(255,255,255,.07);
 }
 
-.menu-content a:hover {
-  background: rgba(255, 255, 255, 0.12);
+.menu-content a:hover{
+  background: rgba(255,255,255,.14);
+}
+
+.menu-content a.router-link-active{
+  background: rgba(59,130,246,.22);
+  outline: 1px solid rgba(59,130,246,.35);
 }
 
 /* Zona inferior */
-.logout-zone {
-  margin-top: auto;
+.logout-zone{
   padding: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255,255,255,.12);
 }
 
-.logout-btn {
+.logout-btn{
   width: 100%;
   border: none;
   cursor: pointer;
+
   padding: 12px 14px;
   border-radius: 12px;
-  font-weight: 700;
 
-  background: rgba(239, 68, 68, 0.16);
+  font-weight: 900;
+
+  background: rgba(239,68,68,.18);
   color: #fecaca;
 }
 
-.logout-btn:hover {
-  background: rgba(239, 68, 68, 0.28);
+.logout-btn:hover{
+  background: rgba(239,68,68,.30);
 }

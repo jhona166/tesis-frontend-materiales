@@ -39,7 +39,7 @@ export const getRolSesion = () => {
   return (u?.rol ?? u?.role ?? "").toString().trim().toUpperCase();
 };
 
-export const getTokenSesion = () => localStorage.getItem(STORAGE_TOKEN_KEY);
+export const getTokenSesion = () => localStorage.getItem("auth_token");
 
 export const cerrarSesion = () => {
   localStorage.removeItem(STORAGE_USER_KEY);

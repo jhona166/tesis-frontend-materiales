@@ -7,6 +7,25 @@ import router from "./router/index.js";
 import axios from "axios";
 import { getTokenSesion, cerrarSesionFachada } from "./client/UserClient.js";
 
+/* =========================
+   ✅ PRIMEVUE (GLOBAL)
+   ========================= */
+import PrimeVue from "primevue/config";
+import Button from "primevue/button";
+import "primeicons/primeicons.css";
+
+/*
+  ✅ Estilos de tema (elige UNO según tu versión)
+  ------------------------------------------------
+  Si usas PrimeVue v3:
+  import "primevue/resources/themes/aura-light-blue/theme.css";
+  import "primevue/resources/primevue.min.css";
+
+  Si usas PrimeVue v4 (PrimeOne UI Kit v4):
+  (El tema se configura distinto con @primevue/themes)
+  Déjalo por ahora y luego te ajusto según tu package.json.
+*/
+
 // ✅ Envia token en TODAS las requests si existe
 axios.interceptors.request.use(
   (config) => {
@@ -34,4 +53,14 @@ axios.interceptors.response.use(
   }
 );
 
-createApp(App).use(router).mount("#app");
+const app = createApp(App);
+
+app.use(router);
+
+/* ✅ activar PrimeVue */
+app.use(PrimeVue);
+
+/* ✅ registrar Button global para usar <Button> en cualquier componente */
+app.component("Button", Button);
+
+app.mount("#app");

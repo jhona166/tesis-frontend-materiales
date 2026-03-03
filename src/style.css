@@ -6,12 +6,12 @@
   /* SOLO MODO CLARO */
   color-scheme: light;
   color: #0f172a;
-  background-color: #f3f4f6; /* Fondo general claro */
+  background-color: #f3f4f6;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  font-smooth: always; 
+  font-smooth: always;
   -moz-osx-font-smoothing: grayscale;
 }
 
@@ -25,15 +25,17 @@ a:hover {
   color: #1d4ed8;
 }
 
-/* BODY: fondo claro + centrar el contenido */
+/* BODY: fondo claro + centrar (desktop) */
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #f3f4f6;    /* fondo claro */
+  background-color: #f3f4f6;
+
   display: flex;
-  justify-content: center;      /* centra horizontalmente todo el #app */
-  align-items: flex-start;      /* contenido empieza arriba */
+  justify-content: center;
+  align-items: center;
+  flex-direction: column; /* Ensure vertical alignment */
 }
 
 /* TITULOS */
@@ -42,7 +44,7 @@ h1 {
   line-height: 1.1;
 }
 
-/* BOTONES (base, luego los componentes pueden sobrescribir) */
+/* BOTONES base */
 button {
   border-radius: 8px;
   border: 1px solid transparent;
@@ -63,10 +65,10 @@ button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
-/* CONTENEDOR PRINCIPAL DE VUE CENTRADO */
+/* ✅ APP: por defecto desktop centrado */
 #app {
- 
-  max-width: 1200px;            /* ancho máximo de tu app */
+  width: 100%;
+  max-width: 1580px;
   min-height: 100vh;
   margin: 0 auto;
   padding: 0;
@@ -74,6 +76,10 @@ button:focus-visible {
   box-shadow: none;
   border-radius: 0;
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 /* TARJETA DE VITE (si todavía existe, que no moleste) */
@@ -90,35 +96,77 @@ button:focus-visible {
   color: #000;
 }
 
-/* 📱 RESPONSIVO - CELULARES */
-@media (max-width: 480px) {
-  h1 {
-    font-size: 2.2em;
-  }
-}
 
-/* 💻 PANTALLAS GRANDES (si quieres limitar formularios, usa una clase aparte) */
-/*
+
+/* =========================
+   Responsive SOLO PC: empuja el contenido
+========================= */
 @media (min-width: 1024px) {
-  .form-page {
-    max-width: 520px;
-    margin: 0 auto;
-  }
-}
-*/
+#app.with-sidebar { margin-left: 280px; }
 
-/*Se considera para el
-/* Cuando el menú está abierto en desktop, empuja TODO el app */
-@media (min-width: 1024px) {
-  #app.with-sidebar {
-    margin-left: 280px;
-    margin-right: auto;
+
+  /* PC más pequeño: sidebar un poco más angosto */
+  @media (max-width: 1365px) {
+    :root { --sidebar-w: 240px; }
   }
+
+  /* cuando el menú está abierto, empuja el app */
+  #app.with-sidebar {
+    margin-left: var(--sidebar-w);
+    transition: margin-left 0.25s ease;
+  }
+}
+/* =========================================================
+   ✅ FIX: pantalla completa SOLO para login/registro
+   ========================================================= */
+body.auth-page {
+  display: block !important;
+  justify-content: initial !important;
+  align-items: initial !important;
+  background: transparent !important;
 }
 
-/* En móvil no se mueve */
-@media (max-width: 1023px) {
-  #app.with-sidebar {
-    margin-left: 0;
-  }
+body.auth-page #app {
+  max-width: none !important;
+  width: 100vw !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
+
+/* =========================
+   FIX DEFINITIVO: Scroll global en todas las páginas
+========================= */
+
+/* permite que el documento crezca y haga scroll */
+html {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  /* tu layout puede seguir centrando */
+  /* si el flex te causa problemas, cambia a display:block */
+}
+
+/* el app NO debe cortar el scroll */
+#app {
+  height: auto !important;
+  min-height: 100vh !important; /* ocupa pantalla pero permite crecer */
+  overflow: visible !important;
+}
+
+/* ✅ Título en negrita más pequeño en cards */
+.recurso-titulo{
+  font-size: 0.80rem !important;   /* antes ~1.05rem */
+  font-weight: 700 !important;     /* menos pesado */
+  line-height: 1.2 !important;
+}
+
