@@ -1,35 +1,42 @@
+/* =========================
+   BASE (mobile/tablet) - RESPONSIVE REAL
+   ========================= */
 
-
-/* Contenedor principal del login */
+/* Contenedor principal */
 .registro-container {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 380px;
+
+  /* ✅ responsive: nada de padding gigante */
+  padding: 16px;
+
   background: #0f172a;
   box-sizing: border-box;
 }
 
-/* Tamaño original del card */
+/* Card */
 .card {
   background: #ffffff;
-  width: 100%;
-  max-width: 380px;       /* <-- tamaño original */
-  padding: 40px 250px;     /* <-- padding original */
-  border-radius: 14px;    /* <-- bordes originales */
+
+  /* ✅ responsive: se adapta al ancho */
+  width: min(420px, 92vw);
+
+  padding: 18px 18px;
+  border-radius: 14px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
 /* TITULO */
 h2 {
-  margin: 0 0 4px 0;
+  margin: 0 0 6px 0;
   color: #000;
 }
 
 /* Subtítulo */
 .subtitulo {
-  margin: 0 0 14px 0;
+  margin: 0 0 10px 0;
   color: #6b7280;
   font-size: 0.85rem;
 }
@@ -42,22 +49,26 @@ p {
 .campo {
   display: flex;
   flex-direction: column;
-  margin-bottom: 30px;
-  font-size: 2.6rem;
+  margin-bottom: 10px;
+
+  /* ✅ 2.6rem era gigante, rompe el diseño */
+  font-size: 0.95rem;
 }
 
 .label-text {
-  margin-bottom: 4px;
-  font-weight: 500;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #111827;
+  font-size: 0.85rem;
 }
 
-/* Inputs */
+/* Inputs y selects */
 input,
 select {
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
   border: 1px solid #d1d5db;
-  font-size: 1.8rem;
+  font-size: 0.95rem;
   width: 100%;
   box-sizing: border-box;
 }
@@ -65,10 +76,10 @@ select {
 input:focus,
 select:focus {
   outline: none;
-  border-color: #111827;
+  border-color: #271114;
 }
 
-/* Contraseña */
+/* Contraseña (si usas password-container) */
 .password-container {
   display: flex;
   align-items: center;
@@ -81,7 +92,7 @@ select:focus {
 
 .toggle-icon {
   position: absolute;
-  right: 2px;
+  right: 10px;
   cursor: pointer;
   font-size: 0.9rem;
   user-select: none;
@@ -91,15 +102,15 @@ select:focus {
 /* Botón principal */
 .btn-principal {
   width: 100%;
-  padding: 9px;
-  margin-top: 8px;
+  padding: 10px;
+  margin-top: 6px;
   background: #020617;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
 .btn-principal:disabled {
@@ -109,48 +120,48 @@ select:focus {
 
 /* Texto pequeño */
 .texto-pequeno {
-  margin-top: 10px;
+  margin-top: 12px;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 /* Mensajes */
 .error {
   color: #dc2626;
-  font-size: 0.8rem;
-  margin-bottom: 4px;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
 }
 
 .exito {
   color: #16a34a;
-  font-size: 0.8rem;
-  margin-bottom: 4px;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
 }
 
-/* 📱 RESPONSIVO — Celulares */
-@media (max-width: 480px) {
+/* =========================
+   ✅ BN MODE: SOLO PANTALLAS GRANDES (DESKTOP)
+   ========================= */
+@media (min-width: 1280px) {
+  .registro-container {
+    /* BN: más aire y centrado */
+    padding: 60px;
+  }
+
   .card {
-    max-width: 100%;
-    padding: 18px 16px;
-    border-radius: 12px;
+    /* BN: tamaño estable bonito */
+    width: 520px;
+    padding: 26px 28px;
+    border-radius: 16px;
   }
 
-  h2 {
-    font-size: 1.25rem;
-  }
-
-  .subtitulo {
-    font-size: 0.8rem;
+  input,
+  select {
+    font-size: 1rem;
+    padding: 11px 12px;
   }
 
   .btn-principal {
-    font-size: 0.85rem;
-  }
-}
-
-/* 💻 Responsivo suave para pantallas grandes */
-@media (min-width: 1024px) {
-  .card {
-    max-width: 380px; /* mantiene tamaño original */
+    padding: 11px;
+    font-size: 1rem;
   }
 }

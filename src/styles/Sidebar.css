@@ -1,7 +1,15 @@
 /* src/styles/Sidebar.css */
 
-/* Botón hamburguesa (solo PC) */
-.menu-btn{
+/* ✅ Solo laptops/PC (no celular) */
+@media (min-width: 900px) {
+  :root {
+    /* ancho adaptable para laptop/PC */
+    --sidebar-w: clamp(240px, 22vw, 300px);
+  }
+}
+
+/* Botón hamburguesa (solo laptops/PC) */
+.app-menu-btn {
   position: fixed;
   top: 14px;
   left: 14px;
@@ -20,16 +28,43 @@
   background: rgba(15, 23, 42, 0.92);
   color: #fff;
 
-  display: none; /* ✅ oculto por defecto */
-  place-items: center;
+  /* ✅ centrado real del ☰ */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
-@media (min-width: 1024px){
-  .menu-btn{ display: grid; }
+@media (min-width: 900px) {
+  .app-menu-btn {
+    display: flex;
+  }
 }
 
-/* Sidebar (solo PC) */
-.sidebar{
+/* Overlay (solo laptops/PC) */
+.app-overlay {
+    position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  /* ✅ más suave (antes 0.35) */
+  background: rgba(2, 6, 23, 0.18);
+
+  /* opcional: un blur leve para verse pro */
+  backdrop-filter: blur(0.5px);
+
+  /* opcional */
+  
+}
+
+@media (min-width: 900px) {
+  .app-overlay {
+    display: block;
+  }
+}
+
+/* Sidebar (solo laptops/PC) */
+.app-sidebar {
   position: fixed;
   top: 0;
   left: 0;
@@ -46,22 +81,24 @@
 
   padding-top: 70px;
 
-  box-shadow: 14px 0 40px rgba(0,0,0,.28);
-  border-right: 1px solid rgba(255,255,255,.06);
+  box-shadow: 14px 0 40px rgba(0, 0, 0, 0.28);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 
-  display: none; /* ✅ solo PC */
+  display: none;
 }
 
-@media (min-width: 1024px){
-  .sidebar{ display: block; }
+@media (min-width: 900px) {
+  .app-sidebar {
+    display: block;
+  }
 }
 
-.sidebar.open{
+.app-sidebar.open {
   transform: translateX(0);
 }
 
 /* Contenedor interno */
-.sidebar-inner{
+.sidebar-inner {
   height: calc(100dvh - 70px);
   display: flex;
   flex-direction: column;
@@ -69,7 +106,7 @@
 }
 
 /* Menú con scroll */
-.menu-content{
+.menu-content {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -80,7 +117,7 @@
   overscroll-behavior: contain;
 }
 
-.menu-content a{
+.menu-content a {
   color: #fff;
   text-decoration: none;
   font-weight: 700;
@@ -88,25 +125,25 @@
   padding: 12px 14px;
   border-radius: 12px;
 
-  background: rgba(255,255,255,.07);
+  background: rgba(255, 255, 255, 0.07);
 }
 
-.menu-content a:hover{
-  background: rgba(255,255,255,.14);
+.menu-content a:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.menu-content a.router-link-active{
-  background: rgba(59,130,246,.22);
-  outline: 1px solid rgba(59,130,246,.35);
+.menu-content a.router-link-active {
+  background: rgba(59, 130, 246, 0.22);
+  outline: 1px solid rgba(59, 130, 246, 0.35);
 }
 
 /* Zona inferior */
-.logout-zone{
+.logout-zone {
   padding: 14px;
-  border-top: 1px solid rgba(255,255,255,.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.logout-btn{
+.logout-btn {
   width: 100%;
   border: none;
   cursor: pointer;
@@ -116,10 +153,10 @@
 
   font-weight: 900;
 
-  background: rgba(239,68,68,.18);
+  background: rgba(239, 68, 68, 0.18);
   color: #fecaca;
 }
 
-.logout-btn:hover{
-  background: rgba(239,68,68,.30);
+.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.30);
 }

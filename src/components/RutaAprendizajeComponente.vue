@@ -1,11 +1,7 @@
 <template>
   <div class="ruta-page">
-    
-
-    
-
     <!-- Contenido -->
-    <main :class="['page-wrap', { 'with-sidebar': menuAbierto }]">
+    <main class="page-wrap">
       <div class="ruta-container">
         <!-- HERO -->
         <header class="hero">
@@ -215,7 +211,7 @@ import {
 } from "../client/Materias";
 import { getUsuarioSesion } from "../client/UserClient.js";
 import { listarRutaPorSemestreMateriaFachada } from "../client/UserResourceClient.js";
-
+import "../styles/global.css";
 // 🔧 AJUSTA si tu endpoint de recursos es distinto:
 const API_RECURSOS = "http://localhost:8080/api/recursos";
 

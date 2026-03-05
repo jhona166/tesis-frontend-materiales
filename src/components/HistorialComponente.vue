@@ -3,7 +3,6 @@
    
     <header class="historial-header">
       <h1>Historial</h1>
-      <p class="subtitulo">Aquí verás los recursos que abriste, internos y OpenAlex.</p>
     </header>
 
     <div v-if="errorMsg" class="mensaje-error">{{ errorMsg }}</div>
@@ -62,6 +61,9 @@
 import "../styles/Historial.css";
 import { obtenerHistorialFachada } from "../client/HistoryClient.js";
 import { getUsuarioIdSesion, getRolSesion } from "../client/UserClient.js";
+import "../styles/global.css";
+
+
 
 const PAGE_SIZE = 12;
 

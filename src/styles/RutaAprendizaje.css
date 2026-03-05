@@ -306,7 +306,8 @@
   align-items: center;
 }
 
-.btn-detalles:hover{ color: #2563eb; }
+.btn-detalles:hover{ 
+  color: #2563eb; }
 .arrow{ font-weight: 900; }
 
 /* ===== Empty ===== */

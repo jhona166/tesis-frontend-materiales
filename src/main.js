@@ -13,7 +13,7 @@ import { getTokenSesion, cerrarSesionFachada } from "./client/UserClient.js";
 import PrimeVue from "primevue/config";
 import Button from "primevue/button";
 import "primeicons/primeicons.css";
-
+import "./styles/Global.css";
 /*
   ✅ Estilos de tema (elige UNO según tu versión)
   ------------------------------------------------

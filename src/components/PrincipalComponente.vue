@@ -1,13 +1,16 @@
 <template>
   <div class="principal-page">
-   
-    <!-- Contenido -->
-    <div :class="['page-wrap', { 'with-sidebar': menuAbierto }]">
-      <div class="home-container">
+    <!-- ✅ Contenido centrado y empujable -->
+<div class="page-wrap">
+  <div class="home-container">
         <!-- ENCABEZADO -->
+
+
         <header class="home-header">
           <div>
-            <h1>Libreria Digital de Ingeniería en materiales</h1>
+            <h1 class="titulo-principal titulo-sublime">
+              Libreria Digital de Ingeniería en materiales
+            </h1>
             <p class="subtitulo">
               Busca artículos, papers y recursos con recomendaciones personalizadas.
             </p>
@@ -37,18 +40,18 @@
             </div>
           </div>
 
-          <!-- ✅ fila 2: botones centrados en otro div -->
+          <!-- fila 2: botones centrados -->
           <div class="botonera-centrada">
-            <button class="btn-buscar" @click="irRutaAprendizaje">
+            <button class="btn-temas" @click="irRutaAprendizaje">
               Ruta de aprendizaje
             </button>
 
-            <button class="btn-temas" @click="irRutaAprendizaje">
+            <button class="btn-temas" @click="irPreguntas">
               Temas de estudio
             </button>
           </div>
 
-          <!-- ✅ clave por usuario para reiniciar conversación -->
+          <!-- Asistente -->
           <section class="ollama-section">
             <OllamaComponente :key="`ollama_${usuarioId}`" />
           </section>
@@ -65,7 +68,11 @@
           </p>
 
           <ul v-else class="lista-resultados">
-            <li v-for="recurso in resultadosInternos" :key="recurso.id" class="card-recurso">
+            <li
+              v-for="recurso in resultadosInternos"
+              :key="recurso.id"
+              class="card-recurso"
+            >
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ recurso.titulo }}</h3>
                 <button
@@ -104,7 +111,11 @@
           <p v-if="cargandoOpenAlex" class="texto-vacio">Consultando OpenAlex...</p>
 
           <ul v-if="resultadosOpenAlex.length" class="lista-resultados">
-            <li v-for="paper in resultadosOpenAlex" :key="paper.doi || paper.title" class="card-recurso">
+            <li
+              v-for="paper in resultadosOpenAlex"
+              :key="paper.doi || paper.title"
+              class="card-recurso"
+            >
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ paper.title }}</h3>
                 <button
@@ -124,8 +135,12 @@
               </p>
 
               <div class="recurso-acciones">
-                <button v-if="paper.landingPageUrl" @click="abrirOpenAlex(paper)">Ver en OpenAlex</button>
-                <button v-if="paper.pdfUrl" @click="abrirPdfOpenAlex(paper)">Descargar PDF</button>
+                <button v-if="paper.landingPageUrl" @click="abrirOpenAlex(paper)">
+                  Ver en OpenAlex
+                </button>
+                <button v-if="paper.pdfUrl" @click="abrirPdfOpenAlex(paper)">
+                  Descargar PDF
+                </button>
 
                 <button
                   @click="guardarPaper(paper)"
@@ -143,7 +158,9 @@
             </li>
           </ul>
 
-          <p v-else class="texto-vacio">No se encontraron papers externos para esta búsqueda.</p>
+          <p v-else class="texto-vacio">
+            No se encontraron papers externos para esta búsqueda.
+          </p>
 
           <div v-if="resultadosOpenAlex.length" style="display:flex; justify-content:center; margin-top:16px;">
             <button
@@ -159,7 +176,7 @@
           </div>
         </section>
 
-        <!-- RECOMENDACIONES (RL) -->
+        <!-- RECOMENDACIONES -->
         <section class="resultados-section">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
             <h2 class="titulo-resultados">Recomendado para ti</h2>
@@ -185,7 +202,11 @@
             <li v-for="(it, idx) in recomendaciones" :key="idx" class="card-recurso">
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ it.titulo || "Sin título" }}</h3>
-                <span class="btn-favorito" style="cursor:default; border:none; background:#f3f4f6;" :title="it.fuente">
+                <span
+                  class="btn-favorito"
+                  style="cursor:default; border:none; background:#f3f4f6;"
+                  :title="it.fuente"
+                >
                   {{ it.fuente === "OPENALEX" ? "🌐" : "🏛️" }}
                 </span>
               </div>
@@ -207,7 +228,7 @@
       </div>
     </div>
 
-    <!-- Modal -->
+    <!-- ✅ Modal (dentro del mismo root, sin </div> extra) -->
     <div v-if="modalSeleccionarMateria" class="modal-overlay" @click.self="cancelarGuardarPaper">
       <div class="modal-contenido">
         <h2>Guardando en tu Ruta de Aprendizaje</h2>
@@ -230,10 +251,12 @@
         <div class="modal-seccion">
           <h3>Paso 2: Selecciona la Materia</h3>
           <div v-if="!semestreSeleccionado" class="texto-ayuda">Elige un semestre primero</div>
+
           <div v-else class="materias-lista">
             <div v-if="filtrarMateriasActuales().length === 0" class="sin-items">
               No hay materias disponibles para este semestre.
             </div>
+
             <button
               v-for="materia in filtrarMateriasActuales()"
               :key="materia.id"
@@ -378,6 +401,16 @@ export default {
       this.$router.push("/ruta-aprendizaje");
       this.menuAbierto = false;
     },
+
+    // ✅ Temas de estudio (evita “router roto” si la ruta no existe)
+    irPreguntas() {
+      const target = "/temas-estudio";
+      const resolved = this.$router.resolve(target);
+      if (resolved.matched.length) this.$router.push(target);
+      else this.$router.push("/ruta-aprendizaje"); // fallback seguro
+      this.menuAbierto = false;
+    },
+
     toggleMenu() { this.menuAbierto = !this.menuAbierto; },
     cerrarMenu() { this.menuAbierto = false; },
     resumenCorto(t) { return t && t.length > 220 ? t.slice(0, 220) + "..." : t; },
@@ -579,7 +612,9 @@ export default {
     filtrarMateriasActuales() {
       const semestreKey = this.semestreSeleccionado;
       if (!semestreKey) return [];
-      return this.todasLasMaterias.filter((m) => (m.nivel || "").toString().trim().toUpperCase() === semestreKey);
+      return this.todasLasMaterias.filter(
+        (m) => (m.nivel || "").toString().trim().toUpperCase() === semestreKey
+      );
     },
 
     async confirmarGuardarPaper() {
@@ -674,92 +709,4 @@ export default {
 };
 </script>
 
-<style scoped>
-.page-wrap {
-  padding-bottom: 270px;
-}
-
-.buscador-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-}
-
-.buscador-input {
-  flex: 1;
-  width: 100%;
-  border-radius: 999px;
-  border: 1px solid #e5e7eb;
-  padding: 12px 16px;
-  outline: none;
-}
-
-.buscador-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-/* ✅ nuevo div centrado para Ruta/Temas */
-.botonera-centrada {
-  margin-top: 12px;
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.btn-buscar {
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  color: white;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-
-
-.btn-temas {
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  color: white;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-
-.btn-buscar:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-/* Modal */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-}
-
-.modal-contenido {
-  background: white;
-  border-radius: 12px;
-  padding: 32px;
-  max-width: 600px;
-  max-height: 80vh;
-  overflow-y: auto;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-}
-</style>
+<style scoped></style>

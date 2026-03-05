@@ -1,0 +1,40 @@
+:root{
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+
+  --bg: #f3f4f6;
+  --text: #0f172a;
+
+  --pad: 18px;
+  --gutter: 24px;
+  --content-max: 1200px;
+
+  --sidebar-w: 280px;
+}
+
+*{ box-sizing: border-box; }
+html, body{ margin:0; padding:0; overflow-x:hidden; }
+body{ min-height:100vh; background:var(--bg); color:var(--text); }
+#app{ min-height:100vh; }
+
+.page-wrap{
+  width:100%;
+  min-height:100dvh;
+  padding: var(--pad) var(--gutter);
+  display:flex;
+  justify-content:center;
+  transition: margin-left .25s ease, width .25s ease;
+}
+
+.page-wrap > *{
+  width:100%;
+  max-width: var(--content-max);
+}
+
+/* ✅ Push SOLO en laptops/pc y centrado real en el espacio restante */
+@media (min-width: 1024px){
+  body.has-sidebar-open .page-wrap{
+    margin-left: var(--sidebar-w);
+    width: calc(100% - var(--sidebar-w));
+  }
+}

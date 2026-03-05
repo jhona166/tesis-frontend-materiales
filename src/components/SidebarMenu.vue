@@ -1,5 +1,5 @@
 <template>
-  <!-- Botón hamburguesa (solo PC) -->
+  <!-- Botón hamburguesa (solo PC/laptop) -->
   <button
     v-if="mostrar && esPC"
     class="menu-btn"
@@ -9,10 +9,14 @@
     ☰
   </button>
 
-  <!-- Overlay (solo PC) -->
-  <div v-if="mostrar && menuAbierto && esPC" class="overlay" @click="cerrarMenu"></div>
+  <!-- Overlay (solo PC/laptop) -->
+  <div
+    v-if="mostrar && menuAbierto && esPC"
+    class="overlay"
+    @click="cerrarMenu"
+  ></div>
 
-  <!-- Menú Lateral (solo PC) -->
+  <!-- Menú Lateral (solo PC/laptop) -->
   <aside
     v-if="mostrar && esPC"
     :class="['sidebar', { open: menuAbierto }]"
@@ -24,7 +28,7 @@
           v-for="(l, idx) in links"
           :key="idx"
           :to="l.to"
-          @click="ir(l.to)"
+          @click="cerrarMenu"
         >
           {{ l.label }}
         </router-link>
@@ -39,7 +43,6 @@
   </aside>
 </template>
 
-
 <script setup>
 import "../styles/Sidebar.css";
 import { computed, ref, watch, onMounted, onBeforeUnmount } from "vue";
@@ -48,56 +51,34 @@ import { getRolSesion, cerrarSesionFachada, sesionActiva } from "../client/UserC
 
 const router = useRouter();
 const route = useRoute();
-const menuAbierto = ref(false);
 
-// Rol reactivo
+const menuAbierto = ref(false);
 const rolRef = ref("");
 
-const normalizarRol = (r) => (r || "").toString().trim().toUpperCase();
+const BP = 900; // laptops + PC
+const esPC = ref(window.innerWidth >= BP);
 
+/** ✅ Mapeo robusto (igual que el router) */
+const norm = (v) => (v ?? "").toString().trim().toUpperCase();
 const mapearRol = (rol) => {
-  const r = normalizarRol(rol);
-  if (r === "USUARIO") return "ESTUDIANTE";
-  if (r === "DOCENTE") return "PROFESOR";
-  return r;
+  const r = norm(rol);
+
+  if (r === "ROLE_ADMIN" || r.includes("ADMIN")) return "ADMIN";
+  if (r === "ROLE_PROFESOR" || r === "ROLE_TEACHER" || r === "DOCENTE" || r.includes("PROF")) return "PROFESOR";
+  if (r === "ROLE_USER" || r === "USUARIO" || r.includes("ESTUD") || r.includes("STUDENT")) return "ESTUDIANTE";
+
+  if (r === "ESTUDIANTE" || r === "PROFESOR" || r === "ADMIN") return r;
+  return "";
 };
 
 const syncRol = () => {
   rolRef.value = mapearRol(getRolSesion());
 };
 
-// inicial
-syncRol();
-
-// refresca rol al navegar
-watch(
-  () => route.fullPath,
-  () => {
-    syncRol();
-    menuAbierto.value = false;
-  },
-  { immediate: true }
-);
-
 const esProfesor = computed(() => ["PROFESOR", "ADMIN"].includes(rolRef.value));
-
-// ✅ esPC debe ser ref (porque lo actualizas con resize)
-const esPC = ref(window.innerWidth >= 1024);
-
-const onResize = () => {
-  esPC.value = window.innerWidth >= 1024;
-};
-
-onMounted(() => {
-  window.addEventListener("resize", onResize);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("resize", onResize);
-});
-
 const mostrar = computed(() => !!route.meta?.requiresAuth && sesionActiva());
 
+/** ✅ SOLO rutas que existen */
 const links = computed(() => {
   if (esProfesor.value) {
     return [
@@ -105,29 +86,57 @@ const links = computed(() => {
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
     ];
   }
-
   return [
     { label: "Inicio", to: "/home" },
     { label: "Ruta de aprendizaje", to: "/ruta-aprendizaje" },
     { label: "Historial", to: "/historial" },
     { label: "Casillero", to: "/casillero" },
-    { label: "Información", to: "/informacion" },
-    { label: "Contacto", to: "/contacto" },
   ];
 });
 
+const aplicarEmpuje = () => {
+  const activo = esPC.value && menuAbierto.value;
+  document.body.classList.toggle("has-sidebar-open", activo);
+};
+
 const toggleMenu = () => {
   menuAbierto.value = !menuAbierto.value;
+  aplicarEmpuje();
 };
 
 const cerrarMenu = () => {
   menuAbierto.value = false;
+  aplicarEmpuje();
 };
 
-const ir = (to) => {
-  cerrarMenu();
-  router.push(to);
+const onResize = () => {
+  esPC.value = window.innerWidth >= BP;
+  if (!esPC.value) menuAbierto.value = false;
+  aplicarEmpuje();
 };
+
+watch(
+  () => route.fullPath,
+  () => {
+    syncRol();
+    cerrarMenu(); // ✅ importante para quitar has-sidebar-open
+  },
+  { immediate: true }
+);
+
+watch(menuAbierto, aplicarEmpuje);
+watch(esPC, aplicarEmpuje);
+
+onMounted(() => {
+  syncRol();
+  window.addEventListener("resize", onResize);
+  aplicarEmpuje();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", onResize);
+  document.body.classList.remove("has-sidebar-open");
+});
 
 const cerrarSesion = () => {
   cerrarSesionFachada();
