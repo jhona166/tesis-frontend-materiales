@@ -1,19 +1,23 @@
 <template>
   <div class="principal-page">
     <!-- ✅ Contenido centrado y empujable -->
-<div class="page-wrap">
-  <div class="home-container">
+    <div class="page-wrap">
+      <div class="home-container">
         <!-- ENCABEZADO -->
-
-
         <header class="home-header">
           <div>
             <h1 class="titulo-principal titulo-sublime">
               Libreria Digital de Ingeniería en materiales
             </h1>
+            
+
+            <!-- 
             <p class="subtitulo">
               Busca artículos, papers y recursos con recomendaciones personalizadas.
             </p>
+            -->
+
+            
           </div>
         </header>
 
@@ -57,51 +61,6 @@
           </section>
         </section>
 
-        <!-- RESULTADOS INTERNOS -->
-        <section v-if="busquedaRealizada" class="resultados-section">
-          <h2 class="titulo-resultados">
-            Resultados en la biblioteca UCE ({{ resultadosInternos.length }})
-          </h2>
-
-          <p v-if="resultadosInternos.length === 0" class="texto-vacio">
-            No se encontraron recursos internos.
-          </p>
-
-          <ul v-else class="lista-resultados">
-            <li
-              v-for="recurso in resultadosInternos"
-              :key="recurso.id"
-              class="card-recurso"
-            >
-              <div class="card-header">
-                <h3 class="recurso-titulo">{{ recurso.titulo }}</h3>
-                <button
-                  class="btn-favorito"
-                  :class="{ activo: esFavorito(recurso.id) }"
-                  @click="toggleFavorito(recurso.id)"
-                  aria-label="Me gusta"
-                  title="Me gusta"
-                >
-                  👍
-                </button>
-              </div>
-
-              <p class="recurso-meta">
-                <span v-if="recurso.autores">{{ recurso.autores }} • </span>
-                <span v-if="recurso.anio">{{ recurso.anio }} • </span>
-                <span v-if="recurso.tipo">Tipo: {{ recurso.tipo }} • </span>
-                <span v-if="recurso.nivel">Nivel: {{ recurso.nivel }}</span>
-              </p>
-
-              <p class="recurso-resumen">{{ resumenCorto(recurso.resumen) }}</p>
-
-              <div class="recurso-acciones">
-                <button @click="abrirRecursoInterno(recurso)">Ver recurso</button>
-              </div>
-            </li>
-          </ul>
-        </section>
-
         <!-- RESULTADOS EXTERNOS -->
         <section v-if="busquedaRealizada" class="resultados-section">
           <h2 class="titulo-resultados">
@@ -136,8 +95,9 @@
 
               <div class="recurso-acciones">
                 <button v-if="paper.landingPageUrl" @click="abrirOpenAlex(paper)">
-                  Ver en OpenAlex
+                  Abrir recurso
                 </button>
+
                 <button v-if="paper.pdfUrl" @click="abrirPdfOpenAlex(paper)">
                   Descargar PDF
                 </button>
@@ -162,7 +122,10 @@
             No se encontraron papers externos para esta búsqueda.
           </p>
 
-          <div v-if="resultadosOpenAlex.length" style="display:flex; justify-content:center; margin-top:16px;">
+          <div
+            v-if="resultadosOpenAlex.length"
+            style="display:flex; justify-content:center; margin-top:16px;"
+          >
             <button
               v-if="openAlexHasNext"
               @click="cargarMasOpenAlex"
@@ -178,11 +141,11 @@
 
         <!-- RECOMENDACIONES -->
         <section class="resultados-section">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div class="reco-header">
             <h2 class="titulo-resultados">Recomendado para ti</h2>
 
             <button
-              style="border:none; padding:10px 14px; border-radius:999px; cursor:pointer; font-weight:700;"
+              class="btn-actualizar"
               @click="cargarRecomendaciones"
               :disabled="cargandoRecomendaciones"
               title="Actualizar recomendaciones"
@@ -202,13 +165,6 @@
             <li v-for="(it, idx) in recomendaciones" :key="idx" class="card-recurso">
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ it.titulo || "Sin título" }}</h3>
-                <span
-                  class="btn-favorito"
-                  style="cursor:default; border:none; background:#f3f4f6;"
-                  :title="it.fuente"
-                >
-                  {{ it.fuente === "OPENALEX" ? "🌐" : "🏛️" }}
-                </span>
               </div>
 
               <p class="recurso-meta">
@@ -219,17 +175,24 @@
 
               <div class="recurso-acciones">
                 <button @click="abrirRecomendacion(it)" :disabled="!it.url">
-                  {{ it.fuente === "OPENALEX" ? "Ver en OpenAlex" : "Abrir recurso" }}
+                  Abrir recurso
                 </button>
               </div>
             </li>
           </ul>
         </section>
+
+        <!-- ✅ FOOTER -->
+        <FooterComponente class="app-footer" />
       </div>
     </div>
 
-    <!-- ✅ Modal (dentro del mismo root, sin </div> extra) -->
-    <div v-if="modalSeleccionarMateria" class="modal-overlay" @click.self="cancelarGuardarPaper">
+    <!-- ✅ Modal -->
+    <div
+      v-if="modalSeleccionarMateria"
+      class="modal-overlay"
+      @click.self="cancelarGuardarPaper"
+    >
       <div class="modal-contenido">
         <h2>Guardando en tu Ruta de Aprendizaje</h2>
 
@@ -288,7 +251,10 @@
 <script>
 import axios from "axios";
 import "../styles/Principal.css";
+
 import OllamaComponente from "./OllamaComponente.vue";
+import FooterComponente from "./FooterComponente.vue";
+
 import { guardarRecursoFachada } from "../client/RecursoClient.js";
 import { obtenerTodosFachada } from "../client/Materias.js";
 import { obtenerRecomendacionesFachada } from "../client/RecommendationClient.js";
@@ -300,7 +266,7 @@ const API_OPENALEX_PAGED = "http://localhost:8080/api/openalex/cards-paged";
 
 export default {
   name: "PrincipalComponente",
-  components: { OllamaComponente },
+  components: { OllamaComponente, FooterComponente },
 
   data() {
     return {
@@ -369,6 +335,7 @@ export default {
         })
       );
     },
+
     cargarFavoritos() {
       const data = localStorage.getItem(this.favoritosKey());
       if (!data) return;
@@ -388,6 +355,7 @@ export default {
         console.error("Error guardando guardados:", e);
       }
     },
+
     cargarGuardados() {
       try {
         const raw = localStorage.getItem(this.guardadosKey());
@@ -402,18 +370,20 @@ export default {
       this.menuAbierto = false;
     },
 
-    // ✅ Temas de estudio (evita “router roto” si la ruta no existe)
     irPreguntas() {
       const target = "/temas-estudio";
       const resolved = this.$router.resolve(target);
       if (resolved.matched.length) this.$router.push(target);
-      else this.$router.push("/ruta-aprendizaje"); // fallback seguro
+      else this.$router.push("/ruta-aprendizaje");
       this.menuAbierto = false;
     },
 
-    toggleMenu() { this.menuAbierto = !this.menuAbierto; },
-    cerrarMenu() { this.menuAbierto = false; },
-    resumenCorto(t) { return t && t.length > 220 ? t.slice(0, 220) + "..." : t; },
+    toggleMenu() {
+      this.menuAbierto = !this.menuAbierto;
+    },
+    cerrarMenu() {
+      this.menuAbierto = false;
+    },
 
     async cargarRecomendaciones() {
       try {
@@ -491,14 +461,10 @@ export default {
       await this.cargarRecomendaciones();
     },
 
-    esFavorito(recursoId) { return this.favoritosInternos.has(recursoId); },
-    toggleFavorito(recursoId) {
-      if (this.favoritosInternos.has(recursoId)) this.favoritosInternos.delete(recursoId);
-      else this.favoritosInternos.add(recursoId);
-      this.guardarFavoritos();
+    esFavoritoExterno(key) {
+      return this.favoritosExternos.has(key);
     },
 
-    esFavoritoExterno(key) { return this.favoritosExternos.has(key); },
     toggleFavoritoExterno(key, titulo) {
       if (this.favoritosExternos.has(key)) this.favoritosExternos.delete(key);
       else this.favoritosExternos.set(key, titulo || key);
@@ -525,7 +491,9 @@ export default {
 
     async fetchOpenAlexPage(page, append = false) {
       try {
-        const resp = await axios.get(API_OPENALEX_PAGED, { params: { q: this.searchText, page } });
+        const resp = await axios.get(API_OPENALEX_PAGED, {
+          params: { q: this.searchText, page },
+        });
         const items = resp.data?.items || [];
         this.resultadosOpenAlex = append ? [...this.resultadosOpenAlex, ...items] : items;
         this.openAlexPage = resp.data?.page || page;
@@ -567,28 +535,9 @@ export default {
       await this.cargarRecomendaciones();
     },
 
-    async abrirRecursoInterno(recurso) {
-      const url = recurso.url_archivo || recurso.urlArchivo || recurso.url || null;
-      if (url) window.open(url, "_blank", "noopener");
-
-      try {
-        if (!this.usuarioId) return;
-
-        await axios.post("http://localhost:8080/api/historial/click", {
-          usuarioId: this.usuarioId,
-          recursoId: recurso.id,
-          fuente: "INTERNO",
-          query: this.searchText || null,
-          relevancia: 2,
-        });
-      } catch (e) {
-        console.error("Error registrando click interno:", e);
-      }
-
-      await this.cargarRecomendaciones();
+    keyForPaper(paper) {
+      return paper.doi || paper.title || JSON.stringify(paper);
     },
-
-    keyForPaper(paper) { return paper.doi || paper.title || JSON.stringify(paper); },
 
     async abrirModalGuardarPaper(paper) {
       const key = this.keyForPaper(paper);

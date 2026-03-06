@@ -315,12 +315,12 @@ export default {
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
 }
 
-/* Generar (principal) */
+/* BotonGenerar Respuesta(principal) */
 button.btn-generar{
   -webkit-appearance: none;
   appearance: none;
-  padding: 8.8px 18px;
-  border-radius: 999px;
+  padding: 12.2px 18px;
+  border-radius: 12px;
   border: 2px solid transparent;
   background: #2563eb;
   color: #fff;
@@ -346,8 +346,8 @@ button.btn-generar:disabled{
 button.btn-limpiar{
   -webkit-appearance: none;
   appearance: none;
-  padding: 8.8px 18px;
-  border-radius: 999px;
+  padding: 12.2px 18px;
+  border-radius: 12px;
   background: #fff;
   border: 2px solid rgba(37, 99, 235, 0.85);
   color: #2563eb;

@@ -161,7 +161,7 @@ html, body, #app{
 }
 
 .registro-container .campo input {
-  width: 100% !important;   /* ✅ por si algo lo pisa */
+  width: 100% !important;   /* por si algo lo pisa */
   display: block;
 
   padding: 12px 12px;
@@ -200,9 +200,6 @@ html, body, #app{
   font-size: 13px;
 }
 
-/* -------------------------
-   BOTÓN PRINCIPAL
--------------------------- */
 /* -------------------------
    BOTÓN PRINCIPAL (estilo serio, tipo Prime doc)
 -------------------------- */

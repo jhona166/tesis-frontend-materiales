@@ -2,7 +2,7 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   line-height: 1.5;
 
-  --bg: #f3f4f6;
+  --bg: #f5f7fa;
   --text: #0f172a;
 
   --pad: 18px;
@@ -13,25 +13,51 @@
 }
 
 *{ box-sizing: border-box; }
-html, body{ margin:0; padding:0; overflow-x:hidden; }
-body{ min-height:100vh; background:var(--bg); color:var(--text); }
-#app{ min-height:100vh; }
 
+
+html, body{
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body{
+  background: var(--bg);
+  color: var(--text);
+}
+
+#app{
+  height: 100%;
+  min-height: 100%;
+}
+
+/* Este es el contenedor que scrollea */
 .page-wrap{
-  width:100%;
-  min-height:100dvh;
+  width: 100%;
+  height: 100dvh;              /*  fijo a la ventana */
+  overflow-y: auto;            /*  scroll vertical */
+  overflow-x: hidden;          /*  evita scroll horizontal */
+
   padding: var(--pad) var(--gutter);
-  display:flex;
-  justify-content:center;
+  display: flex;
+  justify-content: center;
+
   transition: margin-left .25s ease, width .25s ease;
+
+  /*  scroll suave */
+  scroll-behavior: smooth;
+
+  /*  se ve más fino */
+  -webkit-overflow-scrolling: touch;
 }
 
 .page-wrap > *{
-  width:100%;
+  width: 100%;
   max-width: var(--content-max);
 }
 
-/* ✅ Push SOLO en laptops/pc y centrado real en el espacio restante */
+/* Push SOLO en laptops/pc y centrado real en el espacio restante */
 @media (min-width: 1024px){
   body.has-sidebar-open .page-wrap{
     margin-left: var(--sidebar-w);

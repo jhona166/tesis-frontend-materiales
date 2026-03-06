@@ -6,6 +6,30 @@
   .page-wrap.with-sidebar { margin-left: 280px; }
 }
 
+/* =========================
+   TÍTULOS (si los usas)
+========================= */
+.titulo-principal {
+  font-family: "Playfair Display SC", serif;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+
+}
+
+/* centrar header (si lo usas en otra parte) */
+.home-header{
+  text-align: center;
+}
+
+.home-header h3 {
+  font-size: clamp(2.2rem, 3vw, 3rem);
+  font-weight: 800;
+  margin: -0.5rem 0 0.11rem;
+  background: #1f4fd8;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
 /* ===== Menú hamburguesa ===== */
 .menu-btn{
   position: fixed;
@@ -30,6 +54,7 @@
   z-index: 2500;
 }
 
+/* ===== Sidebar (si la tienes en este módulo) ===== */
 .sidebar{
   position: fixed;
   top: 0; left: 0;
@@ -92,19 +117,38 @@
   flex-wrap: wrap;
 }
 
+/* ✅ TÍTULO CENTRADO Y SIN SUBRAYADO */
 .hero-title{
   margin: 0;
+  width: 100%;
+  text-align: center;
+
   font-size: clamp(1.9rem, 2.6vw, 2.6rem);
   font-weight: 950;
   letter-spacing: -0.02em;
+
   background: linear-gradient(90deg, #1d4ed8, #0ea5e9);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+
+  /* ✅ mata cualquier “línea/subrayado” heredado */
+  text-decoration: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
 
+/* ✅ por si el subrayado venía de pseudo-elementos */
+.hero-title::before,
+.hero-title::after{
+  content: none !important;
+}
+
+/* subtítulo centrado */
 .hero-sub{
   margin: 8px 0 0;
+  width: 100%;
+  text-align: center;
   color: #475569;
   font-size: 0.95rem;
 }
@@ -149,7 +193,6 @@
   border-radius: 16px;
   padding: 8px;
   gap: 8px;
-  
 }
 
 .seg-btn{
@@ -177,6 +220,7 @@
 }
 
 .seg-label{ font-weight: 900; font-size: 0.92rem; }
+
 .seg-count{
   font-weight: 900;
   font-size: 0.86rem;
@@ -229,7 +273,7 @@
 /* ===== Grid cards ===== */
 .grid-materias{
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 18px;
 }
@@ -306,8 +350,7 @@
   align-items: center;
 }
 
-.btn-detalles:hover{ 
-  color: #2563eb; }
+.btn-detalles:hover{ color: #2563eb; }
 .arrow{ font-weight: 900; }
 
 /* ===== Empty ===== */
@@ -354,7 +397,13 @@
 }
 
 .modal-title{ margin: 0; font-size: 1.15rem; font-weight: 950; }
-.modal-sub{ margin: 8px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.modal-sub{
+  margin: 8px 0 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
 .tag{
   font-weight: 900;

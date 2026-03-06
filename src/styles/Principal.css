@@ -6,23 +6,20 @@
 .buscador-row{
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 16px;
   width: 100%;
-
-  /* ❌ quita el padding desigual */
   padding: 0 0 15px 0;
 
-  /* ✅ centra el buscador en pantalla */
   max-width: 980px;
   margin: 0 auto;
 }
-
+/*Tamanio de buscador*/
 .buscador-input {
   flex: 1;
   width: 100%;
   border-radius: 12.33px;
   border: 0px solid #e5e7eb;
-  padding: 9.123px 16px;
+  padding: 12.2px 16px;
   outline: none;
 
 }
@@ -36,16 +33,16 @@
 
 /* nuevo div centrado para Ruta/Temas */
 .botonera-centrada {
-  margin-top: 12px;
+  margin-top:20px;
   display: flex;
-  justify-content: center;
-  gap: 12px;
+  justify-content: right;
+  gap: 0px;
   flex-wrap: wrap;
 }
 
 .btn-buscar {
-  padding: 8.8px 18px;
-  border-radius: 15px;
+  padding: 12.2px 34px;
+  border-radius: 12px;
   border: none;
   background:  #2563eb;
   color: white;
@@ -53,14 +50,13 @@
   font-weight: 700;
 }
 
-
-
-/* Por defecto (como la foto) */
+/* Por defecto*/
 .btn-temas{
-  padding: 8.8px 18px;
-  border-radius: 999px;
+  padding: 12.2px 12px;
+  border-radius: 1.2px;
+
   background-color: #ffffff;
-  border: 2px solid #2563eb;
+  border: 0.2px solid #e1e5ea;
   color: #2563eb;
   cursor: pointer;
   font-weight: 700;
@@ -110,6 +106,7 @@
 
 /* ====== LAYOUT ====== */
 .principal-page {
+  
   position: relative;
   padding-top: 10px;
   padding-bottom: 10px;
@@ -148,15 +145,15 @@
   background: rgba(0, 0, 0, 0.35);
   z-index: 2000;
 }
-
-/* ====== SIDEBAR ====== */
+/*OJO*/
+/* ====== SIDEBAR para modificar el color */
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
   width: 280px;
-  background: #0c1c27;
+  background: rgb(45, 98, 155);
   z-index: 3000;
   transform: translateX(-100%);
   transition: transform 0.25s ease;
@@ -195,7 +192,6 @@
   }
 }
 
-/* ====== TU HOME ====== */
 /* =========================
    Centrar y reducir ancho del panel principal
 ========================= */
@@ -214,11 +210,20 @@
   }
 }
 
-/* ====== OLLAMA SECTION (FOOTER) ====== */
+/*Los bordes supe e inf de ollama  */
 .ollama-section {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+ margin-top: 0.25rem;
+
+  /* espacio antes y después del módulo */
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+
+  /*raya antes del módulo */
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+
+  /*raya al final del módulo */
+  border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+
   width: 100%;
 }
 
@@ -231,7 +236,7 @@
   font-size: clamp(2.2rem, 3vw, 3rem);
   font-weight: 800;
   margin: 0.5rem 0 0.11rem;
-  background: linear-gradient(90deg, #1d4ed8, #0ea5e9);
+  background: #1f4fd8;
   -webkit-background-clip: text;
   color: transparent;
 }
@@ -245,7 +250,7 @@
 
 /*El Primer Buscador*/
 .buscador-section {
-  margin-top: -14px;  
+  margin-top: 8px;  
   margin-bottom: 0.8rem;
 }
 
@@ -566,7 +571,7 @@
   border: none;
   outline: none;
   padding: 0.5rem 0.95rem;
-  border-radius: 999px;
+  border-radius: 11px;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -665,15 +670,15 @@
   top: 0;
   height: 1px;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.18);
+ 
 }
 
 /* subrayado principal (acento) */
 .titulo-sublime::after{
   content: "";
   position: absolute;
-  left: 18%;
-  right: 18%;
+  left: 13%;
+  right: 13%;
   bottom: 0;
   height: 4px;
   border-radius: 999px;
@@ -685,4 +690,72 @@
 .home-header{
   text-align: center;
   
+}
+
+
+.btn-actualizar{
+  padding: 12.2px 18px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 2px solid #2563eb;
+  color: #2563eb;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background-color .18s ease, color .18s ease, transform .06s ease, opacity .18s ease;
+}
+
+.btn-actualizar:hover:not(:disabled){
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-actualizar:active:not(:disabled){
+  transform: translateY(1px);
+}
+
+.btn-actualizar:focus-visible{
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 3px;
+}
+
+.btn-actualizar:disabled{
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+
+
+.reco-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  /* ✅ ESPACIO antes de los cards */
+  padding-bottom: 16px;
+}
+
+
+.reco-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  /* ✅ Espacio real antes de que empiecen los cards */
+  margin-bottom: 18px;
+
+  /* ✅ por si se aprieta en pantallas medianas */
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px){
+  .reco-header{
+    align-items: stretch;
+  }
+  .reco-header .btn-actualizar{
+    width: 100%;
+  }
 }

@@ -2,40 +2,39 @@
   <div class="ruta-page">
     <!-- Contenido -->
     <main class="page-wrap">
+
       <div class="ruta-container">
         <!-- HERO -->
+
+        <header class="home-header">
+          <div>
+            <h3 class="titulo-principal">
+              Ruta de aprendizaje
+            </h3>
+          </div>
+        </header>
+
+
+
         <header class="hero">
           <div class="hero-top">
-            <div>
-              <h1 class="hero-title">Ruta de aprendizaje</h1>
-              <p class="hero-sub">Selecciona un semestre y revisa tus asignaturas y guardados.</p>
-            </div>
+
 
             <div class="hero-actions">
               <div class="search-wrap">
                 <span class="search-ico">🔎</span>
-                <input
-                  v-model="textoFiltro"
-                  class="input-filtro"
-                  type="text"
-                  placeholder="Buscar por nombre o código…"
-                />
+                <input v-model="textoFiltro" class="input-filtro" type="text"
+                  placeholder="Buscar por nombre o código…" />
               </div>
             </div>
           </div>
 
           <!-- Segment Tabs -->
           <div class="segment">
-            <button
-              v-for="s in semestres"
-              :key="s.key"
-              class="seg-btn"
-              :class="{ active: semestreActivo === s.key }"
-              @click="semestreActivo = s.key"
-              type="button"
-            >
-              <span class="seg-label">Semestre {{ s.num }}</span>
-             
+            <button v-for="s in semestres" :key="s.key" class="seg-btn" :class="{ active: semestreActivo === s.key }"
+              @click="semestreActivo = s.key" type="button">
+              <span class="seg-label">Periodo {{ s.num }}</span>
+
             </button>
           </div>
 
@@ -61,10 +60,7 @@
         <!-- Grid -->
         <section v-else class="grid-materias">
           <article v-for="m in materiasFiltradas" :key="m.id" class="materia-card">
-            <div class="card-head">
-              <span class="badge">Obligatoria</span>
-              <span class="codigo">{{ m.codigo }}</span>
-            </div>
+
 
             <h3 class="materia-titulo">{{ m.nombre }}</h3>
 
@@ -75,15 +71,11 @@
               </span>
             </div>
 
-         
+
 
             <div class="card-foot">
-              <button
-                class="btn-detalles"
-                @click="abrirDetalles(m)"
-                type="button"
-                :disabled="cargandoDetalle && materiaSeleccionada?.id === m.id"
-              >
+              <button class="btn-detalles" @click="abrirDetalles(m)" type="button"
+                :disabled="cargandoDetalle && materiaSeleccionada?.id === m.id">
                 {{
                   cargandoDetalle && materiaSeleccionada?.id === m.id
                     ? "Cargando..."
@@ -92,13 +84,8 @@
                 <span class="arrow">→</span>
               </button>
 
-              <button
-                class="btn-detalles secondary"
-                type="button"
-                :disabled="guardadosCount(m.id) === 0"
-                @click="abrirGuardadosMateria(m)"
-                title="Ver guardados de esta materia"
-              >
+              <button class="btn-detalles secondary" type="button" :disabled="guardadosCount(m.id) === 0"
+                @click="abrirGuardadosMateria(m)" title="Ver guardados de esta materia">
                 Ver guardados
                 <span class="arrow">→</span>
               </button>
@@ -183,12 +170,8 @@
                     </div>
                   </div>
 
-                  <button
-                    class="btn-detalles secondary"
-                    type="button"
-                    :disabled="!resourceUrl(r)"
-                    @click="abrirUrl(resourceUrl(r))"
-                  >
+                  <button class="btn-detalles secondary" type="button" :disabled="!resourceUrl(r)"
+                    @click="abrirUrl(resourceUrl(r))">
                     Abrir
                   </button>
                 </div>
@@ -212,6 +195,7 @@ import {
 import { getUsuarioSesion } from "../client/UserClient.js";
 import { listarRutaPorSemestreMateriaFachada } from "../client/UserResourceClient.js";
 import "../styles/global.css";
+import "../styles/RutaAprendizaje.css";
 // 🔧 AJUSTA si tu endpoint de recursos es distinto:
 const API_RECURSOS = "http://localhost:8080/api/recursos";
 
@@ -266,7 +250,7 @@ export default {
   computed: {
     tituloSemestre() {
       const obj = this.semestres.find((x) => x.key === this.semestreActivo);
-      return obj ? `Semestre ${obj.num}` : "Semestre";
+      return obj ? `Periodo ${obj.num}` : "Semestre";
     },
 
     materiasPorSemestre() {
@@ -436,15 +420,15 @@ export default {
       return this.guardadosPorMateria(materiaId).slice(0, 2);
     },
 
-abrirGuardadosMateria(m) {
-  this.$router.push({
-    path: "/casillero",
-    query: {
-      semestre: this.semestreActivo,
-      materiaId: m.id, // ✅ materiaId
+    abrirGuardadosMateria(m) {
+      this.$router.push({
+        path: "/casillero",
+        query: {
+          semestre: this.semestreActivo,
+          materiaId: m.id, // ✅ materiaId
+        },
+      });
     },
-  });
-},
 
     cerrarModalGuardados() {
       this.modalGuardados = false;
