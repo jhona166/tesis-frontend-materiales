@@ -78,30 +78,271 @@
   outline-offset: 3px;
 }
 
-/* Modal */
+/* ===== Modal general ===== */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 2000;
+  padding: 20px;
 }
 
 .modal-contenido {
-  background: white;
-  border-radius: 12px;
-  padding: 32px;
-  max-width: 600px;
-  max-height: 80vh;
+  width: min(600px, 94vw);
+  max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 22px;
+  padding: 28px 26px;
+
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.75) inset;
 }
 
+/* ===== Encabezado del modal ===== */
+.modal-contenido h2 {
+  margin: 0 0 22px;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.modal-seccion {
+  margin-bottom: 22px;
+}
+
+.modal-seccion h3 {
+  margin: 0 0 12px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.texto-ayuda,
+.sin-items {
+  font-size: 0.92rem;
+  color: #64748b;
+  padding: 10px 2px;
+}
+
+/* ===== Listas de botones ===== */
+.semestres-lista,
+.materias-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ===== Estado base de botones del modal ===== */
+.semestre-item,
+.materia-item {
+  border: 2px solid #2563eb;
+  background-color: #ffffff;
+  color: #2563eb;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    background-color .18s ease,
+    color .18s ease,
+    transform .06s ease,
+    opacity .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease;
+
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+}
+
+.semestre-item:hover,
+.materia-item:hover {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 12px 22px rgba(37, 99, 235, 0.22);
+}
+
+.semestre-item:active,
+.materia-item:active {
+  transform: translateY(1px);
+}
+
+.semestre-item:focus-visible,
+.materia-item:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.22);
+  outline-offset: 3px;
+}
+
+/* ===== Botones de semestre ===== */
+.semestre-item {
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+/* ===== Botones de materia ===== */
+.materia-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+}
+
+.materia-nombre {
+  font-weight: 700;
+}
+
+.materia-codigo {
+  font-size: 0.84rem;
+  opacity: 0.9;
+}
+
+/* ===== Estado activo seleccionado ===== */
+.semestre-item.activo,
+.materia-item.activa {
+  background:  #2563eb;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.28);
+}
+
+/* ===== Acciones del modal ===== */
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 6px;
+}
+
+/* botón cancelar */
+.btn-cancelar {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 2px solid #cbd5e1;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    background-color .18s ease,
+    color .18s ease,
+    transform .06s ease,
+    box-shadow .15s ease,
+    border-color .18s ease;
+}
+
+.btn-cancelar:hover {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.16);
+}
+
+/* botón confirmar */
+.btn-confirmar {
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  background:  #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    transform .15s ease,
+    box-shadow .15s ease,
+    opacity .15s ease;
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.28);
+}
+
+.btn-confirmar:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.38);
+}
+
+.btn-confirmar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ===== Scroll bonito del modal ===== */
+.modal-contenido::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-contenido::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-contenido::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+}
+
+.modal-contenido::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .modal-contenido {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .modal-contenido h2 {
+    font-size: 1.45rem;
+  }
+
+  .semestres-lista,
+  .materias-lista {
+    gap: 8px;
+  }
+
+  .semestre-item,
+  .materia-item {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .modal-acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-cancelar,
+  .btn-confirmar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 14px;
+  }
+
+  .modal-contenido {
+    padding: 18px 14px;
+  }
+
+  .modal-contenido h2 {
+    font-size: 1.25rem;
+  }
+
+  .modal-seccion h3 {
+    font-size: 1rem;
+  }
+}
 
 
 /* ====== LAYOUT ====== */
@@ -584,7 +825,7 @@
 }
 
 .recurso-acciones button:hover {
-  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+  background:  #1d4ed8;
   color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 12px 22px rgba(37, 99, 235, 0.25);

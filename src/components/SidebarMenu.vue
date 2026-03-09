@@ -58,7 +58,7 @@ const rolRef = ref("");
 const BP = 900; // laptops + PC
 const esPC = ref(window.innerWidth >= BP);
 
-/** ✅ Mapeo robusto (igual que el router) */
+/**Mapeo robusto (igual que el router) */
 const norm = (v) => (v ?? "").toString().trim().toUpperCase();
 const mapearRol = (rol) => {
   const r = norm(rol);
@@ -78,19 +78,21 @@ const syncRol = () => {
 const esProfesor = computed(() => ["PROFESOR", "ADMIN"].includes(rolRef.value));
 const mostrar = computed(() => !!route.meta?.requiresAuth && sesionActiva());
 
-/** ✅ SOLO rutas que existen */
+/**  Rutas libreria digital*/
 const links = computed(() => {
   if (esProfesor.value) {
     return [
       { label: "Panel Profesor", to: "/profesor" },
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
+      { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
+      
     ];
   }
   return [
     { label: "Inicio", to: "/home" },
     { label: "Ruta de aprendizaje", to: "/ruta-aprendizaje" },
     { label: "Historial", to: "/historial" },
-    { label: "Casillero", to: "/casillero" },
+    { label: "Banco de preguntas", to: "/preguntas-estudiante" },
   ];
 });
 

@@ -7,24 +7,37 @@ import PrincipalPage from "../pages/PrincipalPage.vue";
 import RutaAprendizajePage from "../pages/RutaAprendizajePage.vue";
 import HistorialPage from "../pages/HistorialPage.vue";
 import ProfesorPage from "../pages/ProfesorPage.vue";
+import PreguntasEstudiantePage from "../pages/PreguntasEstudiantePage.vue";
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
 
 const norm = (v) => (v ?? "").toString().trim().toUpperCase();
 
-/** ✅ Mapeo robusto (acepta variaciones del backend/BD) */
+/** Mapeo robusto (acepta variaciones del backend/BD) */
 const mapearRol = (rol) => {
   const r = norm(rol);
 
-  // casos comunes tipo Spring Security
   if (r === "ROLE_ADMIN" || r.includes("ADMIN")) return "ADMIN";
-  if (r === "ROLE_PROFESOR" || r === "ROLE_TEACHER" || r === "DOCENTE" || r.includes("PROF")) return "PROFESOR";
-  if (r === "ROLE_USER" || r === "USUARIO" || r.includes("ESTUD") || r.includes("STUDENT")) return "ESTUDIANTE";
+  if (
+    r === "ROLE_PROFESOR" ||
+    r === "ROLE_TEACHER" ||
+    r === "DOCENTE" ||
+    r.includes("PROF")
+  ) {
+    return "PROFESOR";
+  }
+  if (
+    r === "ROLE_USER" ||
+    r === "USUARIO" ||
+    r.includes("ESTUD") ||
+    r.includes("STUDENT")
+  ) {
+    return "ESTUDIANTE";
+  }
 
-  // si ya viene bien
   if (r === "ESTUDIANTE" || r === "PROFESOR" || r === "ADMIN") return r;
 
-  return ""; // desconocido => mejor forzar login
+  return "";
 };
 
 const rolActual = () => mapearRol(getUsuarioSesion()?.rol);
@@ -46,26 +59,62 @@ const tieneRol = (rolesPermitidos = []) => {
 const routes = [
   { path: "/", redirect: "/login" },
 
-  { path: "/login", name: "Login", component: LoginPage, meta: { public: true } },
-  { path: "/registro", name: "Registro", component: RegistroUserPage, meta: { public: true } },
+  {
+    path: "/login",
+    name: "Login",
+    component: LoginPage,
+    meta: { public: true },
+  },
+  {
+    path: "/registro",
+    name: "Registro",
+    component: RegistroUserPage,
+    meta: { public: true },
+  },
 
   // ESTUDIANTE
-  { path: "/home", name: "Home", component: PrincipalPage, meta: { requiresAuth: true, roles: ["ESTUDIANTE"] } },
-  { path: "/ruta-aprendizaje", name: "RutaAprendizaje", component: RutaAprendizajePage, meta: { requiresAuth: true, roles: ["ESTUDIANTE"] } },
-  { path: "/historial", name: "Historial", component: HistorialPage, meta: { requiresAuth: true, roles: ["ESTUDIANTE"] } },
   {
-    path: "/casillero",
-    name: "Casillero",
-    component: () => import("../components/CasilleroComponente.vue"),
+    path: "/home",
+    name: "Home",
+    component: PrincipalPage,
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
+  {
+    path: "/ruta-aprendizaje",
+    name: "RutaAprendizaje",
+    component: RutaAprendizajePage,
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
+  {
+    path: "/historial",
+    name: "Historial",
+    component: HistorialPage,
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
+  {
+    path: "/preguntas-estudiante",
+    name: "PreguntasEstudiante",
+    component: PreguntasEstudiantePage,
     meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
 
   // PROFESOR / ADMIN
-  { path: "/profesor", name: "Profesor", component: ProfesorPage, meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] } },
+  {
+    path: "/profesor",
+    name: "Profesor",
+    component: ProfesorPage,
+    meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
+  },
   {
     path: "/profesor/preguntas",
     name: "PreguntasProfesor",
     component: () => import("../components/PreguntasProfesorComponente.vue"),
+    meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
+  },
+  {
+    path: "/profesor/banco-preguntas",
+    name: "BancoPreguntas",
+    component: () => import("../components/BancoPreguntasComponente.vue"),
     meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
   },
   {
@@ -87,31 +136,29 @@ const router = createRouter({
   routes,
 });
 
-/** ✅ Guard sin bucles */
+/** Guard */
 router.beforeEach((to, from, next) => {
   const isPublic = !!to.meta?.public;
   const needsAuth = !!to.meta?.requiresAuth;
 
-  // públicas
   if (isPublic) {
-    // si ya hay sesión, no volver a login/registro
     if ((to.path === "/login" || to.path === "/registro") && sesionActiva()) {
       return next(homePorRol());
     }
     return next();
   }
 
-  // protegidas: si no hay sesión => login
-  if (needsAuth && !sesionActiva()) return next("/login");
+  if (needsAuth && !sesionActiva()) {
+    return next("/login");
+  }
 
-  // si hay "sesión" pero no hay rol válido => login (evita bucle)
   const r = rolActual();
-  if (!r) return next("/login");
+  if (!r) {
+    return next("/login");
+  }
 
-  // validar rol
   const roles = to.meta?.roles || [];
   if (roles.length && !tieneRol(roles)) {
-    // redirige a su home real (no al login siempre)
     return next(homePorRol());
   }
 

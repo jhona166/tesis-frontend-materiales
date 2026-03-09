@@ -1,0 +1,335 @@
+/* ===== Scroll solo en la página principal ===== */
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===== Layout general ===== */
+.page-wrap {
+  width: 100%;
+  min-height: 100vh;
+  transition: margin-left 0.25s ease, width 0.25s ease;
+  background: transparent;
+  overflow: visible;
+}
+
+.casillero-page {
+  position: relative;
+  min-height: 100vh;
+  background: transparent;
+  overflow: visible;
+}
+
+.casillero-container {
+  min-height: 100vh;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.6rem 1.4rem 3.8rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0f172a;
+  background: transparent;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+/* ===== Empuje del sidebar ===== */
+@media (min-width: 1024px) {
+  .page-wrap.with-sidebar {
+    margin-left: 280px;
+    width: calc(100% - 280px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .page-wrap.with-sidebar {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* ===== Títulos ===== */
+.titulo-principal {
+  font-family: "Playfair Display SC", serif;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+}
+
+.casillero-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.casillero-titulo {
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 800;
+  margin: 0 0 0.6rem;
+  color: #1f4fd8;
+  text-align: center;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+.casillero-info {
+  margin-top: 6px;
+}
+
+/* ===== Mensajes ===== */
+.mensaje-error {
+  padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.texto-vacio {
+  font-size: 0.95rem;
+  color: #6b7280;
+  text-align: center;
+  margin: 1.2rem 0;
+}
+
+/* ===== Lista ===== */
+.casillero-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  align-items: stretch;
+}
+
+/* ===== Cards ===== */
+.card-item {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 18px;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.card-top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.badge-internal {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.badge-external {
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.fecha {
+  font-size: 0.78rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.titulo {
+  margin: 0 0 0.45rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.meta {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.resumen {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.acciones {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* ===== Botones ===== */
+.btn {
+  border: none;
+  outline: none;
+  padding: 0.55rem 1rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  background-color: #ffffff;
+  border: 2px solid #2563eb;
+  color: #2563eb;
+  transition:
+    background-color .18s ease,
+    color .18s ease,
+    transform .06s ease,
+    opacity .18s ease,
+    box-shadow .15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 12px 22px rgba(37, 99, 235, 0.25);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== Botón sutil para quitar ===== */
+.btn-suave {
+  background: #ffffff;
+  color: #475569;
+  border: 1.5px solid #cbd5e1;
+}
+
+.btn-suave:hover:not(:disabled) {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.18);
+}
+
+/* ===== Botón icono ===== */
+.icon-link {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(248, 250, 252, 0.92);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-link:hover {
+  background: rgba(239, 246, 255, 0.95);
+  border-color: rgba(96, 165, 250, 0.9);
+  transform: translateY(-1px);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .casillero-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .casillero-container {
+    padding: 2.2rem 1.2rem 3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .casillero-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .card-top {
+    flex-wrap: wrap;
+  }
+
+  .acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .casillero-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .casillero-container {
+    padding: 2rem 1rem 2.8rem;
+  }
+
+  .casillero-titulo {
+    font-size: 1.8rem;
+  }
+
+  .card-item {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .titulo {
+    font-size: 0.98rem;
+  }
+
+  .meta,
+  .resumen,
+  .texto-vacio,
+  .subtitulo {
+    font-size: 0.9rem;
+  }
+
+  .card-top-right {
+    justify-content: flex-start;
+  }
+}

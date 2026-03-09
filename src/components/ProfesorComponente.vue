@@ -1,77 +1,79 @@
 <template>
-  <div style="padding:24px;">
-    <h1>Panel Profesor</h1>
-    <p style="margin: 6px 0 14px;">
-      Trazabilidad del sistema: <b>último login</b>, <b>última actividad</b> y estado.
-    </p>
+  <div class="profesor-page">
+    <main class="page-wrap">
+      <div class="profesor-container">
+        <h3 class="titulo-principal profesor-titulo">Panel del Profesor</h3>
 
-    <!-- ✅ Barra superior sin "Activo si actividad en" -->
-    <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px;">
-      <input
-        v-model="q"
-        placeholder="Buscar por nombre o correo..."
-        style="flex:1; padding:10px; border:1px solid #e5e7eb; border-radius:10px;"
-      />
+        <p class="profesor-subtitulo">
+          Actividad de los estudiantes en la plataforma:
+        </p>
 
-      <button
-        @click="cargar"
-        :disabled="loading"
-        style="padding:10px 14px; border-radius:10px; border:none; background:#2563eb; color:white;"
-      >
-        {{ loading ? "Cargando..." : "Actualizar" }}
-      </button>
-    </div>
+        <div class="profesor-toolbar">
+          <input
+            v-model="q"
+            class="profesor-input"
+            placeholder="Buscar por nombre o correo"
+          />
 
-    <small style="display:block; margin-bottom:12px; color:#64748b;">
-      Se actualiza automáticamente cada 5 minutos.
-    </small>
+          <button
+            @click="cargar"
+            :disabled="loading"
+            class="profesor-btn-actualizar"
+          >
+            {{ loading ? "Cargando..." : "Actualizar" }}
+          </button>
+        </div>
 
-    <div v-if="errorMsg" style="color:#b91c1c; margin-bottom:10px;">
-      {{ errorMsg }}
-    </div>
+        <div v-if="errorMsg" class="profesor-error">
+          {{ errorMsg }}
+        </div>
 
-    <div v-if="loading && rows.length === 0">Cargando...</div>
+        <div v-if="loading && rows.length === 0" class="profesor-loading">
+          Cargando...
+        </div>
 
-    <table v-else style="width:100%; border-collapse: collapse;">
-      <thead>
-        <tr style="text-align:left;">
-          <th style="border-bottom:1px solid #e5e7eb; padding:10px;">Estudiante</th>
-          <th style="border-bottom:1px solid #e5e7eb; padding:10px;">Correo</th>
-          <th style="border-bottom:1px solid #e5e7eb; padding:10px;">Último login</th>
-          <th style="border-bottom:1px solid #e5e7eb; padding:10px;">Última actividad</th>
-          <th style="border-bottom:1px solid #e5e7eb; padding:10px;">Estado</th>
-          <th style="border-bottom:1px solid #e5e7eb; padding:10px;">Acciones</th>
-        </tr>
-      </thead>
+        <div v-else class="profesor-table-wrap">
+          <table class="profesor-table">
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Correo</th>
+                <th>Último login</th>
+                <th>Última actividad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
 
-      <tbody>
-        <tr v-for="r in filtrados" :key="r.usuId" style="border-bottom:1px solid #f1f5f9;">
-          <td style="padding:10px;">{{ r.nombre }} {{ r.apellido }}</td>
-          <td style="padding:10px;">{{ r.correo }}</td>
-          <td style="padding:10px;">{{ fmt(r.lastLoginAt) }}</td>
-          <td style="padding:10px;">{{ fmt(r.lastSeenAt) }}</td>
+            <tbody>
+              <tr v-for="r in filtrados" :key="r.usuId">
+                <td>{{ r.nombre }} {{ r.apellido }}</td>
+                <td>{{ r.correo }}</td>
+                <td>{{ fmt(r.lastLoginAt) }}</td>
+                <td>{{ fmt(r.lastSeenAt) }}</td>
+                <td>
+                  <span class="estado-badge" :class="badgeClass(r.estado)">
+                    {{ etiquetaEstado(r.estado) }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    @click="verHistorial(r.usuId)"
+                    class="profesor-btn-historial"
+                  >
+                    Ver historial
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-          <td style="padding:10px;">
-            <span :style="badgeStyle(r.estado)">
-              {{ etiquetaEstado(r.estado) }}
-            </span>
-          </td>
-
-          <td style="padding:10px;">
-            <button
-              @click="verHistorial(r.usuId)"
-              style="padding:8px 12px; border-radius:10px; border:1px solid #e5e7eb; background:white; cursor:pointer;"
-            >
-              Ver historial
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div v-if="!loading && filtrados.length === 0" style="margin-top:12px;">
-      No hay datos para mostrar.
-    </div>
+        <div v-if="!loading && filtrados.length === 0" class="profesor-empty">
+          No hay datos para mostrar.
+        </div>
+      </div>
+    </main>
   </div>
 </template>
 
@@ -79,6 +81,8 @@
 import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 import { resumenEstudiantesTraceFachada } from "../client/TraceClient.js";
+import "../styles/Global.css";
+import "../styles/Profesor.css";
 
 const router = useRouter();
 
@@ -89,12 +93,23 @@ const q = ref("");
 
 let timer = null;
 
-// ✅ fijo: 5 minutos
+// fijo: 5 minutos
 const ONLINE_MINUTES = 5;
 
 const cargar = async () => {
-const data = await resumenEstudiantesTraceFachada(ONLINE_MINUTES);
-rows.value = Array.isArray(data) ? data : [];
+  loading.value = true;
+  errorMsg.value = "";
+
+  try {
+    const data = await resumenEstudiantesTraceFachada(ONLINE_MINUTES);
+    rows.value = Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error(error);
+    errorMsg.value = "No se pudo cargar la información.";
+    rows.value = [];
+  } finally {
+    loading.value = false;
+  }
 };
 
 const filtrados = computed(() => {
@@ -129,18 +144,10 @@ const etiquetaEstado = (e) => {
   return "Sin actividad";
 };
 
-const badgeStyle = (e) => {
-  const base = {
-    padding: "6px 10px",
-    borderRadius: "999px",
-    fontWeight: "800",
-    fontSize: "12px",
-    border: "1px solid #e5e7eb",
-    display: "inline-block",
-  };
-  if (e === "EN_LINEA") return { ...base, background: "rgba(16,185,129,.12)", color: "#065f46" };
-  if (e === "INACTIVO") return { ...base, background: "rgba(59,130,246,.12)", color: "#1e3a8a" };
-  return { ...base, background: "rgba(148,163,184,.14)", color: "#334155" };
+const badgeClass = (e) => {
+  if (e === "EN_LINEA") return "estado-activo";
+  if (e === "INACTIVO") return "estado-inactivo";
+  return "estado-sin-actividad";
 };
 
 const verHistorial = (usuId) => {
@@ -150,9 +157,7 @@ const verHistorial = (usuId) => {
 onMounted(async () => {
   await cargar();
 
-  // ✅ auto refresh cada 5 min
   timer = setInterval(() => {
-    // evita spamear si ya está cargando
     if (!loading.value) cargar();
   }, 300000);
 });

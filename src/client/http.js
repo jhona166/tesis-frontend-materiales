@@ -9,7 +9,9 @@ export const http = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  timeout: 20000,
+  //Se realizan pruebas de eficiencia y se ha determinado que 80 segundos
+  //  es un tiempo adecuado para esperar una respuesta del servidor, especialmente en casos donde se procesan solicitudes complejas o se manejan grandes volúmenes de datos. Este ajuste permite que el cliente tenga suficiente.
+  timeout: 80000,
 });
 
 const getTokenSafe = () => {
@@ -21,7 +23,7 @@ const getTokenSafe = () => {
   );
 };
 
-// ✅ ESTE ERA EL FALTANTE (manda el token en cada request)
+//Manda el token en cada request
 http.interceptors.request.use((config) => {
   const token = getTokenSafe()?.trim();
   if (token) config.headers.Authorization = `Bearer ${token}`;

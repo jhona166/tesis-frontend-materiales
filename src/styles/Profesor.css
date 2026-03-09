@@ -1,0 +1,275 @@
+/* ===== Scroll solo en la página principal ===== */
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===== Layout general ===== */
+.page-wrap {
+  width: 100%;
+  min-height: 100vh;
+  transition: margin-left 0.25s ease, width 0.25s ease;
+  overflow: visible;
+}
+
+.profesor-page {
+  min-height: 100vh;
+  background: transparent;
+  overflow: visible;
+}
+
+.profesor-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: auto;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* ===== Empuje del sidebar ===== */
+@media (min-width: 1024px) {
+  .page-wrap.with-sidebar {
+    margin-left: 280px;
+    width: calc(100% - 280px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .page-wrap.with-sidebar {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* ===== Título ===== */
+.titulo-principal {
+  font-family: "Playfair Display SC", serif;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+}
+
+.profesor-titulo {
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 800;
+  margin: 0 0 10px;
+  color: #1f4fd8;
+  text-align: center;
+  padding-bottom: 25px;
+}
+
+.profesor-subtitulo {
+  margin: 6px 0 14px;
+  color: #334155;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+/* ===== Barra superior ===== */
+.profesor-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.profesor-input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  outline: none;
+  font-size: 0.95rem;
+  background: #fff;
+  color: #0f172a;
+}
+
+.profesor-input:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.profesor-btn-actualizar {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.profesor-btn-actualizar:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.profesor-btn-actualizar:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== Mensajes ===== */
+.profesor-error {
+  color: #b91c1c;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.profesor-loading {
+  color: #334155;
+  padding: 12px 0;
+}
+
+.profesor-empty {
+  margin-top: 12px;
+  color: #475569;
+}
+
+/* ===== Tabla ===== */
+.profesor-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.profesor-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+  background: #ffffff;
+}
+
+.profesor-table thead tr {
+  text-align: left;
+  background: #f8fafc;
+}
+
+.profesor-table th {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 10px;
+  font-size: 0.95rem;
+  color: #0f172a;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.profesor-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  font-size: 0.94rem;
+  vertical-align: middle;
+}
+
+.profesor-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+/* ===== Estados ===== */
+.estado-badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 12px;
+  border: 1px solid #e5e7eb;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.estado-activo {
+  background: rgba(16, 185, 129, 0.12);
+  color: #065f46;
+}
+
+.estado-inactivo {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1e3a8a;
+}
+
+.estado-sin-actividad {
+  background: rgba(148, 163, 184, 0.14);
+  color: #334155;
+}
+
+/* ===== Botón historial ===== */
+.profesor-btn-historial {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  cursor: pointer;
+  font-weight: 600;
+  color: #0f172a;
+  transition: all 0.2s ease;
+}
+
+.profesor-btn-historial:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #1d4ed8;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 980px) {
+  .profesor-container {
+    padding: 20px;
+  }
+
+  .profesor-titulo {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+  }
+
+  .profesor-table {
+    min-width: 820px;
+  }
+}
+
+@media (max-width: 680px) {
+  .profesor-container {
+    padding: 16px;
+  }
+
+  .profesor-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .profesor-btn-actualizar {
+    width: 100%;
+  }
+
+  .profesor-subtitulo {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .profesor-container {
+    padding: 14px;
+  }
+
+  .profesor-titulo {
+    font-size: 1.7rem;
+  }
+
+  .profesor-table-wrap {
+    border-radius: 12px;
+  }
+
+  .profesor-table th,
+  .profesor-table td {
+    padding: 10px 8px;
+    font-size: 0.9rem;
+  }
+}

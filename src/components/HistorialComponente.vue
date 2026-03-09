@@ -1,59 +1,81 @@
 <template>
   <div class="historial-page">
-   
-    <header class="historial-header">
-      <h1>Historial</h1>
-    </header>
+    <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
+      <div class="historial-container">
+        <header class="historial-header">
 
-    <div v-if="errorMsg" class="mensaje-error">{{ errorMsg }}</div>
+          <h1 class="titulo-principal historial-titulo">Historial</h1>
+        
+        
+        </header>
 
-    <div v-else-if="loading && items.length === 0" class="texto-vacio">
-      Cargando historial...
-    </div>
+        <div v-if="errorMsg" class="mensaje-error">{{ errorMsg }}</div>
 
-    <div v-else-if="!loading && items.length === 0" class="texto-vacio">
-      Aún no tienes historial. Abre un recurso y aparecerá aquí.
-    </div>
+        <div v-else-if="loading && items.length === 0" class="texto-vacio">
+          Cargando historial...
+        </div>
 
-    <div v-else class="grupos-historial">
-      <section v-for="(g, gidx) in gruposPorFecha" :key="g.key || String(gidx)" class="grupo-fecha">
-        <h2 class="fecha-encabezado">{{ g.label }}</h2>
+        <div v-else-if="!loading && items.length === 0" class="texto-vacio">
+          Aún no tienes historial. Abre un recurso y aparecerá aquí.
+        </div>
 
-        <ul class="lista-historial">
-          <li v-for="(it, idx) in g.items" :key="keyItem(it, idx)" class="card-item">
-            <div class="card-top">
-              <div class="badge" :class="it.fuente === 'OPENALEX' ? 'badge-external' : 'badge-internal'">
-                {{ it.fuente || "INTERNO" }}
-              </div>
+        <div v-else class="grupos-historial">
+          <section
+            v-for="(g, gidx) in gruposPorFecha"
+            :key="g.key || String(gidx)"
+            class="grupo-fecha"
+          >
+            <h2 class="fecha-encabezado">{{ g.label }}</h2>
 
-              <div class="fecha">{{ formatearHora(it.fecha) }}</div>
-            </div>
+            <ul class="lista-historial">
+              <li
+                v-for="(it, idx) in g.items"
+                :key="keyItem(it, idx)"
+                class="card-item"
+              >
+                <div class="card-top">
+                  <div
+                    class="badge"
+                    :class="it.fuente === 'OPENALEX' ? 'badge-external' : 'badge-internal'"
+                  >
+                    {{ it.fuente || "INTERNO" }}
+                  </div>
 
-            <h3 class="titulo">{{ it.titulo || "Sin título" }}</h3>
+                  <div class="fecha">{{ formatearHora(it.fecha) }}</div>
+                </div>
 
-            <p class="meta">
-              <span v-if="it.anio">{{ it.anio }}</span>
-              <span v-if="it.tipo"> • {{ it.tipo }}</span>
-              <span v-if="it.nivel"> • {{ it.nivel }}</span>
-            </p>
+                <h3 class="titulo">{{ it.titulo || "Sin título" }}</h3>
 
-            <div class="acciones">
-              <button class="btn" :disabled="!it.url" @click="abrirUrl(it.url)">
-                {{ it.fuente === "OPENALEX" ? "Ver en OpenAlex" : "Abrir recurso" }}
-              </button>
-            </div>
-          </li>
-        </ul>
-      </section>
-    </div>
+                <p class="meta">
+                  <span v-if="it.anio">{{ it.anio }}</span>
+                  <span v-if="it.tipo"> • {{ it.tipo }}</span>
+                  <span v-if="it.nivel"> • {{ it.nivel }}</span>
+                </p>
 
-    <div class="footer">
-      <button v-if="puedeCargarMas" class="btn-cargar" @click="cargarMas" :disabled="loadingMore">
-        {{ loadingMore ? "Cargando..." : "Cargar más" }}
-      </button>
+                <div class="acciones">
+                  <button class="btn" :disabled="!it.url" @click="abrirUrl(it.url)">
+                    {{ it.fuente === "OPENALEX" ? "Ver recurso" : "Abrir recurso" }}
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
 
-      <p v-else-if="items.length > 0" class="texto-vacio">No hay más resultados.</p>
-    </div>
+        <div class="footer">
+          <button
+            v-if="puedeCargarMas"
+            class="btn-cargar"
+            @click="cargarMas"
+            :disabled="loadingMore"
+          >
+            {{ loadingMore ? "Cargando..." : "Cargar más" }}
+          </button>
+
+          <p v-else-if="items.length > 0" class="texto-vacio">No hay más resultados.</p>
+        </div>
+      </div>
+    </main>
   </div>
 </template>
 
@@ -62,8 +84,6 @@ import "../styles/Historial.css";
 import { obtenerHistorialFachada } from "../client/HistoryClient.js";
 import { getUsuarioIdSesion, getRolSesion } from "../client/UserClient.js";
 import "../styles/global.css";
-
-
 
 const PAGE_SIZE = 12;
 
@@ -155,7 +175,6 @@ export default {
   },
 
   watch: {
-    // ✅ si profesor cambia de estudiante en la URL, recarga
     "$route.params.usuarioId": {
       handler() {
         this.resolverUsuarioId();
@@ -168,11 +187,11 @@ export default {
     toggleMenu() {
       this.menuAbierto = !this.menuAbierto;
     },
+
     cerrarMenu() {
       this.menuAbierto = false;
     },
 
-    // ✅ AQUÍ ESTÁ EL ARREGLO: ya NO usa "|| 1"
     resolverUsuarioId() {
       const authId = getUsuarioIdSesion();
       if (!authId && !this.esProfesor) {
@@ -182,14 +201,12 @@ export default {
 
       const fromRoute = this.$route?.params?.usuarioId;
 
-      // profesor/admin puede usar el id del estudiante de la ruta
       if (this.esProfesor && fromRoute) {
         const rid = Number(fromRoute);
         this.usuarioId = Number.isFinite(rid) ? rid : null;
         return;
       }
 
-      // estudiante siempre usa SU id
       this.usuarioId = authId ? Number(authId) : null;
     },
 
@@ -256,7 +273,10 @@ export default {
       try {
         const d = new Date(fecha);
         if (Number.isNaN(d.getTime())) return "";
-        return d.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+        return d.toLocaleTimeString("es-EC", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
       } catch {
         return "";
       }

@@ -50,8 +50,8 @@
               Ruta de aprendizaje
             </button>
 
-            <button class="btn-temas" @click="irPreguntas">
-              Temas de estudio
+            <button class="btn-temas" @click="irPreguntasEstudiante">
+              Banco de preguntas
             </button>
           </div>
 
@@ -64,7 +64,7 @@
         <!-- RESULTADOS EXTERNOS -->
         <section v-if="busquedaRealizada" class="resultados-section">
           <h2 class="titulo-resultados">
-            Papers externos (OpenAlex) ({{ resultadosOpenAlex.length }})
+            Papers encontrados ({{ resultadosOpenAlex.length }})
           </h2>
 
           <p v-if="cargandoOpenAlex" class="texto-vacio">Consultando OpenAlex...</p>
@@ -126,11 +126,11 @@
             v-if="resultadosOpenAlex.length"
             style="display:flex; justify-content:center; margin-top:16px;"
           >
-            <button
+            <button class="btn-confirmar"
               v-if="openAlexHasNext"
               @click="cargarMasOpenAlex"
               :disabled="cargandoMasOpenAlex || cargandoOpenAlex"
-              style="padding:10px 16px; border-radius:8px; border:1px solid #e5e7eb; background:#fff; cursor:pointer;"
+          
             >
               {{ cargandoMasOpenAlex ? "Cargando..." : "Cargar más" }}
             </button>
@@ -228,7 +228,7 @@
               @click="materiaSeleccionada = materia"
             >
               <span class="materia-nombre">{{ materia.nombre }}</span>
-              <span class="materia-codigo">({{ materia.codigo }})</span>
+             
             </button>
           </div>
         </div>
@@ -308,6 +308,11 @@ export default {
         { key: "TERCERO", num: 3 },
         { key: "CUARTO", num: 4 },
         { key: "QUINTO", num: 5 },
+         { key: "SEXTO", num: 6 },
+        { key: "SEPTIMO", num: 7 },
+        { key: "OCTAVO", num: 8 },
+        { key: "NOVENO", num: 9 },
+        
       ],
     };
   },
@@ -369,6 +374,12 @@ export default {
       this.$router.push("/ruta-aprendizaje");
       this.menuAbierto = false;
     },
+
+     irPreguntasEstudiante() {
+      this.$router.push("/preguntas-estudiante");
+      this.menuAbierto = false;
+    },
+    
 
     irPreguntas() {
       const target = "/temas-estudio";

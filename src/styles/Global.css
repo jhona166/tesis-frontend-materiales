@@ -64,3 +64,11 @@ body{
     width: calc(100% - var(--sidebar-w));
   }
 }
+
+body,
+html,
+#app {
+  margin: 0;
+  padding: 0;
+  background: #eaf4ff;
+}

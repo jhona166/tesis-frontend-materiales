@@ -14,27 +14,32 @@
           </div>
         </header>
 
-
-
         <header class="hero">
           <div class="hero-top">
-
-
             <div class="hero-actions">
               <div class="search-wrap">
+                <input
+                  v-model="textoFiltro"
+                  class="input-filtro"
+                  type="text"
+                  placeholder="Buscar por nombre de la matería"
+                />
                 <span class="search-ico">🔎</span>
-                <input v-model="textoFiltro" class="input-filtro" type="text"
-                  placeholder="Buscar por nombre o código…" />
               </div>
             </div>
           </div>
 
           <!-- Segment Tabs -->
           <div class="segment">
-            <button v-for="s in semestres" :key="s.key" class="seg-btn" :class="{ active: semestreActivo === s.key }"
-              @click="semestreActivo = s.key" type="button">
+            <button
+              v-for="s in semestres"
+              :key="s.key"
+              class="seg-btn"
+              :class="{ active: semestreActivo === s.key }"
+              @click="semestreActivo = s.key"
+              type="button"
+            >
               <span class="seg-label">Periodo {{ s.num }}</span>
-
             </button>
           </div>
 
@@ -43,6 +48,7 @@
             <div class="pill">
               <span class="dot"></span>
               <strong>{{ tituloSemestre }}</strong>
+
               <span class="muted">•</span>
               <span class="muted">{{ materiasFiltradas.length }} materias</span>
               <span class="muted">•</span>
@@ -60,34 +66,22 @@
         <!-- Grid -->
         <section v-else class="grid-materias">
           <article v-for="m in materiasFiltradas" :key="m.id" class="materia-card">
-
-
-            <h3 class="materia-titulo">{{ m.nombre }}</h3>
-
-            <div class="meta">
-              <span class="meta-chip">Nivel: {{ m.nivel }}</span>
-              <span class="meta-chip soft">
-                Guardados: {{ guardadosCount(m.id) }}
-              </span>
+            <div class="card-head">
+              <h3 class="materia-titulo">{{ m.nombre }}</h3>
+              <span class="periodo-chip">Periodo: {{ m.nivel }}</span>
             </div>
 
-
-
             <div class="card-foot">
-              <button class="btn-detalles" @click="abrirDetalles(m)" type="button"
-                :disabled="cargandoDetalle && materiaSeleccionada?.id === m.id">
-                {{
-                  cargandoDetalle && materiaSeleccionada?.id === m.id
-                    ? "Cargando..."
-                    : "Ver detalles"
-                }}
-                <span class="arrow">→</span>
-              </button>
-
-              <button class="btn-detalles secondary" type="button" :disabled="guardadosCount(m.id) === 0"
-                @click="abrirGuardadosMateria(m)" title="Ver guardados de esta materia">
-                Ver guardados
-                <span class="arrow">→</span>
+              <button
+                class="btn-detalles secondary"
+                type="button"
+                :disabled="guardadosCount(m.id) === 0"
+                @click="abrirGuardadosMateria(m)"
+                title="Ver guardados de esta materia"
+              >
+                <span class="texto-subrayado1">Ver guardados</span>
+                <span class="icon-save">🗂️</span>
+                {{ guardadosCount(m.id) }}
               </button>
             </div>
           </article>
@@ -170,8 +164,12 @@
                     </div>
                   </div>
 
-                  <button class="btn-detalles secondary" type="button" :disabled="!resourceUrl(r)"
-                    @click="abrirUrl(resourceUrl(r))">
+                  <button
+                    class="btn-detalles secondary"
+                    type="button"
+                    :disabled="!resourceUrl(r)"
+                    @click="abrirUrl(resourceUrl(r))"
+                  >
                     Abrir
                   </button>
                 </div>
@@ -196,7 +194,7 @@ import { getUsuarioSesion } from "../client/UserClient.js";
 import { listarRutaPorSemestreMateriaFachada } from "../client/UserResourceClient.js";
 import "../styles/global.css";
 import "../styles/RutaAprendizaje.css";
-// 🔧 AJUSTA si tu endpoint de recursos es distinto:
+
 const API_RECURSOS = "http://localhost:8080/api/recursos";
 
 export default {
@@ -211,28 +209,20 @@ export default {
       cargandoDetalle: false,
       errorMsg: "",
 
-      // ✅ sesión
       usuarioId: null,
 
-      // semestre y filtro
       semestreActivo: "PRIMERO",
       textoFiltro: "",
 
-      // modal detalle materia
       modalAbierto: false,
       materiaSeleccionada: null,
 
-      // ✅ guardados por usuario (RUTA)
       cargandoRuta: false,
-      rutaPorMateria: {}, // { materiaId: [resource, resource, ...] }
+      rutaPorMateria: {},
 
-      // modal guardados
       modalGuardados: false,
       materiaGuardados: null,
 
-
-      //Es enecesario cargar los semestres para que identifique cuantos existe
-      //y automaticamente se eactualiza en el frontEnd
       semestres: [
         { key: "PRIMERO", num: 1 },
         { key: "SEGUNDO", num: 2 },
@@ -262,16 +252,30 @@ export default {
 
     materiasFiltradas() {
       const q = this.textoFiltro.trim().toLowerCase();
+
+      // Si no hay filtro, se queda en el semestre activo
       if (!q) return this.materiasPorSemestre;
 
-      return this.materiasPorSemestre.filter((m) => {
+      // Si hay filtro, busca en TODOS los semestres
+      return this.materias.filter((m) => {
         const nombre = (m.nombre || "").toLowerCase();
         const codigo = (m.codigo || "").toLowerCase();
-        return nombre.includes(q) || codigo.includes(q);
+        const nivel = (m.nivel || "").toString().trim().toUpperCase();
+
+        const semestreObj = this.semestres.find((s) => s.key === nivel);
+        const periodoTexto = semestreObj ? `periodo ${semestreObj.num}` : "";
+        const numeroPeriodo = semestreObj ? String(semestreObj.num) : "";
+
+        return (
+          nombre.includes(q) ||
+          codigo.includes(q) ||
+          nivel.toLowerCase().includes(q) ||
+          periodoTexto.includes(q) ||
+          numeroPeriodo === q
+        );
       });
     },
 
-    // ✅ Normaliza SIEMPRE para el modal (lista o texto)
     descripcionLista() {
       const desc = this.materiaSeleccionada?.descripcion;
       const out = normalizarDescripcion(desc);
@@ -297,7 +301,6 @@ export default {
       this.menuAbierto = false;
     },
 
-    // ✅ cuando cambie de semestre: vuelve a leer guardados desde BD
     semestreActivo() {
       this.cargarRutaUsuarioSemestre();
     },
@@ -307,6 +310,7 @@ export default {
     toggleMenu() {
       this.menuAbierto = !this.menuAbierto;
     },
+
     cerrarMenu() {
       this.menuAbierto = false;
     },
@@ -318,7 +322,6 @@ export default {
       }).length;
     },
 
-    // ✅ RESUELVE USUARIO ID REAL
     resolverUsuarioId() {
       const u = getUsuarioSesion();
       const id = u?.id ?? u?.usu_id;
@@ -339,13 +342,11 @@ export default {
       }
     },
 
-    // ✅ CLAVE: cargar desde BD lo guardado por usuario para este semestre (tipo RUTA)
     async cargarRutaUsuarioSemestre() {
       if (!this.usuarioId) return;
 
       this.cargandoRuta = true;
       try {
-        // 1) Trae relaciones usuario_recurso (tipo=RUTA) para el semestre actual
         const rels = await listarRutaPorSemestreMateriaFachada(
           this.usuarioId,
           this.semestreActivo,
@@ -354,7 +355,6 @@ export default {
 
         const relaciones = Array.isArray(rels) ? rels : [];
 
-        // 2) Agrupar por materiaId y recolectar recursoIds únicos
         const byMateria = {};
         const recursoIdsSet = new Set();
 
@@ -371,15 +371,12 @@ export default {
 
         const recursoIds = Array.from(recursoIdsSet);
 
-        // 3) Traer detalles de cada recurso (para mostrar títulos/urls)
-        //    Si tienes un endpoint batch, aquí se optimiza. Por ahora: Promise.all
         const recursos = await Promise.all(
           recursoIds.map(async (id) => {
             try {
               const { data } = await axios.get(`${API_RECURSOS}/${id}`);
               return data;
             } catch (e) {
-              // si falla, devuelvo placeholder
               return { id, titulo: `Recurso ${id}`, url_archivo: null };
             }
           })
@@ -387,7 +384,6 @@ export default {
 
         const mapRec = new Map(recursos.map((x) => [x?.id, x]));
 
-        // 4) Convertir byMateria (ids) -> recursos completos
         const finalMap = {};
         for (const materiaId of Object.keys(byMateria)) {
           const ids = byMateria[materiaId] || [];
@@ -399,14 +395,12 @@ export default {
         this.rutaPorMateria = finalMap;
       } catch (e) {
         console.error("Error cargando ruta por usuario:", e);
-        // no rompas la pantalla, solo limpia
         this.rutaPorMateria = {};
       } finally {
         this.cargandoRuta = false;
       }
     },
 
-    // ===== Helpers de UI para guardados =====
     guardadosPorMateria(materiaId) {
       if (!materiaId) return [];
       return this.rutaPorMateria?.[materiaId] || [];
@@ -425,7 +419,7 @@ export default {
         path: "/casillero",
         query: {
           semestre: this.semestreActivo,
-          materiaId: m.id, // ✅ materiaId
+          materiaId: m.id,
         },
       });
     },
@@ -435,7 +429,6 @@ export default {
       this.materiaGuardados = null;
     },
 
-    // url para abrir
     resourceUrl(r) {
       return (
         r?.url_archivo ||
@@ -451,7 +444,6 @@ export default {
       window.open(url, "_blank", "noopener");
     },
 
-    // ✅ trae detalle por ID (incluye descripción real)
     async abrirDetalles(m) {
       this.modalAbierto = true;
       this.materiaSeleccionada = m;
@@ -497,7 +489,7 @@ export default {
     }
 
     await this.cargarMaterias();
-    await this.cargarRutaUsuarioSemestre(); // ✅ carga guardados por usuario/semestre
+    await this.cargarRutaUsuarioSemestre();
   },
 };
 </script>
