@@ -577,66 +577,88 @@ export default {
       );
     },
 
-    async confirmarGuardarPaper() {
-      if (!this.paperEnCurso || !this.materiaSeleccionada || !this.semestreSeleccionado || !this.usuarioId) return;
+   async confirmarGuardarPaper() {
+  if (
+    !this.paperEnCurso ||
+    !this.materiaSeleccionada ||
+    !this.semestreSeleccionado ||
+    !this.usuarioId
+  ) return;
 
-      this.modalSeleccionarMateria = false;
-      const key = this.keyForPaper(this.paperEnCurso);
-      this.savingExternos.add(key);
+  this.modalSeleccionarMateria = false;
+  const key = this.keyForPaper(this.paperEnCurso);
+  this.savingExternos.add(key);
 
-      const paper = this.paperEnCurso;
+  const paper = this.paperEnCurso;
 
-      const recursoPayload = {
-        titulo: paper.title || paper.display_name || "Sin título",
-        autores: (paper.authors || []).map((a) => a.display_name).join(", ") || "Autor desconocido",
-        anio: paper.year || paper.publication_year || 0,
-        doi: paper.doi || "Sin DOI",
-        url: paper.landingPageUrl || paper.id || "Sin URL",
-        urlArchivo: paper.pdfUrl || "Sin archivo",
-        url_archivo: paper.pdfUrl || "Sin archivo",
-        pdfUrl: paper.pdfUrl || "Sin archivo",
-        resumen: paper.abstract || paper.abstract_inverted || paper.summary || "Sin resumen",
-        tipo: "PAPER",
-        fuente: "OPENALEX",
-        openAlexRaw: paper,
-      };
+  const landingUrl =
+    paper.landingPageUrl ||
+    paper.id ||
+    (paper.doi ? `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "")}` : null);
 
-      try {
-        const resp = await guardarRecursoFachada(recursoPayload);
-        const recursoId = resp?.id ?? resp?.rec_id ?? resp?.recursoId ?? resp?.data?.id;
+  const pdfUrl = paper.pdfUrl || null;
 
-        if (!recursoId) {
-          alert("No se pudo guardar (no llegó ID del recurso).");
-          return;
-        }
+  const recursoPayload = {
+    titulo: paper.title || paper.display_name || "Sin título",
+    autores: (paper.authors || []).map((a) => a.display_name).join(", ") || "Autor desconocido",
+    anio: paper.year || paper.publication_year || null,
+    doi: paper.doi || null,
+    url: landingUrl,
+    urlArchivo: pdfUrl,
+    url_archivo: pdfUrl,
+    pdfUrl: pdfUrl,
+    resumen: paper.abstract || paper.abstract_inverted || paper.summary || null,
+    tipo: "PAPER",
+    fuente: "OPENALEX",
+    openAlexRaw: paper,
+  };
 
-        const userResourcePayload = {
-          usuarioId: Number(this.usuarioId),
-          recursoId: Number(recursoId),
-          semestreId: String(this.semestreSeleccionado),
-          materiaId: Number(this.materiaSeleccionada.id),
-          tipo: "RUTA",
-        };
+  try {
+    const resp = await guardarRecursoFachada(recursoPayload);
+    const recursoId =
+      resp?.id ??
+      resp?.rec_id ??
+      resp?.recursoId ??
+      resp?.data?.id;
 
-        const userResourceResp = await guardarUserResourceFachada(userResourcePayload);
-        if (!userResourceResp || userResourceResp.error) {
-          alert("No se pudo guardar la relación usuario-recurso.");
-          return;
-        }
+    if (!recursoId) {
+      alert("No se pudo guardar el recurso.");
+      return;
+    }
 
-        this.savedExternos.add(key);
-        this.persistirGuardados();
+    const userResourcePayload = {
+      usuarioId: Number(this.usuarioId),
+      recursoId: Number(recursoId),
+      semestreId: String(this.semestreSeleccionado).trim().toUpperCase(),
+      materiaId: Number(this.materiaSeleccionada.id),
+      tipo: "RUTA",
+    };
 
-        await this.registrarClickOpenAlex(paper, paper?.landingPageUrl || paper?.id || null, 5);
-        await this.cargarRecomendaciones();
-      } catch (e) {
-        console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
-        alert("Ocurrió un error al guardar el recurso. Revisa la consola.");
-      } finally {
-        this.savingExternos.delete(key);
-        this.paperEnCurso = null;
-      }
-    },
+    const userResourceResp = await guardarUserResourceFachada(userResourcePayload);
+
+    if (!userResourceResp || userResourceResp.error) {
+      alert("No se pudo guardar la relación usuario-recurso.");
+      return;
+    }
+
+    this.savedExternos.add(key);
+    this.persistirGuardados();
+
+    await this.registrarClickOpenAlex(
+      paper,
+      landingUrl || pdfUrl || null,
+      5
+    );
+
+    await this.cargarRecomendaciones();
+  } catch (e) {
+    console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
+    alert("Ocurrió un error al guardar el recurso.");
+  } finally {
+    this.savingExternos.delete(key);
+    this.paperEnCurso = null;
+  }
+},
 
     cancelarGuardarPaper() {
       this.modalSeleccionarMateria = false;

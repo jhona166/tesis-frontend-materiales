@@ -3,7 +3,7 @@
     <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
       <div class="banco-container">
         <header class="banco-header">
-          <h3 class="banco-titulo">Banco de Preguntas Est</h3>
+          <h3 class="banco-titulo">Banco de Preguntas</h3>
         </header>
 
         <div v-if="errorMsg" class="banco-error">
@@ -15,7 +15,7 @@
             <input
               v-model="q"
               class="input-base banco-input"
-              placeholder="Buscar por tema, enunciado o área..."
+              placeholder="Buscar por tema, enunciado, respuesta o área..."
             />
 
             <button
@@ -34,7 +34,11 @@
           <div class="banco-toolbar-filtros">
             <select v-model="filtroArea" class="input-base banco-select">
               <option value="">Todas las áreas</option>
-              <option v-for="area in areasDisponibles" :key="area" :value="area">
+              <option
+                v-for="area in areasDisponibles"
+                :key="area"
+                :value="area"
+              >
                 {{ area }}
               </option>
             </select>
@@ -45,9 +49,19 @@
               :disabled="subareasDisponibles.length === 0"
             >
               <option value="">Todas las subáreas</option>
-              <option v-for="subarea in subareasDisponibles" :key="subarea" :value="subarea">
+              <option
+                v-for="subarea in subareasDisponibles"
+                :key="subarea"
+                :value="subarea"
+              >
                 {{ subarea }}
               </option>
+            </select>
+
+            <select v-model="filtroRespuesta" class="input-base banco-select">
+              <option value="">Todas</option>
+              <option value="con">Con respuesta</option>
+              <option value="sin">Sin respuesta</option>
             </select>
           </div>
         </div>
@@ -63,6 +77,13 @@
             </div>
 
             <p class="question-text">{{ b.enunciado }}</p>
+
+            <p
+              v-if="b.respuesta && String(b.respuesta).trim()"
+              class="respuesta-inline"
+            >
+              <strong>R:</strong> {{ b.respuesta }}
+            </p>
 
             <small class="meta-text">
               Área: {{ b.areaNombre || "-" }} / {{ b.espNombre || "-" }}
@@ -82,23 +103,15 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
+import { listarPreguntasEstudianteFachada } from "../client/PreguntasEstudianteClient.js";
 import "../styles/Global.css";
 import "../styles/PreguntasEstudiante.css";
-
-/*
-  IMPORTANTE:
-  AQUÍ debes usar un endpoint PERMITIDO para estudiante.
-  Si sigues usando listarPreguntasBancoFachada y el backend lo bloquea,
-  seguirá saliendo 403.
-*/
-import { listarPreguntasBancoFachada } from "../client/PreguntasBancoClient.js";
-// Reemplázalo por algo como:
-// import { listarPreguntasEstudianteFachada } from "../client/PreguntasEstudianteClient.js";
 
 const menuAbierto = ref(false);
 const q = ref("");
 const filtroArea = ref("");
 const filtroSubarea = ref("");
+const filtroRespuesta = ref("");
 const errorMsg = ref("");
 const banco = ref([]);
 const loadingBanco = ref(false);
@@ -121,12 +134,20 @@ const subareasDisponibles = computed(() => {
   return [
     ...new Set(
       banco.value
-        .filter((b) => !filtroArea.value || (b.areaNombre || "").trim() === filtroArea.value)
+        .filter(
+          (b) =>
+            !filtroArea.value ||
+            (b.areaNombre || "").trim() === filtroArea.value
+        )
         .map((b) => (b.espNombre || "").trim())
         .filter(Boolean)
     ),
   ].sort((a, b) => a.localeCompare(b, "es"));
 });
+
+const tieneRespuesta = (b) => {
+  return !!(b.respuesta && String(b.respuesta).trim());
+};
 
 const filtradas = computed(() => {
   const s = (q.value || "").toLowerCase().trim();
@@ -137,6 +158,7 @@ const filtradas = computed(() => {
       [
         b.tema,
         b.enunciado,
+        b.respuesta,
         b.areaNombre,
         b.espNombre,
         b.tipo,
@@ -147,12 +169,24 @@ const filtradas = computed(() => {
         .includes(s);
 
     const coincideArea =
-      !filtroArea.value || (b.areaNombre || "").trim() === filtroArea.value;
+      !filtroArea.value ||
+      (b.areaNombre || "").trim() === filtroArea.value;
 
     const coincideSubarea =
-      !filtroSubarea.value || (b.espNombre || "").trim() === filtroSubarea.value;
+      !filtroSubarea.value ||
+      (b.espNombre || "").trim() === filtroSubarea.value;
 
-    return coincideTexto && coincideArea && coincideSubarea;
+    const coincideRespuesta =
+      !filtroRespuesta.value ||
+      (filtroRespuesta.value === "con" && tieneRespuesta(b)) ||
+      (filtroRespuesta.value === "sin" && !tieneRespuesta(b));
+
+    return (
+      coincideTexto &&
+      coincideArea &&
+      coincideSubarea &&
+      coincideRespuesta
+    );
   });
 });
 
@@ -160,7 +194,9 @@ const errText = (e) => {
   const status = e?.response?.status;
   const data = e?.response?.data;
   const msg = data || e?.message || "Error";
-  return `HTTP ${status || "?"}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`;
+  return `HTTP ${status || "?"}: ${
+    typeof msg === "string" ? msg : JSON.stringify(msg)
+  }`;
 };
 
 const buscarBanco = async () => {
@@ -168,11 +204,9 @@ const buscarBanco = async () => {
   errorMsg.value = "";
 
   try {
-    // CAMBIA ESTA LÍNEA por el método del estudiante si ya lo tienes
-    const data = await listarPreguntasBancoFachada({});
-
-    // Ejemplo:
-    // const data = await listarPreguntasEstudianteFachada({});
+    const data = await listarPreguntasEstudianteFachada({
+      q: q.value || undefined,
+    });
 
     banco.value = Array.isArray(data) ? data : [];
   } catch (e) {

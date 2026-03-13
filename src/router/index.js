@@ -97,7 +97,12 @@ const routes = [
     component: PreguntasEstudiantePage,
     meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
-
+   {
+    path: "/casillero",
+    name: "Casillero",
+    component: () => import("../components/CasilleroComponente.vue"),
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
   // PROFESOR / ADMIN
   {
     path: "/profesor",

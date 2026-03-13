@@ -18,12 +18,8 @@
           <div class="hero-top">
             <div class="hero-actions">
               <div class="search-wrap">
-                <input
-                  v-model="textoFiltro"
-                  class="input-filtro"
-                  type="text"
-                  placeholder="Buscar por nombre de la matería"
-                />
+                <input v-model="textoFiltro" class="input-filtro" type="text"
+                  placeholder="Buscar por nombre de la matería" />
                 <span class="search-ico">🔎</span>
               </div>
             </div>
@@ -31,14 +27,8 @@
 
           <!-- Segment Tabs -->
           <div class="segment">
-            <button
-              v-for="s in semestres"
-              :key="s.key"
-              class="seg-btn"
-              :class="{ active: semestreActivo === s.key }"
-              @click="semestreActivo = s.key"
-              type="button"
-            >
+            <button v-for="s in semestres" :key="s.key" class="seg-btn" :class="{ active: semestreActivo === s.key }"
+              @click="semestreActivo = s.key" type="button">
               <span class="seg-label">Periodo {{ s.num }}</span>
             </button>
           </div>
@@ -72,16 +62,11 @@
             </div>
 
             <div class="card-foot">
-              <button
-                class="btn-detalles secondary"
-                type="button"
-                :disabled="guardadosCount(m.id) === 0"
-                @click="abrirGuardadosMateria(m)"
-                title="Ver guardados de esta materia"
-              >
+              <button class="btn-detalles secondary" type="button" :disabled="guardadosCount(m.id) === 0"
+                @click="abrirGuardadosMateria(m)" title="Ver guardados de esta materia">
                 <span class="texto-subrayado1">Ver guardados</span>
                 <span class="icon-save">🗂️</span>
-                {{ guardadosCount(m.id) }}
+                <span>{{ guardadosCount(m.id) }}</span>
               </button>
             </div>
           </article>
@@ -164,12 +149,8 @@
                     </div>
                   </div>
 
-                  <button
-                    class="btn-detalles secondary"
-                    type="button"
-                    :disabled="!resourceUrl(r)"
-                    @click="abrirUrl(resourceUrl(r))"
-                  >
+                  <button class="btn-detalles secondary" type="button" :disabled="!resourceUrl(r)"
+                    @click="abrirUrl(resourceUrl(r))">
                     Abrir
                   </button>
                 </div>
@@ -418,7 +399,7 @@ export default {
       this.$router.push({
         path: "/casillero",
         query: {
-          semestre: this.semestreActivo,
+          semestre: String(m.nivel || this.semestreActivo).trim().toUpperCase(),
           materiaId: m.id,
         },
       });

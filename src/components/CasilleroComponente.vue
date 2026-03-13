@@ -4,7 +4,7 @@
       <div class="casillero-container">
         <header class="casillero-header">
           <h1 class="titulo-principal casillero-titulo">Casillero</h1>
-          
+
           <p class="subtitulo casillero-info">
             Semestre: <b>{{ semestre }}</b> • Materia ID: <b>{{ materiaId }}</b> • Guardados:
             <b>{{ items.length }}</b>
@@ -30,16 +30,6 @@
               </div>
 
               <div class="card-top-right">
-                <button
-                  v-if="it.url"
-                  class="icon-link"
-                  @click="abrirUrl(it.url)"
-                  title="Abrir investigación"
-                  aria-label="Abrir investigación"
-                >
-                  🌐
-                </button>
-
                 <div v-if="it.fecha" class="fecha">
                   {{ formatearHora(it.fecha) }}
                 </div>
@@ -60,16 +50,12 @@
 
             <div class="acciones">
               <button
-                v-if="it.url"
                 class="btn"
-                @click="abrirUrl(it.url)"
-                :title="it.fuente === 'OPENALEX' ? 'Ver en OpenAlex' : 'Abrir investigación'"
+                :disabled="!obtenerDestinoInvestigacion(it)"
+                @click="abrirInvestigacionSeguro(it)"
+                title="Ver recurso"
               >
-                {{ it.fuente === "OPENALEX" ? "Ver en OpenAlex" : "Abrir recurso" }}
-              </button>
-
-              <button v-if="it.urlPdf" class="btn" @click="abrirUrl(it.urlPdf)">
-                Ver PDF
+                Ver recurso
               </button>
 
               <button
@@ -78,15 +64,7 @@
                 @click="eliminarDeCasillero(it)"
                 title="Quitar de tu ruta"
               >
-                {{ deletingIds.has(it.id) ? "Quitando..." : "Quitar" }}
-              </button>
-
-              <button
-                class="btn"
-                @click="verInvestigacion(it)"
-                title="Ver detalles de la investigación"
-              >
-                Ver investigación
+                {{ deletingIds.has(it.id) ? "Quitando..." : "Eliminar" }}
               </button>
             </div>
           </li>
@@ -167,12 +145,7 @@ export default {
 
     resumenCorto(t) {
       if (!t) return "";
-      return t.length > 220 ? t.slice(0, 220) + "..." : t;
-    },
-
-    abrirUrl(url) {
-      if (!url) return;
-      window.open(url, "_blank", "noopener");
+      return t.length > 220 ? `${t.slice(0, 220)}...` : t;
     },
 
     formatearHora(fecha) {
@@ -196,8 +169,11 @@ export default {
 
     esPdfUrl(url, recurso = null) {
       if (!url) return false;
+
       const u = String(url).toLowerCase().trim();
-      const mime = String(recurso?.mimeType || recurso?.contentType || "").toLowerCase();
+      const mime = String(
+        recurso?.mimeType || recurso?.contentType || ""
+      ).toLowerCase();
 
       if (mime === "application/pdf") return true;
       if (u.endsWith(".pdf")) return true;
@@ -217,7 +193,17 @@ export default {
         r?.oa_url ||
         null;
 
-      if (raw) return raw;
+      if (raw && String(raw).trim()) return raw;
+
+      const urlArchivoRaw =
+        r?.urlArchivo ||
+        r?.url_archivo ||
+        r?.pdfUrl ||
+        r?.rec_url_archivo ||
+        r?.archivoUrl ||
+        null;
+
+      if (urlArchivoRaw && String(urlArchivoRaw).trim()) return urlArchivoRaw;
 
       const openalexId = r?.openalexId || r?.openalex_id || null;
       if (openalexId) return `https://openalex.org/${openalexId}`;
@@ -227,14 +213,12 @@ export default {
 
       const doi = String(doiRaw).replace(/^doi:\s*/i, "").trim();
       if (!doi) return null;
-      if (doi.startsWith("http://") || doi.startsWith("https://")) return doi;
 
+      if (doi.startsWith("http://") || doi.startsWith("https://")) return doi;
       return `https://doi.org/${doi}`;
     },
 
     normalizarItem({ recurso, rel }) {
-      const url = this.construirUrlInvestigacion(recurso);
-
       const urlArchivoRaw =
         recurso?.urlArchivo ||
         recurso?.url_archivo ||
@@ -245,6 +229,9 @@ export default {
 
       const urlPdf = this.esPdfUrl(urlArchivoRaw, recurso) ? urlArchivoRaw : null;
 
+      let url = this.construirUrlInvestigacion(recurso);
+      if (!url && urlPdf) url = urlPdf;
+
       const titulo =
         recurso?.titulo ||
         recurso?.rec_titulo ||
@@ -252,7 +239,12 @@ export default {
         recurso?.nombre ||
         null;
 
-      const anio = recurso?.anio || recurso?.year || recurso?.publicationYear || null;
+      const anio =
+        recurso?.anio ||
+        recurso?.year ||
+        recurso?.publicationYear ||
+        null;
+
       const tipo = recurso?.tipo || recurso?.type || null;
       const nivel = recurso?.nivel || recurso?.level || null;
       const resumen = recurso?.resumen || recurso?.abstract || null;
@@ -282,6 +274,52 @@ export default {
         resumen,
         urlPdf,
       };
+    },
+
+    obtenerDestinoInvestigacion(item) {
+      return item?.url || item?.urlPdf || null;
+    },
+
+    async abrirInvestigacionSeguro(item) {
+      const destino = this.obtenerDestinoInvestigacion(item);
+
+      if (!destino) {
+        alert("Paper no encontrado");
+        return;
+      }
+
+      const popup = window.open("about:blank", "_blank");
+
+      if (!popup) {
+        alert("Paper no encontrado");
+        return;
+      }
+
+      popup.location.href = destino;
+
+      setTimeout(() => {
+        try {
+          const sameOrigin = popup.location.origin === window.location.origin;
+          const path = popup.location.pathname || "";
+
+          if (
+            sameOrigin &&
+            (
+              path === "/" ||
+              path === "/home" ||
+              path === "/login" ||
+              path.includes("/home") ||
+              path.includes("/login") ||
+              path.includes("/principal")
+            )
+          ) {
+            popup.close();
+            alert("Paper no encontrado");
+          }
+        } catch {
+          // Si el recurso abre en otro dominio o PDF, no hacemos nada
+        }
+      }, 1500);
     },
 
     async cargar() {
@@ -324,7 +362,12 @@ export default {
               const { data } = await axios.get(`${API_RECURSOS}/${id}`);
               return data;
             } catch (e) {
-              console.error("No se pudo traer recurso:", id, e?.response?.status, e?.response?.data);
+              console.error(
+                "No se pudo traer recurso:",
+                id,
+                e?.response?.status,
+                e?.response?.data
+              );
               return null;
             }
           })
@@ -336,7 +379,12 @@ export default {
           out.push(this.normalizarItem({ recurso: r, rel: relMap.get(rid) }));
         }
 
-        out.sort((a, b) => (new Date(b?.fecha).getTime() || 0) - (new Date(a?.fecha).getTime() || 0));
+        out.sort(
+          (a, b) =>
+            (new Date(b?.fecha).getTime() || 0) -
+            (new Date(a?.fecha).getTime() || 0)
+        );
+
         this.items = out;
       } catch (e) {
         console.error(e);
@@ -358,6 +406,7 @@ export default {
       if (!ok) return;
 
       this.deletingIds.add(it.id);
+      this.deletingIds = new Set(this.deletingIds);
 
       try {
         await eliminarUnoFachada({
@@ -374,14 +423,7 @@ export default {
         alert("No se pudo quitar el recurso. Revisa consola / backend.");
       } finally {
         this.deletingIds.delete(it.id);
-      }
-    },
-
-    verInvestigacion(item) {
-      if (item.url) {
-        alert(`URL de la investigación: ${item.url}`);
-      } else {
-        alert("No hay URL disponible para esta investigación.");
+        this.deletingIds = new Set(this.deletingIds);
       }
     },
   },
@@ -392,6 +434,7 @@ export default {
       this.$router.push("/login");
       return;
     }
+
     this.resolverParams();
     this.cargar();
   },

@@ -3,29 +3,25 @@
     <div class="card">
       <h2 class="titulo">Registro</h2>
 
-      <!-- USUARIO -->
       <label class="campo">
-        <span class="label-text">Usuario</span>
-        <input type="text" v-model="form.usuario" />
+        <span class="label-text">Nombre</span>
+        <input type="text" v-model.trim="form.usuario" />
       </label>
 
-      <!-- APELLIDO -->
       <label class="campo">
         <span class="label-text">Apellido</span>
-        <input type="text" v-model="form.apellido" />
+        <input type="text" v-model.trim="form.apellido" />
       </label>
 
-      <!-- CORREO -->
       <label class="campo">
         <span class="label-text">Correo Electrónico</span>
         <input
           type="email"
-          v-model="form.correo"
+          v-model.trim="form.correo"
           placeholder="usuario@ejemplo.com"
         />
       </label>
 
-      <!-- TIPO USUARIO -->
       <label class="campo">
         <span class="label-text">Tipo de Usuario</span>
         <select v-model="form.tipoUsuario">
@@ -35,17 +31,17 @@
         </select>
       </label>
 
-      <!-- SEMESTRE (solo si es ESTUDIANTE) -->
       <label v-if="form.tipoUsuario === 'ESTUDIANTE'" class="campo">
         <span class="label-text">Semestre</span>
         <select v-model="form.semestre">
           <option value="" disabled>Selecciona tu semestre</option>
           <option value="NIVELACION">Nivelación</option>
-          <option v-for="n in 10" :key="n" :value="n">{{ n }}</option>
+          <option v-for="n in 10" :key="n" :value="String(n)">
+            {{ n }}
+          </option>
         </select>
       </label>
 
-      <!-- CONTRASEÑA -->
       <label class="campo">
         <span class="label-text">Contraseña</span>
 
@@ -66,7 +62,6 @@
             @pointerleave="mostrarPass = false"
             @pointercancel="mostrarPass = false"
           >
-            <!-- Ojo -->
             <svg
               v-if="!mostrarPass"
               class="eye-ico"
@@ -78,7 +73,6 @@
               />
             </svg>
 
-            <!-- Ojo tachado -->
             <svg
               v-else
               class="eye-ico"
@@ -93,7 +87,17 @@
         </div>
       </label>
 
-      <!-- CONFIRMAR CONTRASEÑA -->
+      <div v-if="reglasPassword.length" class="password-box">
+        <p class="password-title">La contraseña debe tener:</p>
+        <ul class="password-list">
+          <li :class="{ ok: reglaLength }">Mínimo 8 caracteres</li>
+          <li :class="{ ok: reglaUpper }">Una mayúscula</li>
+          <li :class="{ ok: reglaLower }">Una minúscula</li>
+          <li :class="{ ok: reglaNumber }">Un número</li>
+          <li :class="{ ok: reglaSpecial }">Un carácter especial</li>
+        </ul>
+      </div>
+
       <label class="campo">
         <span class="label-text">Confirmar Contraseña</span>
 
@@ -114,7 +118,6 @@
             @pointerleave="mostrarPass2 = false"
             @pointercancel="mostrarPass2 = false"
           >
-            <!-- Ojo -->
             <svg
               v-if="!mostrarPass2"
               class="eye-ico"
@@ -126,7 +129,6 @@
               />
             </svg>
 
-            <!-- Ojo tachado -->
             <svg
               v-else
               class="eye-ico"
@@ -141,11 +143,9 @@
         </div>
       </label>
 
-      <!-- MENSAJES -->
       <p v-if="error" class="error-msg">{{ error }}</p>
       <p v-if="exito" class="exito">{{ exito }}</p>
 
-      <!-- BOTÓN -->
       <button class="btn-principal" @click="registrar" :disabled="cargando">
         {{ cargando ? "Registrando..." : "Registrarse" }}
       </button>
@@ -159,8 +159,8 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { insertarFachada } from "../client/UserClient.js";
+import { computed, ref } from "vue";
+import { registrarUsuarioFachada } from "../client/RegistroClient.js";
 import "../styles/RegistroUsuario.css";
 
 const form = ref({
@@ -180,6 +180,37 @@ const error = ref("");
 const exito = ref("");
 const cargando = ref(false);
 
+const reglaLength = computed(() => (form.value.contrasena || "").length >= 8);
+const reglaUpper = computed(() => /[A-ZÁÉÍÓÚÑ]/.test(form.value.contrasena || ""));
+const reglaLower = computed(() => /[a-záéíóúñ]/.test(form.value.contrasena || ""));
+const reglaNumber = computed(() => /\d/.test(form.value.contrasena || ""));
+const reglaSpecial = computed(() => /[^A-Za-z0-9]/.test(form.value.contrasena || ""));
+
+const reglasPassword = computed(() => form.value.contrasena || "");
+
+const emailValido = (correo) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+
+const passwordValida = () =>
+  reglaLength.value &&
+  reglaUpper.value &&
+  reglaLower.value &&
+  reglaNumber.value &&
+  reglaSpecial.value;
+
+const limpiarFormulario = () => {
+  form.value = {
+    usuario: "",
+    apellido: "",
+    correo: "",
+    tipoUsuario: "",
+    semestre: "",
+    contrasena: "",
+    confirmarContrasena: "",
+  };
+  mostrarPass.value = false;
+  mostrarPass2.value = false;
+};
+
 const registrar = async () => {
   error.value = "";
   exito.value = "";
@@ -192,51 +223,58 @@ const registrar = async () => {
     !form.value.contrasena ||
     !form.value.confirmarContrasena
   ) {
-    error.value = "Todos los campos son obligatorios";
+    error.value = "Todos los campos obligatorios deben estar completos.";
+    return;
+  }
+
+  if (!emailValido(form.value.correo)) {
+    error.value = "Ingresa un correo electrónico válido.";
     return;
   }
 
   if (form.value.tipoUsuario === "ESTUDIANTE" && !form.value.semestre) {
-    error.value = "Selecciona el semestre";
+    error.value = "Selecciona el semestre.";
+    return;
+  }
+
+  if (!passwordValida()) {
+    error.value = "La contraseña es demasiado débil.";
     return;
   }
 
   if (form.value.contrasena !== form.value.confirmarContrasena) {
-    error.value = "Las contraseñas no coinciden";
+    error.value = "Las contraseñas no coinciden.";
     return;
   }
 
   const body = {
     nombre: form.value.usuario,
     apellido: form.value.apellido,
-    correo: form.value.correo,
+    correo: form.value.correo.trim().toLowerCase(),
     rol: form.value.tipoUsuario,
-    contrasenia: form.value.contrasena,
-    semestre:
-      form.value.tipoUsuario === "ESTUDIANTE" ? form.value.semestre : null,
+    password: form.value.contrasena,
+    semestre: form.value.tipoUsuario === "ESTUDIANTE" ? form.value.semestre : null,
   };
 
   try {
     cargando.value = true;
-    await insertarFachada(body);
 
-    exito.value = "Usuario registrado correctamente";
+    const resp = await registrarUsuarioFachada(body);
 
-    form.value = {
-      usuario: "",
-      apellido: "",
-      correo: "",
-      tipoUsuario: "",
-      semestre: "",
-      contrasena: "",
-      confirmarContrasena: "",
-    };
+    exito.value =
+      resp?.mensaje ||
+      (form.value.tipoUsuario === "DOCENTE"
+        ? "Registro enviado. Revisa tu correo y espera la aprobación del administrador."
+        : "Registro exitoso. Revisa tu correo para verificar la cuenta.");
 
-    mostrarPass.value = false;
-    mostrarPass2.value = false;
+    limpiarFormulario();
   } catch (e) {
     console.error(e);
-    error.value = "Error al registrar el usuario";
+    error.value =
+      e?.response?.data?.mensaje ||
+      e?.response?.data ||
+      e?.message ||
+      "Error al registrar el usuario.";
   } finally {
     cargando.value = false;
   }
