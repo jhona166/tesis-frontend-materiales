@@ -26,12 +26,21 @@
           </div>
 
           <!-- Segment Tabs -->
+
           <div class="segment">
             <button v-for="s in semestres" :key="s.key" class="seg-btn" :class="{ active: semestreActivo === s.key }"
               @click="semestreActivo = s.key" type="button">
-              <span class="seg-label">Periodo {{ s.num }}</span>
+              <span class="seg-icon">{{ s.icon }}</span>
+
+              <span class="seg-text">
+                <span class="seg-kicker">Nivel</span>
+                <span class="seg-label">Semestre {{ s.num }}</span>
+              </span>
             </button>
           </div>
+
+
+
 
           <!-- mini resumen -->
           <div class="hero-bottom">
@@ -58,10 +67,16 @@
           <article v-for="m in materiasFiltradas" :key="m.id" class="materia-card">
             <div class="card-head">
               <h3 class="materia-titulo">{{ m.nombre }}</h3>
-              <span class="periodo-chip">Periodo: {{ m.nivel }}</span>
+              <span class="periodo-chip">Semestre: {{ m.nivel }}</span>
             </div>
 
-            <div class="card-foot">
+            <div class="card-foot acciones-materia">
+              <button class="btn-detalles secondary" type="button" @click="abrirDetalles(m)"
+                title="Ver descripción de esta materia">
+                <span class="texto-subrayado1">Ver descripción</span>
+                <span class="icon-save">📘</span>
+              </button>
+
               <button class="btn-detalles secondary" type="button" :disabled="guardadosCount(m.id) === 0"
                 @click="abrirGuardadosMateria(m)" title="Ver guardados de esta materia">
                 <span class="texto-subrayado1">Ver guardados</span>
@@ -80,33 +95,44 @@
       </div>
 
       <!-- Modal Detalle Materia -->
-      <div v-if="modalAbierto" class="modal-backdrop" @click="cerrarModal"></div>
+     <!-- Modal Descripción Materia -->
+<div v-if="modalAbierto" class="modal-backdrop" @click="cerrarModal"></div>
 
-      <div v-if="modalAbierto" class="modal" role="dialog" aria-modal="true">
-        <div class="modal-header">
-          <div class="modal-title-wrap">
-            <h3 class="modal-title">{{ materiaSeleccionada?.nombre }}</h3>
-            <p class="modal-sub">
-              <span class="tag">{{ materiaSeleccionada?.codigo }}</span>
-              <span class="tag soft">{{ materiaSeleccionada?.nivel }}</span>
-            </p>
-          </div>
+<div v-if="modalAbierto" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-header">
+    <div class="modal-title-wrap">
+      <h3 class="modal-title">
+        Descripción • {{ materiaSeleccionada?.nombre }}
+      </h3>
+      <p class="modal-sub">
+        <span class="tag">{{ materiaSeleccionada?.codigo }}</span>
+        <span class="tag soft">{{ materiaSeleccionada?.nivel }}</span>
+      </p>
+    </div>
 
-          <button class="modal-close" @click="cerrarModal" aria-label="Cerrar">✕</button>
-        </div>
+    <button class="modal-close" @click="cerrarModal" aria-label="Cerrar">✕</button>
+  </div>
 
-        <div class="modal-body">
-          <p class="section-title">Descripción</p>
+  <div class="modal-body">
+    <p v-if="cargandoDetalle" class="muted">Cargando descripción...</p>
 
-          <ul v-if="descripcionLista.length" class="desc-list">
-            <li v-for="(d, i) in descripcionLista" :key="i">{{ d }}</li>
-          </ul>
+    <div v-else>
+      <p class="section-title">Detalle de la asignatura</p>
 
-          <p v-else-if="descripcionTexto" class="desc-text">{{ descripcionTexto }}</p>
+      <ul v-if="descripcionLista.length" class="desc-list">
+        <li v-for="(d, i) in descripcionLista" :key="i">{{ d }}</li>
+      </ul>
 
-          <p v-else class="muted">No hay descripción registrada para esta asignatura.</p>
-        </div>
-      </div>
+      <p v-else-if="descripcionTexto" class="desc-text">
+        {{ descripcionTexto }}
+      </p>
+
+      <p v-else class="muted">
+        No hay descripción registrada para esta asignatura.
+      </p>
+    </div>
+  </div>
+</div>
 
       <!-- Modal Guardados por Materia -->
       <div v-if="modalGuardados" class="modal-backdrop" @click="cerrarModalGuardados"></div>
@@ -205,15 +231,15 @@ export default {
       materiaGuardados: null,
 
       semestres: [
-        { key: "PRIMERO", num: 1 },
-        { key: "SEGUNDO", num: 2 },
-        { key: "TERCERO", num: 3 },
-        { key: "CUARTO", num: 4 },
-        { key: "QUINTO", num: 5 },
-        { key: "SEXTO", num: 6 },
-        { key: "SEPTIMO", num: 7 },
-        { key: "OCTAVO", num: 8 },
-        { key: "NOVENO", num: 9 },
+        { key: "PRIMERO", num: 1, icon: "🌱" },
+        { key: "SEGUNDO", num: 2, icon: "📘" },
+        { key: "TERCERO", num: 3, icon: "🧪" },
+        { key: "CUARTO", num: 4, icon: "⚙️" },
+        { key: "QUINTO", num: 5, icon: "🔬" },
+        { key: "SEXTO", num: 6, icon: "🧱" },
+        { key: "SEPTIMO", num: 7, icon: "🏗️" },
+        { key: "OCTAVO", num: 8, icon: "🧠" },
+        { key: "NOVENO", num: 9, icon: "🎓" },
       ],
     };
   },
@@ -221,7 +247,7 @@ export default {
   computed: {
     tituloSemestre() {
       const obj = this.semestres.find((x) => x.key === this.semestreActivo);
-      return obj ? `Periodo ${obj.num}` : "Semestre";
+      return obj ? `Semestre ${obj.num}` : "Semestre";
     },
 
     materiasPorSemestre() {
@@ -424,36 +450,36 @@ export default {
       if (!url) return;
       window.open(url, "_blank", "noopener");
     },
+async abrirDetalles(m) {
+  this.modalAbierto = true;
+  this.materiaSeleccionada = m;
+  this.cargandoDetalle = true;
 
-    async abrirDetalles(m) {
-      this.modalAbierto = true;
-      this.materiaSeleccionada = m;
-      this.cargandoDetalle = true;
+  try {
+    const detalle = await obtenerPorIdFachada(m.id);
 
-      try {
-        const detalle = await obtenerPorIdFachada(m.id);
+    const descripcion =
+      detalle?.asig_descripcion ??
+      detalle?.descripcion ??
+      detalle?.asigDescripcion ??
+      detalle?.descripcionAsignatura ??
+      detalle?.descripcion_asignatura ??
+      detalle?.detalles ??
+      m?.asig_descripcion ??
+      m?.descripcion ??
+      null;
 
-        const descripcion =
-          detalle?.descripcion ??
-          detalle?.asig_descripcion ??
-          detalle?.asigDescripcion ??
-          detalle?.descripcionAsignatura ??
-          detalle?.descripcion_asignatura ??
-          detalle?.detalles ??
-          m?.descripcion ??
-          null;
-
-        this.materiaSeleccionada = {
-          ...m,
-          ...detalle,
-          descripcion,
-        };
-      } catch (e) {
-        console.error("Error obteniendo detalle:", e);
-      } finally {
-        this.cargandoDetalle = false;
-      }
-    },
+    this.materiaSeleccionada = {
+      ...m,
+      ...detalle,
+      descripcion,
+    };
+  } catch (e) {
+    console.error("Error obteniendo detalle:", e);
+  } finally {
+    this.cargandoDetalle = false;
+  }
+},
 
     cerrarModal() {
       this.modalAbierto = false;

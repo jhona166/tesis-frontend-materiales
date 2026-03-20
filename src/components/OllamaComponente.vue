@@ -1,6 +1,5 @@
 <template>
   <div class="ollama-component">
-    <!-- ✅ PESTAÑA (TAB) -->
     <div class="ollama-header">
       <button
         type="button"
@@ -15,9 +14,7 @@
       </button>
     </div>
 
-    <!-- ✅ CUERPO (se muestra/oculta) -->
     <div id="ollamaBody" v-show="panelAbierto" class="ollama-body">
-      <!-- Campo de texto -->
       <div class="input-group">
         <input
           v-model="query"
@@ -40,17 +37,12 @@
         </button>
       </div>
 
-      <!-- Chat -->
       <div class="chat-container" ref="chatContainer">
         <div
           v-for="(msg, index) in chatHistory"
           :key="index"
-          class="message"
-          :style="{
-            display: 'flex',
-            justifyContent: msg.from === 'user' ? 'flex-end' : 'flex-start',
-            margin: '6px 0'
-          }"
+          class="message-row"
+          :class="msg.from === 'user' ? 'from-user' : 'from-bot'"
         >
           <div
             :class="[
@@ -74,7 +66,6 @@
         </div>
       </div>
 
-      <!-- Error -->
       <div v-if="error" class="error-message">
         <p>{{ error }}</p>
       </div>
@@ -97,8 +88,6 @@ export default {
       loading: false,
       error: "",
       model: "llama3.1:8b",
-
-      // ✅ controlar mostrar/ocultar
       panelAbierto: true,
     };
   },
@@ -124,8 +113,6 @@ export default {
   methods: {
     togglePanel() {
       this.panelAbierto = !this.panelAbierto;
-
-      // si se abre, baja al final
       if (this.panelAbierto) {
         this.$nextTick(() => this.scrollToBottom());
       }
@@ -161,6 +148,7 @@ export default {
 
       const pendingIndex = this.chatHistory.length;
       this.chatHistory.push({ from: "bot", text: "", pending: true });
+
       this.loading = true;
       this.error = "";
       this.query = "";
@@ -214,232 +202,323 @@ export default {
 </script>
 
 <style scoped>
-/* =========================================================
-   PANEL SERIO (tesis)
-========================================================= */
-.ollama-component{
+.ollama-component {
   width: 100%;
   box-sizing: border-box;
-  border-radius: 18px;
-  border: 1.5px solid rgba(37, 99, 235, 0.18);
-  background: rgba(255, 255, 255, 0.96);
+  border-radius: 20px;
+  border: 1px solid rgba(0, 118, 189, 0.18);
+  background: rgba(255, 255, 255, 0.97);
   box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.06),
+    0 10px 24px rgba(15, 23, 42, 0.05),
     0 1px 0 rgba(255, 255, 255, 0.7) inset;
-  padding: 14px;
+  padding: 12px 12px 14px;
 }
 
-/* ✅ Header con pestaña alineada a la izquierda */
-.ollama-header{
+.ollama-header {
   display: flex;
   justify-content: flex-start;
   align-items: center;
   margin-bottom: 10px;
 }
 
-/* ✅ Pestaña: tamaño del texto, sin degradado */
-.ollama-tab{
+.ollama-tab {
   -webkit-appearance: none;
   appearance: none;
-
   display: inline-flex;
   align-items: center;
   gap: 8px;
-
-  padding: 8px 12px;
+  padding: 9px 13px;
   border-radius: 12px;
-  border: 1px solid rgba(37, 99, 235, 0.30);
-
-  background: rgba(37, 99, 235, 0.12); /* azul bajito */
-  color: #1d4ed8;
-
+  border: 1px solid rgba(0, 118, 189, 0.28);
+  background: rgba(0, 118, 189, 0.10);
+  color: #0b63a3;
   font-weight: 800;
-  font-size: 0.98rem;
-  letter-spacing: 0.2px;
-
+  font-size: 0.96rem;
+  letter-spacing: 0.1px;
   cursor: pointer;
   user-select: none;
-  transition: background-color .15s ease, transform .06s ease, border-color .15s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.06s ease,
+    box-shadow 0.18s ease;
 }
 
-.ollama-tab:hover{
-  background: rgba(37, 99, 235, 0.16);
-  border-color: rgba(37, 99, 235, 0.38);
+.ollama-tab:hover {
+  background: rgba(0, 118, 189, 0.14);
+  border-color: rgba(0, 118, 189, 0.35);
+  box-shadow: 0 8px 18px rgba(0, 118, 189, 0.10);
 }
 
-.ollama-tab:active{
+.ollama-tab:active {
   transform: translateY(1px);
 }
 
-.ollama-tab:focus-visible{
-  outline: 3px solid rgba(37, 99, 235, 0.18);
+.ollama-tab:focus-visible {
+  outline: 3px solid rgba(0, 118, 189, 0.16);
   outline-offset: 3px;
 }
 
-.tab-icon{
-  font-size: 1.05rem;
+.tab-icon {
+  font-size: 1rem;
   line-height: 1;
   opacity: 0.95;
 }
 
-/* cuerpo */
-.ollama-body{
-  padding-top: 4px;
+.ollama-body {
+  padding-top: 2px;
 }
 
-/* =========================
-   INPUT + BOTONES
-========================= */
-.input-group{
+.input-group {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   width: 100%;
   align-items: center;
 }
 
-.input-group input{
+.input-group input {
   flex: 1;
   min-width: 260px;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.55);
-  background: #fff;
+  border: 1px solid rgba(148, 163, 184, 0.52);
+  background: #ffffff;
   color: #0f172a;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
 }
 
-.input-group input:focus{
+.input-group input:focus {
   outline: none;
-  border-color: rgb(37, 99, 235);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+  border-color: #0076bd;
+  box-shadow: 0 0 0 3px rgba(0, 118, 189, 0.12);
 }
 
-/* BotonGenerar Respuesta(principal) */
-button.btn-generar{
+button.btn-generar,
+button.btn-limpiar {
   -webkit-appearance: none;
   appearance: none;
-  padding: 12.2px 18px;
+  padding: 12px 17px;
   border-radius: 12px;
-  border: 2px solid transparent;
-  background: #2563eb;
-  color: #fff;
-  cursor: pointer;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.22);
-  transition: transform .06s ease, filter .18s ease, box-shadow .18s ease, opacity .18s ease;
+  cursor: pointer;
+  transition:
+    transform 0.06s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    opacity 0.18s ease,
+    border-color 0.18s ease;
 }
 
-button.btn-generar:hover:not(:disabled){
-  filter: brightness(0.96);
-  box-shadow: 0 14px 26px rgba(37, 99, 235, 0.26);
+button.btn-generar {
+  border: none;
+  background: linear-gradient(180deg, #0b84ce 0%, #0076bd 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 18px rgba(0, 118, 189, 0.22);
 }
-button.btn-generar:active{ transform: translateY(1px); }
-button.btn-generar:disabled{
-  opacity: .65;
+
+button.btn-generar:hover:not(:disabled) {
+  box-shadow: 0 14px 24px rgba(0, 118, 189, 0.26);
+  filter: brightness(0.97);
+}
+
+button.btn-generar:active {
+  transform: translateY(1px);
+}
+
+button.btn-generar:disabled {
+  opacity: 0.65;
   cursor: not-allowed;
   box-shadow: none;
 }
 
-/* Limpiar (outline) */
-button.btn-limpiar{
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 12.2px 18px;
-  border-radius: 12px;
-  background: #fff;
-  border: 2px solid rgba(37, 99, 235, 0.85);
-  color: #2563eb;
-  cursor: pointer;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background-color .18s ease, color .18s ease, transform .06s ease, opacity .18s ease;
+button.btn-limpiar {
+  background: #ffffff;
+  border: 1.6px solid rgba(0, 118, 189, 0.78);
+  color: #0076bd;
 }
 
-button.btn-limpiar:hover:not(:disabled){
-  background: rgba(37, 99, 235, 0.10);
-  color: #1d4ed8;
+button.btn-limpiar:hover:not(:disabled) {
+  background: rgba(0, 118, 189, 0.08);
+  color: #084771;
 }
-button.btn-limpiar:active{ transform: translateY(1px); }
-button.btn-limpiar:disabled{ opacity: .65; cursor: not-allowed; }
 
-button.btn-limpiar:focus-visible{
-  outline: 3px solid rgba(37, 99, 235, 0.25);
+button.btn-limpiar:active {
+  transform: translateY(1px);
+}
+
+button.btn-limpiar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+button.btn-limpiar:focus-visible,
+button.btn-generar:focus-visible {
+  outline: 3px solid rgba(0, 118, 189, 0.16);
   outline-offset: 3px;
 }
 
-/* =========================
-   CHAT
-========================= */
-.chat-container{
-  margin-top: 16px;
-  max-height: 350px;
-  min-height: 130px;
+.chat-container {
+  margin-top: 15px;
+  max-height: 360px;
+  min-height: 150px;
   overflow-y: auto;
   padding: 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(37, 99, 235, 0.18);
-  background: rgba(239, 246, 255, 0.55);
+  border-radius: 14px;
+  border: 1px solid rgba(0, 118, 189, 0.16);
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(239, 246, 255, 0.75) 100%);
 }
 
-.message-bubble{
+.message-row {
+  display: flex;
+  margin: 8px 0;
+}
+
+.message-row.from-user {
+  justify-content: flex-end;
+}
+
+.message-row.from-bot {
+  justify-content: flex-start;
+}
+
+.message-bubble {
   display: inline-block;
   width: fit-content;
-  max-width: 75%;
+  max-width: 76%;
   text-align: left;
-  padding: 10px 12px;
-  border-radius: 14px;
+  padding: 11px 13px;
+  border-radius: 15px;
   word-break: break-word;
+  line-height: 1.45;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
-.user-message{
+.user-message {
   background: #ffffff;
-  border: 1px solid rgba(37, 99, 235, 0.20);
+  border: 1px solid rgba(0, 118, 189, 0.18);
   color: #0f172a;
 }
 
-.bot-message{
-  background: #f1f5f9;
-  border: 1px solid rgba(148, 163, 184, 0.45);
+.bot-message {
+  background: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.36);
   color: #0f172a;
 }
 
-.msg-text{ line-height: 1.35; }
+.msg-text {
+  line-height: 1.45;
+  font-size: 0.94rem;
+}
 
-/* Error */
-.error-message{
+.error-message {
   margin-top: 12px;
   padding: 10px 12px;
   border-radius: 10px;
   background: #fee2e2;
   color: #991b1b;
-  border: 1px solid rgba(220, 38, 38, 0.25);
+  border: 1px solid rgba(220, 38, 38, 0.22);
 }
 
-/* Typing */
-.typing{ display: inline-flex; align-items: center; gap: 6px; }
-.typing-text{ font-weight: 700; color: #334155; }
-.dot{
-  width: 7px; height: 7px;
+.error-message p {
+  margin: 0;
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.typing-text {
+  font-weight: 700;
+  color: #334155;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #64748b;
-  opacity: .55;
+  opacity: 0.55;
   animation: bounce 1.1s infinite ease-in-out;
 }
-.dot:nth-child(2){ animation-delay: .15s; }
-.dot:nth-child(3){ animation-delay: .3s; }
-.dot:nth-child(4){ animation-delay: .45s; }
 
-@keyframes bounce{
-  0%,80%,100%{ transform: translateY(0); opacity: .4; }
-  40%{ transform: translateY(-4px); opacity: 1; }
+.dot:nth-child(2) {
+  animation-delay: 0.15s;
 }
 
-/* Responsive */
-@media (max-width: 480px){
-  .input-group{ flex-direction: column; align-items: stretch; }
-  .input-group input{ min-width: unset; width: 100%; }
-  button.btn-generar, button.btn-limpiar{ width: 100%; }
+.dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.dot:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.chat-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-container::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+}
+
+.chat-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
+}
+
+@media (max-width: 768px) {
+  .ollama-component {
+    padding: 11px;
+    border-radius: 18px;
+  }
+
+  .message-bubble {
+    max-width: 88%;
+  }
+}
+
+@media (max-width: 480px) {
+  .input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input-group input {
+    min-width: unset;
+    width: 100%;
+  }
+
+  button.btn-generar,
+  button.btn-limpiar {
+    width: 100%;
+  }
+
+  .message-bubble {
+    max-width: 92%;
+  }
 }
 </style>

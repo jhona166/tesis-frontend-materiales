@@ -11,7 +11,6 @@
       <div class="panel-top">
         <div class="panel-info-admin">
           <span class="badge-admin">Administrador</span>
-         
         </div>
 
         <button class="btn-refrescar" @click="cargarProfesores" :disabled="loading">
@@ -53,7 +52,7 @@
                   <th>Correo</th>
                   <th>Rol</th>
                   <th>Estado</th>
-                  <th>Semestre</th>
+                  <th>Comentario</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -66,7 +65,16 @@
                   <td>{{ item.correo }}</td>
                   <td>{{ item.rol }}</td>
                   <td>{{ item.estado }}</td>
-                  <td>{{ item.semestre || "-" }}</td>
+
+                  <td>
+                    <textarea
+                      v-model="comentariosPendientes[obtenerId(item)]"
+                      class="textarea-comentario-tabla"
+                      rows="2"
+                      placeholder="Escribe un comentario para la aprobación"
+                    ></textarea>
+                  </td>
+
                   <td>
                     <div class="acciones">
                       <button
@@ -125,7 +133,7 @@
                   <th>Correo</th>
                   <th>Rol</th>
                   <th>Estado</th>
-                  <th>Semestre</th>
+                  <th>Comentario</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -140,7 +148,7 @@
                   <td>
                     <span class="estado-activo">{{ item.estado }}</span>
                   </td>
-                  <td>{{ item.semestre || "-" }}</td>
+                  <td>{{ item.comentario || "-" }}</td>
                   <td>
                     <div class="acciones">
                       <button
@@ -180,7 +188,11 @@
             Cancelar
           </button>
 
-          <button class="btn-confirmar-rechazo" @click="confirmarRechazo" :disabled="rechazando">
+          <button
+            class="btn-confirmar-rechazo"
+            @click="confirmarRechazo"
+            :disabled="rechazando"
+          >
             {{ rechazando ? "Rechazando..." : "Confirmar rechazo" }}
           </button>
         </div>
@@ -192,7 +204,6 @@
 <script>
 import axios from "axios";
 import "../styles/Global.css";
-
 
 export default {
   name: "AdminProfesoresView",
@@ -211,6 +222,7 @@ export default {
       profesorSeleccionado: null,
       motivoRechazo: "",
       rechazando: false,
+      comentariosPendientes: {},
     };
   },
 
@@ -278,6 +290,12 @@ export default {
           .filter((x) => this.esRolProfesor(x))
           .sort((a, b) => this.obtenerId(a) - this.obtenerId(b));
 
+        this.comentariosPendientes = this.pendientes.reduce((acc, profesor) => {
+          const id = this.obtenerId(profesor);
+          acc[id] = profesor?.comentario || "";
+          return acc;
+        }, {});
+
         this.activos = todosProfes
           .filter((x) => this.normalizarTexto(x.estado) === "ACTIVO")
           .sort((a, b) => this.obtenerId(a) - this.obtenerId(b));
@@ -304,18 +322,26 @@ export default {
       this.procesandoId = id;
 
       try {
+        const comentario = (this.comentariosPendientes[id] || "").trim();
+
         const { data } = await axios.post(
           `http://localhost:8080/api/admin/profesores/${id}/aprobar`,
-          null,
           {
-            params: { adminId: this.adminId },
+            adminId: Number(this.adminId),
+            comentario,
           }
         );
 
         this.mensajeOk = data?.mensaje || "Profesor aprobado correctamente.";
 
-        const profesorAprobado = { ...item, estado: "ACTIVO" };
+        const profesorAprobado = {
+          ...item,
+          estado: "ACTIVO",
+          comentario,
+        };
+
         this.pendientes = this.pendientes.filter((x) => this.obtenerId(x) !== id);
+        delete this.comentariosPendientes[id];
 
         const yaExisteEnActivos = this.activos.some((x) => this.obtenerId(x) === id);
         if (!yaExisteEnActivos) {
@@ -327,7 +353,10 @@ export default {
         localStorage.setItem("adminId", this.adminId);
       } catch (error) {
         console.error(error);
-        this.errorMsg = this.obtenerMensajeError(error, "No se pudo aprobar al profesor.");
+        this.errorMsg = this.obtenerMensajeError(
+          error,
+          "No se pudo aprobar al profesor."
+        );
       } finally {
         this.procesandoId = null;
       }
@@ -376,12 +405,16 @@ export default {
 
         this.mensajeOk = data?.mensaje || "Profesor rechazado correctamente.";
         this.pendientes = this.pendientes.filter((x) => this.obtenerId(x) !== id);
+        delete this.comentariosPendientes[id];
 
         localStorage.setItem("adminId", this.adminId);
         this.cerrarRechazo();
       } catch (error) {
         console.error(error);
-        this.errorMsg = this.obtenerMensajeError(error, "No se pudo rechazar al profesor.");
+        this.errorMsg = this.obtenerMensajeError(
+          error,
+          "No se pudo rechazar al profesor."
+        );
         this.rechazando = false;
         this.procesandoId = null;
       }
@@ -407,9 +440,13 @@ export default {
         this.mensajeOk = "Profesor eliminado correctamente.";
         this.pendientes = this.pendientes.filter((x) => this.obtenerId(x) !== id);
         this.activos = this.activos.filter((x) => this.obtenerId(x) !== id);
+        delete this.comentariosPendientes[id];
       } catch (error) {
         console.error(error);
-        this.errorMsg = this.obtenerMensajeError(error, "No se pudo eliminar al profesor.");
+        this.errorMsg = this.obtenerMensajeError(
+          error,
+          "No se pudo eliminar al profesor."
+        );
       } finally {
         this.procesandoId = null;
       }
@@ -607,7 +644,7 @@ export default {
 .tabla-profesores {
   width: 100%;
   border-collapse: collapse;
-  min-width: 980px;
+  min-width: 1000px;
   background: white;
   border-radius: 14px;
   overflow: hidden;
@@ -619,6 +656,7 @@ export default {
   border-bottom: 1px solid #e8f1fb;
   text-align: left;
   font-size: 14px;
+  vertical-align: middle;
 }
 
 .tabla-profesores th {
@@ -744,6 +782,31 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.admin-subtitulo {
+  margin: 6px 0 14px;
+  color: #334155;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.textarea-comentario-tabla {
+  width: 100%;
+  min-width: 220px;
+  border: 1px solid #cfe2f6;
+  border-radius: 12px;
+  padding: 10px 12px;
+  resize: vertical;
+  outline: none;
+  font-size: 13px;
+  line-height: 1.4;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.textarea-comentario-tabla:focus {
+  border-color: #4aa3df;
+}
+
 @media (max-width: 768px) {
   .admin-profesores-page {
     padding: 14px;
@@ -760,13 +823,5 @@ button:disabled {
   .bloque-header h2 {
     font-size: 20px;
   }
-}
-
-
-.admin-subtitulo {
-  margin: 6px 0 14px;
-  color: #334155;
-  font-size: 1.12rem;
-  font-weight: 700;
 }
 </style>

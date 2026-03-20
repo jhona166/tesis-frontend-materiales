@@ -2,80 +2,11 @@
   <div class="preguntas-page">
     <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
       <div class="preguntas-container">
-        <h1 class="preguntas-titulo">Administrador de Preguntas</h1>
+        <h1 class="preguntas-titulo">PREGUNTAS DE APOYO</h1>
 
         <div v-if="errorMsg" class="preguntas-error">
           {{ errorMsg }}
         </div>
-
-        <details class="admin-panel" open>
-          <summary class="admin-summary">Administrar áreas</summary>
-
-          <div class="admin-grid">
-            <div class="admin-card">
-              <b>Área de estudio</b>
-
-              <div class="admin-actions">
-                <input
-                  v-model="nuevaArea"
-                  placeholder="Ej: Matemática"
-                  class="input-base"
-                />
-                <button @click="crearArea" class="btn-base btn-primary">
-                  Agregar
-                </button>
-              </div>
-
-              <ul class="admin-list">
-                <li v-for="a in areas" :key="a.id" class="admin-item">
-                  <span>{{ a.nombre }}</span>
-                  <button @click="eliminarArea(a.id)" class="btn-link-danger">
-                    Eliminar
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div class="admin-card">
-              <b>Área específica</b>
-
-              <select
-                v-model.number="areaSelAdmin"
-                @change="cargarEspecificasAdmin"
-                class="input-base admin-select"
-              >
-                <option :value="null">Selecciona un área</option>
-                <option v-for="a in areas" :key="a.id" :value="a.id">
-                  {{ a.nombre }}
-                </option>
-              </select>
-
-              <div class="admin-actions">
-                <input
-                  v-model="nuevaEsp"
-                  placeholder="Ej: Álgebra"
-                  class="input-base"
-                />
-                <button
-                  @click="crearEspecifica"
-                  :disabled="!areaSelAdmin"
-                  class="btn-base btn-success"
-                >
-                  Agregar
-                </button>
-              </div>
-
-              <ul class="admin-list">
-                <li v-for="e in especificasAdmin" :key="e.id" class="admin-item">
-                  <span>{{ e.nombre }}</span>
-                  <button @click="eliminarEspecifica(e.id)" class="btn-link-danger">
-                    Eliminar
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </details>
 
         <div class="form-grid">
           <div class="full-col">
@@ -163,11 +94,11 @@
           </button>
 
           <button
-            @click="irBancoPreguntas"
+            @click="irPreguntasApoyo"
             class="btn-base btn-secondary"
             type="button"
           >
-            Banco de Preguntas
+            Mis Preguntas
           </button>
         </div>
 
@@ -176,7 +107,7 @@
           <pre class="raw-pre">{{ raw }}</pre>
         </div>
 
-        <h2 class="section-title">Preguntas generadas</h2>
+       
 
         <div v-if="preguntas.length" class="cards-grid">
           <div
@@ -189,7 +120,7 @@
               <div class="question-content">
                 <template v-if="p.manual">
                   <label class="question-manual-label">
-                    <strong>{{ p.numero }}.</strong>
+                    <strong>{{ p.numero }}.</strong> Pregunta
                   </label>
                   <textarea
                     v-model="p.enunciado"
@@ -197,11 +128,30 @@
                     placeholder="Escribe aquí la pregunta"
                     rows="4"
                   ></textarea>
+
+                  <label class="question-manual-label respuesta-label">
+                    <strong>R:</strong> Respuesta
+                  </label>
+                  <textarea
+                    v-model="p.respuesta"
+                    class="input-base question-editor"
+                    placeholder="Escribe aquí la respuesta"
+                    rows="4"
+                  ></textarea>
                 </template>
 
-                <p v-else class="question-text-inline">
-                  <strong>{{ p.numero }}.</strong> {{ p.enunciado }}
-                </p>
+                <template v-else>
+                  <p class="question-text-inline">
+                    <strong>{{ p.numero }}.</strong> {{ p.enunciado }}
+                  </p>
+
+                  <p
+                    v-if="String(p.respuesta || '').trim()"
+                    class="question-answer-inline"
+                  >
+                    <strong>R:</strong> {{ p.respuesta }}
+                  </p>
+                </template>
               </div>
 
               <button
@@ -232,16 +182,13 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { getUsuarioIdSesion } from "../client/UserClient.js";
 import {
   listarAreasFachada,
   listarEspecificasFachada,
-  crearAreaFachada,
-  crearEspecificaFachada,
-  eliminarAreaFachada,
-  eliminarEspecificaFachada
 } from "../client/AreasClient.js";
-import { crearPreguntaBancoFachada } from "../client/PreguntasBancoClient.js";
 import { generarPreguntasFachada } from "../client/OllamaClient.js";
+import { guardarPreguntaApoyoEstudianteFachada } from "../client/PreguntasApoyoEstudianteClient.js";
 import "../styles/Global.css";
 import "../styles/ProfesorPreguntas.css";
 
@@ -249,15 +196,12 @@ const router = useRouter();
 const menuAbierto = ref(false);
 const errorMsg = ref("");
 
+const usuarioId = ref(getUsuarioIdSesion());
+
 const areas = ref([]);
 const especificas = ref([]);
 const areaId = ref(null);
 const espId = ref(null);
-
-const nuevaArea = ref("");
-const areaSelAdmin = ref(null);
-const nuevaEsp = ref("");
-const especificasAdmin = ref([]);
 
 const tema = ref("");
 const nivel = ref("intermedio");
@@ -287,80 +231,15 @@ const cargarAreas = async () => {
 
 const cargarEspecificas = async (aId) => {
   espId.value = null;
+
   if (!aId) {
     especificas.value = [];
     return;
   }
+
   const data = await listarEspecificasFachada(aId);
   especificas.value = Array.isArray(data) ? data : [];
 };
-
-const cargarEspecificasAdmin = async () => {
-  if (!areaSelAdmin.value) {
-    especificasAdmin.value = [];
-    return;
-  }
-  const data = await listarEspecificasFachada(areaSelAdmin.value);
-  especificasAdmin.value = Array.isArray(data) ? data : [];
-};
-
-const crearArea = async () => {
-  errorMsg.value = "";
-  if (!nuevaArea.value.trim()) return;
-
-  try {
-    await crearAreaFachada(nuevaArea.value.trim());
-    nuevaArea.value = "";
-    await cargarAreas();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-const crearEspecifica = async () => {
-  errorMsg.value = "";
-  if (!areaSelAdmin.value || !nuevaEsp.value.trim()) return;
-
-  try {
-    await crearEspecificaFachada(areaSelAdmin.value, nuevaEsp.value.trim());
-    nuevaEsp.value = "";
-    await cargarEspecificasAdmin();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-const eliminarArea = async (id) => {
-  errorMsg.value = "";
-  try {
-    await eliminarAreaFachada(id);
-    await cargarAreas();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-const eliminarEspecifica = async (id) => {
-  errorMsg.value = "";
-  try {
-    await eliminarEspecificaFachada(id);
-    await cargarEspecificasAdmin();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-function marcarGuardada(numero) {
-  const key = k(numero);
-  const idx = preguntas.value.findIndex((x) => k(x.numero) === key);
-  if (idx !== -1) {
-    preguntas.value[idx] = {
-      ...preguntas.value[idx],
-      guardada: true,
-      manual: false,
-    };
-  }
-}
 
 const siguienteNumero = () => {
   if (!preguntas.value.length) return 1;
@@ -372,6 +251,7 @@ const crearPreguntaManual = () => {
   preguntas.value.unshift({
     numero: siguienteNumero(),
     enunciado: "",
+    respuesta: "",
     tipo: tipo.value,
     guardada: false,
     manual: true,
@@ -385,21 +265,27 @@ const generar = async () => {
 
   if (!tema.value.trim()) {
     errorMsg.value = "Ingresa un tema para continuar.";
-  return;
+    return;
   }
 
   loadingGen.value = true;
+
   try {
     const resp = await generarPreguntasFachada({
       tema: tema.value,
       nivel: nivel.value,
       tipo: tipo.value,
       cantidad: Number(cantidad.value || 5),
+      areaId: areaId.value,
+      espId: espId.value,
     });
 
     preguntas.value = Array.isArray(resp?.preguntas)
-      ? resp.preguntas.map((p) => ({
-          ...p,
+      ? resp.preguntas.map((p, index) => ({
+          numero: p.numero || index + 1,
+          enunciado: p.enunciado || "",
+          respuesta: p.respuesta || "",
+          tipo: p.tipo || tipo.value,
           guardada: false,
           manual: false,
         }))
@@ -422,44 +308,68 @@ const guardarGenerada = async (p) => {
 
   if (p.guardada) return;
 
+  if (!usuarioId.value) {
+    errorMsg.value = "No se encontró la sesión del estudiante.";
+    return;
+  }
+
   if (!String(p.enunciado || "").trim()) {
-  errorMsg.value = "Escribe una pregunta antes de guardar.";
-  return;
+    errorMsg.value = "Escribe una pregunta antes de guardar.";
+    return;
+  }
+
+  if (!String(p.respuesta || "").trim()) {
+    errorMsg.value = "Escribe una respuesta antes de guardar.";
+    return;
   }
 
   guardandoIds.value.add(key);
   guardandoIds.value = new Set(guardandoIds.value);
 
   try {
-    await crearPreguntaBancoFachada({
+    await guardarPreguntaApoyoEstudianteFachada({
+      usuarioId: Number(usuarioId.value),
       tema: tema.value,
       nivel: nivel.value,
       tipo: p.tipo || tipo.value,
       enunciado: p.enunciado,
+      respuesta: p.respuesta,
       areaId: areaId.value,
       espId: espId.value,
     });
 
-    marcarGuardada(key);
-  } catch (e) {
-    if (e?.response?.status === 409) {
-      marcarGuardada(key);
-    } else {
-      errorMsg.value = errText(e);
+    const idx = preguntas.value.findIndex((x) => k(x.numero) === key);
+    if (idx !== -1) {
+      preguntas.value[idx] = {
+        ...preguntas.value[idx],
+        guardada: true,
+        manual: false,
+      };
     }
+  } catch (e) {
+    errorMsg.value = errText(e);
   } finally {
     guardandoIds.value.delete(key);
     guardandoIds.value = new Set(guardandoIds.value);
   }
 };
 
-const irBancoPreguntas = () => {
-  router.push("/profesor/banco-preguntas");
+const irPreguntasApoyo = () => {
+  router.push("/preguntas-apoyo-estudiante");
 };
 
 onMounted(async () => {
-  await cargarAreas().catch((e) => {
+  try {
+    await cargarAreas();
+  } catch (e) {
     errorMsg.value = errText(e);
-  });
+  }
 });
 </script>
+
+<style scoped>
+.respuesta-label {
+  margin-top: 10px;
+  display: block;
+}
+</style>

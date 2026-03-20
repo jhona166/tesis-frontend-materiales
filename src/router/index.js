@@ -10,7 +10,7 @@ import PreguntasEstudiantePage from "../pages/PreguntasEstudiantePage.vue";
 import AdminProfesoresViewPage from "../pages/AdminProfesoresViewPage.vue";
 import MateriasPage from "../pages/MateriasPage.vue";
 import PreguntasGenEstudiantePage from "../pages/PreguntasGenEstudiantePage.vue";
-
+import PreguntasApoyoEstudiantePage from "../pages/PreguntasApoyoEstudiantePage.vue";
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
 
@@ -107,15 +107,18 @@ const routes = [
     component: () => import("../components/CasilleroComponente.vue"),
     meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
-
-
-   {
+  {
     path: "/preguntas-genestudiante",
     name: "PreguntasGenEstudiante",
     component: PreguntasGenEstudiantePage,
     meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
-
+  {
+    path: "/preguntas-apoyo-estudiante",
+    name: "PreguntasApoyoEstudiante",
+    component: PreguntasApoyoEstudiantePage,
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
 
   {
     path: "/profesor",
@@ -148,8 +151,7 @@ const routes = [
     component: AdminProfesoresViewPage,
     meta: { requiresAuth: true, roles: ["ADMIN"] },
   },
-
-   {
+  {
     path: "/admin/materias",
     name: "AdminMaterias",
     component: MateriasPage,

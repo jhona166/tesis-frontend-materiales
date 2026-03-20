@@ -6,17 +6,18 @@
         <!-- ENCABEZADO -->
         <header class="home-header">
           <div class="branding-header">
-            <img
-              :src="logoUce"
-              alt="Logo UCE"
-              class="logo-uce"
-            />
+           
 
             <div class="branding-texto">
               <h1 class="titulo-principal titulo-sublime">
                 Libreria Digital de Ingeniería en materiales
               </h1>
             </div>
+             <img
+              :src="logoUce"
+              alt="Logo UCE"
+              class="logo-uce"
+            />
           </div>
         </header>
 
