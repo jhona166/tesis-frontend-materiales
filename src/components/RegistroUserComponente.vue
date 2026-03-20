@@ -160,8 +160,10 @@
 
 <script setup>
 import { computed, ref } from "vue";
+import { RouterLink } from "vue-router";
 import { registrarUsuarioFachada } from "../client/RegistroClient.js";
 import "../styles/RegistroUsuario.css";
+import "../styles/Global.css";
 
 const form = ref({
   usuario: "",

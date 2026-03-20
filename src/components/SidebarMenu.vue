@@ -75,13 +75,24 @@ const syncRol = () => {
   rolRef.value = mapearRol(getRolSesion());
 };
 
-const esProfesor = computed(() => ["PROFESOR", "ADMIN"].includes(rolRef.value));
+const esProfesor = computed(() => ["PROFESOR"].includes(rolRef.value));
+const esAdmin = computed(() => ["ADMIN"].includes(rolRef.value));
 const mostrar = computed(() => !!route.meta?.requiresAuth && sesionActiva());
 
 /**  Rutas libreria digital*/
 const links = computed(() => {
   if (esProfesor.value) {
     return [
+      { label: "Panel Profesor", to: "/profesor" },
+      { label: "Administración Preguntas", to: "/profesor/preguntas" },
+      { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
+      
+    ];
+  } if (esAdmin.value) {
+    return [
+      
+      { label: "Administración Profesores", to: "/admin/profesores" },
+      { label: "Administración Materias", to: "/admin/materias" },
       { label: "Panel Profesor", to: "/profesor" },
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
       { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
@@ -121,7 +132,7 @@ watch(
   () => route.fullPath,
   () => {
     syncRol();
-    cerrarMenu(); // ✅ importante para quitar has-sidebar-open
+    cerrarMenu(); //importante para quitar sidebar
   },
   { immediate: true }
 );

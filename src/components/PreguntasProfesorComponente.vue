@@ -189,7 +189,7 @@
               <div class="question-content">
                 <template v-if="p.manual">
                   <label class="question-manual-label">
-                    <strong>{{ p.numero }}.</strong>
+                    <strong>{{ p.numero }}.</strong> Pregunta
                   </label>
                   <textarea
                     v-model="p.enunciado"
@@ -197,11 +197,30 @@
                     placeholder="Escribe aquí la pregunta"
                     rows="4"
                   ></textarea>
+
+                  <label class="question-manual-label respuesta-label">
+                    <strong>R:</strong> Respuesta
+                  </label>
+                  <textarea
+                    v-model="p.respuesta"
+                    class="input-base question-editor"
+                    placeholder="Escribe aquí la respuesta"
+                    rows="4"
+                  ></textarea>
                 </template>
 
-                <p v-else class="question-text-inline">
-                  <strong>{{ p.numero }}.</strong> {{ p.enunciado }}
-                </p>
+                <template v-else>
+                  <p class="question-text-inline">
+                    <strong>{{ p.numero }}.</strong> {{ p.enunciado }}
+                  </p>
+
+                  <p
+                    v-if="String(p.respuesta || '').trim()"
+                    class="question-answer-inline"
+                  >
+                    <strong>R:</strong> {{ p.respuesta }}
+                  </p>
+                </template>
               </div>
 
               <button
@@ -372,6 +391,7 @@ const crearPreguntaManual = () => {
   preguntas.value.unshift({
     numero: siguienteNumero(),
     enunciado: "",
+    respuesta: "",
     tipo: tipo.value,
     guardada: false,
     manual: true,
@@ -385,7 +405,7 @@ const generar = async () => {
 
   if (!tema.value.trim()) {
     errorMsg.value = "Ingresa un tema para continuar.";
-  return;
+    return;
   }
 
   loadingGen.value = true;
@@ -398,8 +418,11 @@ const generar = async () => {
     });
 
     preguntas.value = Array.isArray(resp?.preguntas)
-      ? resp.preguntas.map((p) => ({
-          ...p,
+      ? resp.preguntas.map((p, idx) => ({
+          numero: p.numero ?? idx + 1,
+          enunciado: p.enunciado ?? "",
+          respuesta: p.respuesta ?? "",
+          tipo: p.tipo || tipo.value,
           guardada: false,
           manual: false,
         }))
@@ -423,8 +446,8 @@ const guardarGenerada = async (p) => {
   if (p.guardada) return;
 
   if (!String(p.enunciado || "").trim()) {
-  errorMsg.value = "Escribe una pregunta antes de guardar.";
-  return;
+    errorMsg.value = "Escribe una pregunta antes de guardar.";
+    return;
   }
 
   guardandoIds.value.add(key);
@@ -436,6 +459,7 @@ const guardarGenerada = async (p) => {
       nivel: nivel.value,
       tipo: p.tipo || tipo.value,
       enunciado: p.enunciado,
+      respuesta: String(p.respuesta || "").trim() || null,
       areaId: areaId.value,
       espId: espId.value,
     });

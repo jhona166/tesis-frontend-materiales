@@ -15,19 +15,32 @@
             <input
               v-model="q"
               class="input-base banco-input"
-              placeholder="Buscar por tema, enunciado, respuesta o área..."
+              placeholder="Buscar por tema, enunciado o área..."
             />
 
             <button
               @click="buscarBanco"
               :disabled="loadingBanco"
-              :class="['btn-base', 'btn-primary banco-btn-actualizar', { 'btn-loading': loadingBanco }]"
+              :class="[
+                'btn-base',
+                'btn-primary',
+                'banco-btn-actualizar',
+                { 'btn-loading': loadingBanco }
+              ]"
             >
               <span v-if="loadingBanco" class="typing">
                 <span class="typing-text">Cargando</span>
                 <span class="dot"></span><span class="dot"></span><span class="dot"></span>
               </span>
               <span v-else>Actualizar</span>
+            </button>
+
+            <button
+              @click="irPreguntasApoyo"
+              class="btn-base btn-secondary banco-btn-apoyo"
+              type="button"
+            >
+              Preguntas de apoyo
             </button>
           </div>
 
@@ -57,12 +70,6 @@
                 {{ subarea }}
               </option>
             </select>
-
-            <select v-model="filtroRespuesta" class="input-base banco-select">
-              <option value="">Todas</option>
-              <option value="con">Con respuesta</option>
-              <option value="sin">Sin respuesta</option>
-            </select>
           </div>
         </div>
 
@@ -80,9 +87,9 @@
 
             <p
               v-if="b.respuesta && String(b.respuesta).trim()"
-              class="respuesta-inline"
+              class="answer-text"
             >
-              <strong>R:</strong> {{ b.respuesta }}
+              R: {{ b.respuesta }}
             </p>
 
             <small class="meta-text">
@@ -103,15 +110,17 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import { listarPreguntasEstudianteFachada } from "../client/PreguntasEstudianteClient.js";
 import "../styles/Global.css";
 import "../styles/PreguntasEstudiante.css";
+
+const router = useRouter();
 
 const menuAbierto = ref(false);
 const q = ref("");
 const filtroArea = ref("");
 const filtroSubarea = ref("");
-const filtroRespuesta = ref("");
 const errorMsg = ref("");
 const banco = ref([]);
 const loadingBanco = ref(false);
@@ -145,10 +154,6 @@ const subareasDisponibles = computed(() => {
   ].sort((a, b) => a.localeCompare(b, "es"));
 });
 
-const tieneRespuesta = (b) => {
-  return !!(b.respuesta && String(b.respuesta).trim());
-};
-
 const filtradas = computed(() => {
   const s = (q.value || "").toLowerCase().trim();
 
@@ -169,24 +174,12 @@ const filtradas = computed(() => {
         .includes(s);
 
     const coincideArea =
-      !filtroArea.value ||
-      (b.areaNombre || "").trim() === filtroArea.value;
+      !filtroArea.value || (b.areaNombre || "").trim() === filtroArea.value;
 
     const coincideSubarea =
-      !filtroSubarea.value ||
-      (b.espNombre || "").trim() === filtroSubarea.value;
+      !filtroSubarea.value || (b.espNombre || "").trim() === filtroSubarea.value;
 
-    const coincideRespuesta =
-      !filtroRespuesta.value ||
-      (filtroRespuesta.value === "con" && tieneRespuesta(b)) ||
-      (filtroRespuesta.value === "sin" && !tieneRespuesta(b));
-
-    return (
-      coincideTexto &&
-      coincideArea &&
-      coincideSubarea &&
-      coincideRespuesta
-    );
+    return coincideTexto && coincideArea && coincideSubarea;
   });
 });
 
@@ -194,9 +187,7 @@ const errText = (e) => {
   const status = e?.response?.status;
   const data = e?.response?.data;
   const msg = data || e?.message || "Error";
-  return `HTTP ${status || "?"}: ${
-    typeof msg === "string" ? msg : JSON.stringify(msg)
-  }`;
+  return `HTTP ${status || "?"}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`;
 };
 
 const buscarBanco = async () => {
@@ -215,6 +206,10 @@ const buscarBanco = async () => {
   } finally {
     loadingBanco.value = false;
   }
+};
+
+const irPreguntasApoyo = () => {
+  router.push("/preguntas-genestudiante");
 };
 
 onMounted(async () => {

@@ -5,12 +5,14 @@ body,
   margin: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  
 }
 
 .banco-page {
   min-height: 100vh;
   background: transparent;
   overflow: visible;
+  margin-top: -50px;
 }
 
 .page-wrap {

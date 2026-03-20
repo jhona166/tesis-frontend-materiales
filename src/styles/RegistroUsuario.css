@@ -1,37 +1,56 @@
 /* =========================
-   BASE (mobile/tablet) - RESPONSIVE REAL
+   SCROLL GENERAL
    ========================= */
+html,
+body,
+#app {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 
-/* Contenedor principal */
+/* =========================
+   BASE RESPONSIVE
+   ========================= */
 .registro-container {
   min-height: 100vh;
   display: flex;
   justify-content: center;
-  align-items: center;
 
-  /* ✅ responsive: nada de padding gigante */
-  padding: 16px;
+  /* ✅ importante para que no corte arriba/abajo */
+  align-items: flex-start;
+
+  /* ✅ aire arriba y abajo */
+  padding: 24px 16px 32px;
 
   background: #0f172a;
   box-sizing: border-box;
+
+  /* ✅ scroll real */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Card */
 .card {
   background: #ffffff;
-
-  /* ✅ responsive: se adapta al ancho */
   width: min(420px, 92vw);
-
-  padding: 18px 18px;
+  padding: 18px 18px 22px;
   border-radius: 14px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
 }
 
-/* TITULO */
+/* Título */
+.titulo,
 h2 {
-  margin: 0 0 6px 0;
+  margin: 0 0 10px 0;
   color: #000;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 800;
 }
 
 /* Subtítulo */
@@ -49,9 +68,7 @@ p {
 .campo {
   display: flex;
   flex-direction: column;
-  margin-bottom: 10px;
-
-  /* ✅ 2.6rem era gigante, rompe el diseño */
+  margin-bottom: 12px;
   font-size: 0.95rem;
 }
 
@@ -71,32 +88,78 @@ select {
   font-size: 0.95rem;
   width: 100%;
   box-sizing: border-box;
+  background: #fff;
 }
 
 input:focus,
 select:focus {
   outline: none;
-  border-color: #271114;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Contraseña (si usas password-container) */
+/* Contraseña */
+.input-wrap,
 .password-container {
   display: flex;
   align-items: center;
   position: relative;
 }
 
+.input-wrap input,
 .password-container input {
   padding-right: 42px;
 }
 
+.eye-btn,
 .toggle-icon {
   position: absolute;
   right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
   cursor: pointer;
-  font-size: 0.9rem;
-  user-select: none;
+  background: transparent;
+  border: none;
+  padding: 0;
   color: #4b5563;
+}
+
+.eye-ico {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Bloque de reglas de contraseña */
+.password-box {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+}
+
+.password-title {
+  margin: 0 0 8px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.password-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.password-list li {
+  margin: 4px 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.password-list li.ok {
+  color: #16a34a;
+  font-weight: 600;
 }
 
 /* Botón principal */
@@ -111,6 +174,11 @@ select:focus {
   cursor: pointer;
   font-weight: 700;
   font-size: 0.95rem;
+  transition: background 0.18s ease, opacity 0.18s ease;
+}
+
+.btn-principal:hover:not(:disabled) {
+  background: #111827;
 }
 
 .btn-principal:disabled {
@@ -123,32 +191,70 @@ select:focus {
   margin-top: 12px;
   text-align: center;
   font-size: 0.8rem;
+  color: #374151;
+}
+
+.texto-pequeno a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.texto-pequeno a:hover {
+  text-decoration: underline;
 }
 
 /* Mensajes */
-.error {
-  color: #dc2626;
+.error,
+.error-msg {
+  color: #b91c1c;
   font-size: 0.85rem;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
 }
 
 .exito {
-  color: #16a34a;
+  color: #166534;
   font-size: 0.85rem;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
 }
 
 /* =========================
-   ✅ BN MODE: SOLO PANTALLAS GRANDES (DESKTOP)
+   TABLET
    ========================= */
-@media (min-width: 1280px) {
+@media (max-width: 768px) {
   .registro-container {
-    /* BN: más aire y centrado */
-    padding: 60px;
+    padding: 18px 12px 28px;
   }
 
   .card {
-    /* BN: tamaño estable bonito */
+    width: min(420px, 96vw);
+    padding: 16px 14px 20px;
+  }
+
+  .titulo,
+  h2 {
+    font-size: 1.7rem;
+  }
+}
+
+/* =========================
+   DESKTOP GRANDE
+   ========================= */
+@media (min-width: 1280px) {
+  .registro-container {
+    padding: 40px 24px;
+    align-items: center;
+  }
+
+  .card {
     width: 520px;
     padding: 26px 28px;
     border-radius: 16px;

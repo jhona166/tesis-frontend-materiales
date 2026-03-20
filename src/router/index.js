@@ -1,4 +1,3 @@
-// src/router/index.js
 import { createRouter, createWebHistory } from "vue-router";
 
 import LoginPage from "../pages/LoginPage.vue";
@@ -8,16 +7,20 @@ import RutaAprendizajePage from "../pages/RutaAprendizajePage.vue";
 import HistorialPage from "../pages/HistorialPage.vue";
 import ProfesorPage from "../pages/ProfesorPage.vue";
 import PreguntasEstudiantePage from "../pages/PreguntasEstudiantePage.vue";
+import AdminProfesoresViewPage from "../pages/AdminProfesoresViewPage.vue";
+import MateriasPage from "../pages/MateriasPage.vue";
+import PreguntasGenEstudiantePage from "../pages/PreguntasGenEstudiantePage.vue";
+
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
 
 const norm = (v) => (v ?? "").toString().trim().toUpperCase();
 
-/** Mapeo robusto (acepta variaciones del backend/BD) */
 const mapearRol = (rol) => {
   const r = norm(rol);
 
   if (r === "ROLE_ADMIN" || r.includes("ADMIN")) return "ADMIN";
+
   if (
     r === "ROLE_PROFESOR" ||
     r === "ROLE_TEACHER" ||
@@ -26,6 +29,7 @@ const mapearRol = (rol) => {
   ) {
     return "PROFESOR";
   }
+
   if (
     r === "ROLE_USER" ||
     r === "USUARIO" ||
@@ -44,7 +48,8 @@ const rolActual = () => mapearRol(getUsuarioSesion()?.rol);
 
 const homePorRol = () => {
   const rol = rolActual();
-  if (rol === "PROFESOR" || rol === "ADMIN") return "/profesor";
+  if (rol === "ADMIN") return "/admin/profesores";
+  if (rol === "PROFESOR") return "/profesor";
   if (rol === "ESTUDIANTE") return "/home";
   return "/login";
 };
@@ -72,7 +77,6 @@ const routes = [
     meta: { public: true },
   },
 
-  // ESTUDIANTE
   {
     path: "/home",
     name: "Home",
@@ -97,13 +101,22 @@ const routes = [
     component: PreguntasEstudiantePage,
     meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
-   {
+  {
     path: "/casillero",
     name: "Casillero",
     component: () => import("../components/CasilleroComponente.vue"),
     meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
   },
-  // PROFESOR / ADMIN
+
+
+   {
+    path: "/preguntas-genestudiante",
+    name: "PreguntasGenEstudiante",
+    component: PreguntasGenEstudiantePage,
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
+
+
   {
     path: "/profesor",
     name: "Profesor",
@@ -129,10 +142,21 @@ const routes = [
     meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
   },
 
-  // compatibilidad
-  { path: "/profesor-preguntas", redirect: "/profesor/preguntas" },
+  {
+    path: "/admin/profesores",
+    name: "AdminProfesores",
+    component: AdminProfesoresViewPage,
+    meta: { requiresAuth: true, roles: ["ADMIN"] },
+  },
 
-  // 404
+   {
+    path: "/admin/materias",
+    name: "AdminMaterias",
+    component: MateriasPage,
+    meta: { requiresAuth: true, roles: ["ADMIN"] },
+  },
+
+  { path: "/profesor-preguntas", redirect: "/profesor/preguntas" },
   { path: "/:pathMatch(.*)*", redirect: "/login" },
 ];
 
@@ -141,7 +165,6 @@ const router = createRouter({
   routes,
 });
 
-/** Guard */
 router.beforeEach((to, from, next) => {
   const isPublic = !!to.meta?.public;
   const needsAuth = !!to.meta?.requiresAuth;

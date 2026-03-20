@@ -1,4 +1,3 @@
-// src/client/UserClient.js
 import axios from "axios";
 
 const URL_BASE = "http://localhost:8080/api/usuarios";
@@ -45,6 +44,7 @@ export const getTokenSesion = () => localStorage.getItem(STORAGE_TOKEN_KEY);
 export const cerrarSesion = () => {
   localStorage.removeItem(STORAGE_USER_KEY);
   localStorage.removeItem(STORAGE_TOKEN_KEY);
+  localStorage.removeItem("adminId");
 };
 
 export const sesionActiva = () => !!getUsuarioSesion() || !!getTokenSesion();

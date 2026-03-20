@@ -545,3 +545,14 @@ body,
     font-size: 1.8rem;
   }
 }
+
+.question-answer-inline {
+  margin: 10px 0 0;
+  color: #334155;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.respuesta-label {
+  margin-top: 12px;
+}

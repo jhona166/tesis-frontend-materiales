@@ -3,7 +3,6 @@
     <div class="card">
       <h1 class="titulo">BIENVENIDO</h1>
 
-      <!-- Selector de rol -->
       <div class="rol-switch" role="tablist" aria-label="Tipo de cuenta">
         <button
           type="button"
@@ -24,15 +23,28 @@
         >
           Profesor
         </button>
+
+        <button
+          type="button"
+          class="rol-btn"
+          :class="{ activo: rolSeleccionado === 'ADMIN' }"
+          @click="rolSeleccionado = 'ADMIN'"
+          :aria-pressed="rolSeleccionado === 'ADMIN'"
+        >
+          Admin
+        </button>
       </div>
 
-      <!-- Correo -->
       <label class="campo">
         <span class="label-text">Correo electrónico</span>
-        <input v-model.trim="correo" type="email" placeholder="usuario@ejemplo.com" />
+        <input
+          v-model.trim="correo"
+          type="email"
+          placeholder="usuario@gmail.com"
+          @keyup.enter="iniciarSesion"
+        />
       </label>
 
-      <!-- Contraseña (con ojo serio) -->
       <label class="campo">
         <span class="label-text">Contraseña</span>
 
@@ -44,7 +56,6 @@
             @keyup.enter="iniciarSesion"
           />
 
-          <!-- Mantén presionado para ver -->
           <button
             type="button"
             class="eye-btn"
@@ -57,14 +68,12 @@
             @touchend.prevent="mostrarPass = false"
             @touchcancel.prevent="mostrarPass = false"
           >
-            <!-- Ojo -->
             <svg v-if="!mostrarPass" class="eye-ico" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M12 5C6.5 5 2.1 8.6 1 12c1.1 3.4 5.5 7 11 7s9.9-3.6 11-7c-1.1-3.4-5.5-7-11-7Zm0 12c-3 0-5.5-2.5-5.5-5.5S9 6 12 6s5.5 2.5 5.5 5.5S15 17 12 17Zm0-9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
               />
             </svg>
 
-            <!-- Ojo tachado -->
             <svg v-else class="eye-ico" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M3.3 2.3 2 3.6l3.1 3.1C2.9 8.6 1.4 10.8 1 12c1.1 3.4 5.5 7 11 7 1.9 0 3.6-.4 5.1-1l3.3 3.3 1.3-1.3L3.3 2.3ZM12 17c-3 0-5.5-2.5-5.5-5.5 0-.7.1-1.3.4-1.9l1.5 1.5a3.5 3.5 0 0 0 4.5 4.5l1.5 1.5c-.6.2-1.2.4-1.9.4Zm0-11c5.5 0 9.9 3.6 11 7-.5 1.4-1.6 3-3.3 4.3l-1.5-1.5a5.5 5.5 0 0 0-7-7L9.7 7.3c.7-.2 1.5-.3 2.3-.3Zm0 3c-.3 0-.6 0-.9.1l3.8 3.8c.1-.3.1-.6.1-.9A3 3 0 0 0 12 9Z"
@@ -76,7 +85,6 @@
 
       <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
 
-      <!-- ✅ PrimeVue Headless (asChild) + tu estilo CSS (SIN Tailwind) -->
       <Button v-slot="slotProps" asChild :disabled="cargando">
         <button
           type="button"
@@ -99,11 +107,14 @@
 
 <script setup>
 import "../styles/Login.css";
-
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { loginFachada, getUsuarioSesion, cerrarSesionFachada } from "../client/UserClient.js";
-
+import {
+  loginFachada,
+  getUsuarioSesion,
+  getUsuarioIdSesion,
+  cerrarSesionFachada,
+} from "../client/UserClient.js";
 import Button from "primevue/button";
 
 const router = useRouter();
@@ -119,12 +130,18 @@ const normalizar = (v) => (v ?? "").toString().trim().toUpperCase();
 
 const mapearRolBackendAUI = (rolBackend) => {
   const r = normalizar(rolBackend);
-  if (r === "USUARIO") return "ESTUDIANTE";
-  if (r === "ESTUDIANTE") return "ESTUDIANTE";
-  if (r === "DOCENTE") return "PROFESOR";
-  if (r === "PROFESOR") return "PROFESOR";
-  if (r === "ADMIN") return "ADMIN";
+
+  if (r === "ROLE_ADMIN" || r.includes("ADMIN")) return "ADMIN";
+  if (r === "USUARIO" || r === "ESTUDIANTE" || r.includes("ESTUD")) return "ESTUDIANTE";
+  if (r === "DOCENTE" || r === "PROFESOR" || r.includes("PROF")) return "PROFESOR";
+
   return r;
+};
+
+const rutaPorRol = (rolUI) => {
+  if (rolUI === "ADMIN") return "/admin/profesores";
+  if (rolUI === "PROFESOR") return "/profesor";
+  return "/home";
 };
 
 const iniciarSesion = async () => {
@@ -136,31 +153,38 @@ const iniciarSesion = async () => {
   }
 
   cargando.value = true;
+
   try {
     await loginFachada(correo.value, password.value);
 
     const u = getUsuarioSesion();
+    const usuarioId = getUsuarioIdSesion();
     const rolUI = mapearRolBackendAUI(u?.rol);
 
-    const ok =
-      rolSeleccionado.value === "ESTUDIANTE"
-        ? rolUI === "ESTUDIANTE"
-        : rolUI === "PROFESOR" || rolUI === "ADMIN";
+    const permitido =
+      (rolSeleccionado.value === "ESTUDIANTE" && rolUI === "ESTUDIANTE") ||
+      (rolSeleccionado.value === "PROFESOR" && rolUI === "PROFESOR") ||
+      (rolSeleccionado.value === "ADMIN" && rolUI === "ADMIN");
 
-    if (!ok) {
+    if (!permitido) {
       cerrarSesionFachada();
-      errorMsg.value =
-        rolSeleccionado.value === "ESTUDIANTE"
-          ? `Tu cuenta no es de Estudiante (rol detectado: ${rolUI}).`
-          : `Tu cuenta no es de Profesor (rol detectado: ${rolUI}).`;
+      errorMsg.value = `Esta cuenta pertenece al rol ${rolUI || "DESCONOCIDO"}, no al rol seleccionado.`;
       return;
     }
 
-    router.push(rolUI === "PROFESOR" || rolUI === "ADMIN" ? "/profesor" : "/home");
+    if (rolUI === "ADMIN" && usuarioId) {
+      localStorage.setItem("adminId", String(usuarioId));
+    }
+
+    router.push(rutaPorRol(rolUI));
   } catch (e) {
     console.error(e);
     cerrarSesionFachada();
-    errorMsg.value = "No se pudo iniciar sesión. Verifica credenciales y backend.";
+
+    errorMsg.value =
+      e?.response?.data?.message ||
+      e?.response?.data?.mensaje ||
+      "No se pudo iniciar sesión. Verifica tus credenciales.";
   } finally {
     cargando.value = false;
   }

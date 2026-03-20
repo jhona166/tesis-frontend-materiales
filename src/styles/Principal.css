@@ -915,17 +915,6 @@
 }
 
 /* subrayado principal (acento) */
-.titulo-sublime::after{
-  content: "";
-  position: absolute;
-  left: 13%;
-  right: 13%;
-  bottom: 0;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(37,99,235,.85), rgba(14,165,233,.75));
-  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18);
-}
 
 /* centrar header */
 .home-header{
@@ -999,4 +988,93 @@
   .reco-header .btn-actualizar{
     width: 100%;
   }
+}
+
+/*==Imagen Principal==*/
+
+.branding-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.branding-texto {
+  flex: 1;
+  min-width: 260px;
+}
+
+.logo-uce {
+  height: clamp(68px, 12vw, 120px);
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.titulo-principal {
+  margin: 0;
+  line-height: 1.08;
+}
+
+.titulo-sublime {
+  font-size: clamp(2rem, 3.2vw, 3.5rem);
+}
+
+@media (max-width: 768px) {
+  .branding-header {
+    gap: 12px;
+    align-items: center;
+  }
+
+  .logo-uce {
+    height: clamp(52px, 14vw, 82px);
+  }
+
+  .branding-texto {
+    order: 1;
+  flex: 0 1 auto;
+  min-width: 260px;
+  text-align: center;
+  }
+
+  .titulo-sublime {
+    font-size: clamp(1.45rem, 6vw, 2.2rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .branding-header {
+     display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: nowrap;
+  }
+
+  .logo-uce {
+   order: 2;
+  height: clamp(68px, 12vw, 120px);
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+  }
+
+  .titulo-sublime {
+    font-size: 1.25rem;
+    line-height: 1.15;
+  }
+}
+
+.branding-texto {
+  order: 1;
+}
+
+.logo-uce {
+  order: 2;
+}
+
+.branding-header {
+  justify-content: center;
 }

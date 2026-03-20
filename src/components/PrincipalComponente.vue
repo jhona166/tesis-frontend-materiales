@@ -5,19 +5,18 @@
       <div class="home-container">
         <!-- ENCABEZADO -->
         <header class="home-header">
-          <div>
-            <h1 class="titulo-principal titulo-sublime">
-              Libreria Digital de Ingeniería en materiales
-            </h1>
-            
+          <div class="branding-header">
+            <img
+              :src="logoUce"
+              alt="Logo UCE"
+              class="logo-uce"
+            />
 
-            <!-- 
-            <p class="subtitulo">
-              Busca artículos, papers y recursos con recomendaciones personalizadas.
-            </p>
-            -->
-
-            
+            <div class="branding-texto">
+              <h1 class="titulo-principal titulo-sublime">
+                Libreria Digital de Ingeniería en materiales
+              </h1>
+            </div>
           </div>
         </header>
 
@@ -130,7 +129,6 @@
               v-if="openAlexHasNext"
               @click="cargarMasOpenAlex"
               :disabled="cargandoMasOpenAlex || cargandoOpenAlex"
-          
             >
               {{ cargandoMasOpenAlex ? "Cargando..." : "Cargar más" }}
             </button>
@@ -228,7 +226,6 @@
               @click="materiaSeleccionada = materia"
             >
               <span class="materia-nombre">{{ materia.nombre }}</span>
-             
             </button>
           </div>
         </div>
@@ -261,6 +258,8 @@ import { obtenerRecomendacionesFachada } from "../client/RecommendationClient.js
 import { getUsuarioSesion } from "../client/UserClient.js";
 import { guardarUserResourceFachada } from "../client/UserResourceClient.js";
 
+import logoUce from "../image/logo_uce.png";
+
 const API_BUSQUEDA_INTELIGENTE = "http://localhost:8080/api/busqueda/inteligente";
 const API_OPENALEX_PAGED = "http://localhost:8080/api/openalex/cards-paged";
 
@@ -270,6 +269,8 @@ export default {
 
   data() {
     return {
+      logoUce,
+
       menuAbierto: false,
       searchText: "",
       filtros: { subjectId: null, topicId: null, nivel: "", tipo: "", anio: "" },
@@ -308,11 +309,10 @@ export default {
         { key: "TERCERO", num: 3 },
         { key: "CUARTO", num: 4 },
         { key: "QUINTO", num: 5 },
-         { key: "SEXTO", num: 6 },
+        { key: "SEXTO", num: 6 },
         { key: "SEPTIMO", num: 7 },
         { key: "OCTAVO", num: 8 },
         { key: "NOVENO", num: 9 },
-        
       ],
     };
   },
@@ -375,11 +375,10 @@ export default {
       this.menuAbierto = false;
     },
 
-     irPreguntasEstudiante() {
+    irPreguntasEstudiante() {
       this.$router.push("/preguntas-estudiante");
       this.menuAbierto = false;
     },
-    
 
     irPreguntas() {
       const target = "/temas-estudio";
@@ -577,88 +576,88 @@ export default {
       );
     },
 
-   async confirmarGuardarPaper() {
-  if (
-    !this.paperEnCurso ||
-    !this.materiaSeleccionada ||
-    !this.semestreSeleccionado ||
-    !this.usuarioId
-  ) return;
+    async confirmarGuardarPaper() {
+      if (
+        !this.paperEnCurso ||
+        !this.materiaSeleccionada ||
+        !this.semestreSeleccionado ||
+        !this.usuarioId
+      ) return;
 
-  this.modalSeleccionarMateria = false;
-  const key = this.keyForPaper(this.paperEnCurso);
-  this.savingExternos.add(key);
+      this.modalSeleccionarMateria = false;
+      const key = this.keyForPaper(this.paperEnCurso);
+      this.savingExternos.add(key);
 
-  const paper = this.paperEnCurso;
+      const paper = this.paperEnCurso;
 
-  const landingUrl =
-    paper.landingPageUrl ||
-    paper.id ||
-    (paper.doi ? `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "")}` : null);
+      const landingUrl =
+        paper.landingPageUrl ||
+        paper.id ||
+        (paper.doi ? `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "")}` : null);
 
-  const pdfUrl = paper.pdfUrl || null;
+      const pdfUrl = paper.pdfUrl || null;
 
-  const recursoPayload = {
-    titulo: paper.title || paper.display_name || "Sin título",
-    autores: (paper.authors || []).map((a) => a.display_name).join(", ") || "Autor desconocido",
-    anio: paper.year || paper.publication_year || null,
-    doi: paper.doi || null,
-    url: landingUrl,
-    urlArchivo: pdfUrl,
-    url_archivo: pdfUrl,
-    pdfUrl: pdfUrl,
-    resumen: paper.abstract || paper.abstract_inverted || paper.summary || null,
-    tipo: "PAPER",
-    fuente: "OPENALEX",
-    openAlexRaw: paper,
-  };
+      const recursoPayload = {
+        titulo: paper.title || paper.display_name || "Sin título",
+        autores: (paper.authors || []).map((a) => a.display_name).join(", ") || "Autor desconocido",
+        anio: paper.year || paper.publication_year || null,
+        doi: paper.doi || null,
+        url: landingUrl,
+        urlArchivo: pdfUrl,
+        url_archivo: pdfUrl,
+        pdfUrl: pdfUrl,
+        resumen: paper.abstract || paper.abstract_inverted || paper.summary || null,
+        tipo: "PAPER",
+        fuente: "OPENALEX",
+        openAlexRaw: paper,
+      };
 
-  try {
-    const resp = await guardarRecursoFachada(recursoPayload);
-    const recursoId =
-      resp?.id ??
-      resp?.rec_id ??
-      resp?.recursoId ??
-      resp?.data?.id;
+      try {
+        const resp = await guardarRecursoFachada(recursoPayload);
+        const recursoId =
+          resp?.id ??
+          resp?.rec_id ??
+          resp?.recursoId ??
+          resp?.data?.id;
 
-    if (!recursoId) {
-      alert("No se pudo guardar el recurso.");
-      return;
-    }
+        if (!recursoId) {
+          alert("No se pudo guardar el recurso.");
+          return;
+        }
 
-    const userResourcePayload = {
-      usuarioId: Number(this.usuarioId),
-      recursoId: Number(recursoId),
-      semestreId: String(this.semestreSeleccionado).trim().toUpperCase(),
-      materiaId: Number(this.materiaSeleccionada.id),
-      tipo: "RUTA",
-    };
+        const userResourcePayload = {
+          usuarioId: Number(this.usuarioId),
+          recursoId: Number(recursoId),
+          semestreId: String(this.semestreSeleccionado).trim().toUpperCase(),
+          materiaId: Number(this.materiaSeleccionada.id),
+          tipo: "RUTA",
+        };
 
-    const userResourceResp = await guardarUserResourceFachada(userResourcePayload);
+        const userResourceResp = await guardarUserResourceFachada(userResourcePayload);
 
-    if (!userResourceResp || userResourceResp.error) {
-      alert("No se pudo guardar la relación usuario-recurso.");
-      return;
-    }
+        if (!userResourceResp || userResourceResp.error) {
+          alert("No se pudo guardar la relación usuario-recurso.");
+          return;
+        }
 
-    this.savedExternos.add(key);
-    this.persistirGuardados();
+        this.savedExternos.add(key);
+        this.persistirGuardados();
 
-    await this.registrarClickOpenAlex(
-      paper,
-      landingUrl || pdfUrl || null,
-      5
-    );
+        await this.registrarClickOpenAlex(
+          paper,
+          landingUrl || pdfUrl || null,
+          5
+        );
 
-    await this.cargarRecomendaciones();
-  } catch (e) {
-    console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
-    alert("Ocurrió un error al guardar el recurso.");
-  } finally {
-    this.savingExternos.delete(key);
-    this.paperEnCurso = null;
-  }
-},
+        await this.cargarRecomendaciones();
+      } catch (e) {
+        console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
+        alert("Ocurrió un error al guardar el recurso.");
+      } finally {
+        this.savingExternos.delete(key);
+        this.paperEnCurso = null;
+      }
+    },
 
     cancelarGuardarPaper() {
       this.modalSeleccionarMateria = false;
@@ -690,5 +689,3 @@ export default {
   },
 };
 </script>
-
-<style scoped></style>
