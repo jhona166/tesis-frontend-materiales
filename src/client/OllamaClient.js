@@ -1,6 +1,10 @@
 import { http } from "./http";
 
+export const generarPreguntasConOllamaFachada = async (payload) => {
+  const { data } = await http.post("/ollama/preguntas", payload);
+  return data;
+};
+
 export const generarPreguntasFachada = async (payload) => {
-  const { data } = await http.post("/api/ollama/preguntas", payload);
-  return data; // { preguntas: [...], raw?: "..." }
+  return await generarPreguntasConOllamaFachada(payload);
 };

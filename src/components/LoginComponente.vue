@@ -1,7 +1,7 @@
 <template>
   <div class="registro-container">
     <div class="card">
-      <h1 class="titulo">BIENVENIDO</h1>
+      <h1 class="titulo">BIENVENIDO v7</h1>
 
       <div class="rol-switch" role="tablist" aria-label="Tipo de cuenta">
         <button

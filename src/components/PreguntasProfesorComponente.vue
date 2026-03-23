@@ -176,7 +176,7 @@
           <pre class="raw-pre">{{ raw }}</pre>
         </div>
 
-        <h2 class="section-title">Preguntas generadas</h2>
+        
 
         <div v-if="preguntas.length" class="cards-grid">
           <div

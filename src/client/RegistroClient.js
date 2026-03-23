@@ -1,8 +1,13 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:8080/api/auth";
+import { http } from "./http";
 
 export const registrarUsuarioFachada = async (payload) => {
-  const { data } = await axios.post(`${API_URL}/registro`, payload);
+  const { data } = await http.post("/auth/registro", payload);
+  return data;
+};
+
+export const verificarEmailFachada = async (token) => {
+  const { data } = await http.get("/auth/verificar-email", {
+    params: { token },
+  });
   return data;
 };

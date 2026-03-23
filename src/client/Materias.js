@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const URL_BASE = "http://localhost:8080/api/asignaturas";
+const URL_BASE = "/api/asignaturas";
 
 // ================== HELPERS ================== //
 

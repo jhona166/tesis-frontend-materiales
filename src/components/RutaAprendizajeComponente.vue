@@ -95,44 +95,59 @@
       </div>
 
       <!-- Modal Detalle Materia -->
-     <!-- Modal Descripción Materia -->
-<div v-if="modalAbierto" class="modal-backdrop" @click="cerrarModal"></div>
+      <!-- Modal Descripción Materia -->
+      <div v-if="modalAbierto" class="modal-backdrop" @click="cerrarModal"></div>
 
-<div v-if="modalAbierto" class="modal" role="dialog" aria-modal="true">
-  <div class="modal-header">
-    <div class="modal-title-wrap">
-      <h3 class="modal-title">
-        Descripción • {{ materiaSeleccionada?.nombre }}
-      </h3>
-      <p class="modal-sub">
-        <span class="tag">{{ materiaSeleccionada?.codigo }}</span>
-        <span class="tag soft">{{ materiaSeleccionada?.nivel }}</span>
-      </p>
-    </div>
+      <div v-if="modalAbierto" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h3 class="modal-title">
+              Descripción • {{ materiaSeleccionada?.nombre }}
+            </h3>
+            <p class="modal-sub">
+              <span class="tag">{{ materiaSeleccionada?.codigo }}</span>
+              <span class="tag soft">{{ materiaSeleccionada?.nivel }}</span>
+            </p>
+          </div>
 
-    <button class="modal-close" @click="cerrarModal" aria-label="Cerrar">✕</button>
-  </div>
+          <button class="modal-close" @click="cerrarModal" aria-label="Cerrar">✕</button>
+        </div>
 
-  <div class="modal-body">
-    <p v-if="cargandoDetalle" class="muted">Cargando descripción...</p>
+        <div class="modal-body">
+          <p v-if="cargandoDetalle" class="muted">Cargando descripción...</p>
 
-    <div v-else>
-      <p class="section-title">Detalle de la asignatura</p>
+          <div v-else>
+            <p class="section-title">Detalle de la asignatura</p>
 
-      <ul v-if="descripcionLista.length" class="desc-list">
-        <li v-for="(d, i) in descripcionLista" :key="i">{{ d }}</li>
-      </ul>
+            <ul v-if="descripcionLista.length" class="desc-list">
+              <li v-for="(d, i) in descripcionLista" :key="i">
+                {{ d }}
+              </li>
+            </ul>
 
-      <p v-else-if="descripcionTexto" class="desc-text">
-        {{ descripcionTexto }}
-      </p>
+            <p v-else-if="descripcionTexto" class="desc-text">
+              {{ descripcionTexto }}
+            </p>
 
-      <p v-else class="muted">
-        No hay descripción registrada para esta asignatura.
-      </p>
-    </div>
-  </div>
-</div>
+            <p v-else class="muted">
+              No hay descripción registrada para esta asignatura.
+            </p>
+
+            <p class="section-title section-gap">Temas relacionados</p>
+
+            <ul v-if="materiaSeleccionada?.temasEspeciales" class="desc-list">
+              <li v-for="(tema, i) in materiaSeleccionada.temasEspeciales.split('\n').filter(x => x.trim() !== '')"
+                :key="i">
+                {{ tema.replace(/^•\s*/, '') }}
+              </li>
+            </ul>
+
+            <p v-else class="muted">
+              No hay temas relacionados registrados para esta asignatura.
+            </p>
+          </div>
+        </div>
+      </div>
 
       <!-- Modal Guardados por Materia -->
       <div v-if="modalGuardados" class="modal-backdrop" @click="cerrarModalGuardados"></div>
@@ -450,36 +465,57 @@ export default {
       if (!url) return;
       window.open(url, "_blank", "noopener");
     },
-async abrirDetalles(m) {
-  this.modalAbierto = true;
-  this.materiaSeleccionada = m;
-  this.cargandoDetalle = true;
 
-  try {
-    const detalle = await obtenerPorIdFachada(m.id);
 
-    const descripcion =
-      detalle?.asig_descripcion ??
-      detalle?.descripcion ??
-      detalle?.asigDescripcion ??
-      detalle?.descripcionAsignatura ??
-      detalle?.descripcion_asignatura ??
-      detalle?.detalles ??
-      m?.asig_descripcion ??
-      m?.descripcion ??
-      null;
+    async abrirDetalles(m) {
+      this.modalAbierto = true;
+      this.materiaSeleccionada = m;
+      this.cargandoDetalle = true;
 
-    this.materiaSeleccionada = {
-      ...m,
-      ...detalle,
-      descripcion,
-    };
-  } catch (e) {
-    console.error("Error obteniendo detalle:", e);
-  } finally {
-    this.cargandoDetalle = false;
-  }
-},
+      try {
+        const detalle = await obtenerPorIdFachada(m.id);
+
+        const descripcionOriginal =
+          detalle?.descripcion ??
+          detalle?.asig_descripcion ??
+          m?.descripcion ??
+          m?.asig_descripcion ??
+          "";
+
+        const temasOriginal =
+          detalle?.temasEspeciales ??
+          detalle?.temas_especiales ??
+          m?.temasEspeciales ??
+          m?.temas_especiales ??
+          "";
+
+        const descripcionFormateada = String(descripcionOriginal)
+          .replace(/\s*•\s*/g, "\n• ")
+          .replace(/\n{2,}/g, "\n")
+          .trim();
+
+        const temasFormateados = String(temasOriginal)
+          .replace(/\s*•\s*/g, "\n• ")
+          .replace(/\n{2,}/g, "\n")
+          .trim();
+
+        this.materiaSeleccionada = {
+          ...m,
+          ...detalle,
+          descripcion: descripcionFormateada,
+          temasEspeciales: temasFormateados,
+        };
+      } catch (e) {
+        console.error("Error obteniendo detalle:", e);
+        this.materiaSeleccionada = {
+          ...m,
+          descripcion: "",
+          temasEspeciales: "",
+        };
+      } finally {
+        this.cargandoDetalle = false;
+      }
+    },
 
     cerrarModal() {
       this.modalAbierto = false;

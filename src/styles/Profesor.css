@@ -1,4 +1,3 @@
-/* ===== Scroll solo en la página principal ===== */
 html,
 body,
 #app {
@@ -8,236 +7,285 @@ body,
   overflow-x: hidden;
 }
 
+:root {
+  --color-primary: #0076BD;
+  --color-primary-dark: #084771;
+  --color-primary-soft: #54AEE2;
+  --color-bg: #EEF3F8;
+  --color-surface: rgba(255, 255, 255, 0.96);
+  --color-border: rgba(148, 163, 184, 0.24);
+  --color-text: #0F172A;
+  --color-text-soft: #475569;
+  --color-text-muted: #64748B;
+  --shadow-sm: 0 8px 18px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 14px 30px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.10);
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 12px;
+}
+
 /* ===== Layout general ===== */
-.page-wrap {
-  width: 100%;
+.profesor-page {
   min-height: 100vh;
-  transition: margin-left 0.25s ease, width 0.25s ease;
+  background: var(--color-bg);
   overflow: visible;
 }
 
-.profesor-page {
+.page-wrap {
+  width: 100%;
   min-height: 100vh;
   background: transparent;
   overflow: visible;
 }
 
 .profesor-container {
-  padding: 24px;
+  min-height: 100vh;
   max-width: 1200px;
   margin: 0 auto;
-  min-height: auto;
-  overflow: visible;
+  padding: 2.2rem 1.4rem 3.4rem;
   box-sizing: border-box;
+  color: var(--color-text);
 }
 
-/* ===== Empuje del sidebar ===== */
-@media (min-width: 1024px) {
-  .page-wrap.with-sidebar {
-    margin-left: 280px;
-    width: calc(100% - 280px);
-  }
-}
-
-@media (max-width: 1023px) {
-  .page-wrap.with-sidebar {
-    margin-left: 0;
-    width: 100%;
-  }
-}
-
-/* ===== Título ===== */
+/* ===== Títulos ===== */
 .titulo-principal {
   font-family: "Playfair Display SC", serif;
   font-weight: 500;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.45px;
 }
 
 .profesor-titulo {
-  font-size: clamp(2rem, 3vw, 3rem);
-  font-weight: 800;
-  margin: 0 0 10px;
-  color: #1f4fd8;
+  margin: 0 0 0.45rem;
+  font-size: clamp(2rem, 2.8vw, 2.8rem);
+  font-weight: 500;
+  color: var(--color-primary-dark);
   text-align: center;
-  padding-bottom: 25px;
 }
 
 .profesor-subtitulo {
-  margin: 6px 0 14px;
-  color: #334155;
-  font-size: 1.12rem;
-  font-weight: 700;
+  margin: 0 0 1.4rem;
+  text-align: left;
+  font-size: 0.95rem;
+  color: var(--color-text-soft);
+  line-height: 1.5;
+  margin-top: 30px;
+  margin-bottom: 30px;
 }
 
-/* ===== Barra superior ===== */
+/* ===== Toolbar ===== */
 .profesor-toolbar {
   display: flex;
-  gap: 10px;
+  justify-content: center;
   align-items: center;
-  margin-bottom: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
 .profesor-input {
-  flex: 1;
-  padding: 10px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  flex: 0 1 420px;
+  width: 100%;
+  min-width: 220px;
+  padding: 12px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--color-text);
   outline: none;
   font-size: 0.95rem;
-  background: #fff;
-  color: #0f172a;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .profesor-input:focus {
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: rgba(0, 118, 189, 0.38);
+  box-shadow: 0 0 0 4px rgba(0, 118, 189, 0.10);
+}
+
+.profesor-btn-actualizar,
+.profesor-btn-historial {
+  padding: 0.58rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 118, 189, 0.24);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.84rem;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.06s ease,
+    opacity 0.18s ease,
+    box-shadow 0.15s ease,
+    border-color 0.18s ease;
 }
 
 .profesor-btn-actualizar {
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: none;
-  background: #2563eb;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  background: linear-gradient(180deg, #0B84CE 0%, #0076BD 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 20px rgba(0, 118, 189, 0.18);
 }
 
-.profesor-btn-actualizar:hover {
-  background: #1d4ed8;
-  transform: translateY(-1px);
+.profesor-btn-actualizar:hover:not(:disabled) {
+  filter: brightness(0.98);
+  box-shadow: 0 14px 24px rgba(8, 71, 113, 0.22);
 }
 
-.profesor-btn-actualizar:disabled {
-  opacity: 0.7;
+.profesor-btn-historial {
+  background: #ffffff;
+  color: var(--color-primary);
+}
+
+.profesor-btn-historial:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 18px rgba(0, 118, 189, 0.16);
+}
+
+.profesor-btn-actualizar:disabled,
+.profesor-btn-historial:disabled {
   cursor: not-allowed;
+  opacity: 0.7;
+  box-shadow: none;
   transform: none;
 }
 
 /* ===== Mensajes ===== */
 .profesor-error {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fef2f2;
+  border: 1px solid rgba(220, 38, 38, 0.16);
   color: #b91c1c;
-  margin-bottom: 10px;
   font-weight: 600;
+  font-size: 0.93rem;
+  box-shadow: var(--shadow-sm);
 }
 
-.profesor-loading {
-  color: #334155;
-  padding: 12px 0;
-}
-
+.profesor-loading,
 .profesor-empty {
-  margin-top: 12px;
-  color: #475569;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-top: 14px;
+  font-size: 0.95rem;
 }
 
 /* ===== Tabla ===== */
 .profesor-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  background: var(--color-surface);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 18px;
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  overflow: auto;
 }
 
 .profesor-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 900px;
-  background: #ffffff;
+  min-width: 860px;
 }
 
-.profesor-table thead tr {
-  text-align: left;
-  background: #f8fafc;
-}
-
-.profesor-table th {
-  border-bottom: 1px solid #e5e7eb;
-  padding: 12px 10px;
-  font-size: 0.95rem;
-  color: #0f172a;
+.profesor-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fbff;
+  color: var(--color-text);
+  font-size: 0.88rem;
   font-weight: 800;
+  text-align: left;
+  padding: 14px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
   white-space: nowrap;
 }
 
-.profesor-table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #334155;
-  font-size: 0.94rem;
+.profesor-table tbody td {
+  padding: 14px 14px;
+  font-size: 0.92rem;
+  color: var(--color-text-soft);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   vertical-align: middle;
 }
 
-.profesor-table tbody tr:hover {
-  background: #f8fbff;
+.profesor-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-/* ===== Estados ===== */
+.profesor-table tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+.profesor-table tbody tr:hover {
+  background: rgba(0, 118, 189, 0.04);
+}
+
+.profesor-table td:first-child {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* ===== Badges de estado ===== */
 .estado-badge {
-  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  padding: 0.34rem 0.72rem;
   border-radius: 999px;
+  font-size: 0.76rem;
   font-weight: 800;
-  font-size: 12px;
-  border: 1px solid #e5e7eb;
-  display: inline-block;
+  line-height: 1;
+  border: 1px solid transparent;
   white-space: nowrap;
 }
 
 .estado-activo {
-  background: rgba(16, 185, 129, 0.12);
-  color: #065f46;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.18);
 }
 
 .estado-inactivo {
-  background: rgba(59, 130, 246, 0.12);
-  color: #1e3a8a;
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.18);
 }
 
 .estado-sin-actividad {
-  background: rgba(148, 163, 184, 0.14);
-  color: #334155;
+  background: rgba(148, 163, 184, 0.16);
+  color: #475569;
+  border-color: rgba(148, 163, 184, 0.18);
 }
 
-/* ===== Botón historial ===== */
-.profesor-btn-historial {
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  background: white;
-  cursor: pointer;
-  font-weight: 600;
-  color: #0f172a;
-  transition: all 0.2s ease;
+/* ===== Scroll tabla ===== */
+.profesor-table-wrap::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
 }
 
-.profesor-btn-historial:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-  color: #1d4ed8;
+.profesor-table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.profesor-table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+}
+
+.profesor-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
 }
 
 /* ===== Responsive ===== */
-@media (max-width: 980px) {
+@media (max-width: 768px) {
   .profesor-container {
-    padding: 20px;
-  }
-
-  .profesor-titulo {
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-  }
-
-  .profesor-table {
-    min-width: 820px;
-  }
-}
-
-@media (max-width: 680px) {
-  .profesor-container {
-    padding: 16px;
+    padding: 2rem 1rem 3rem;
   }
 
   .profesor-toolbar {
@@ -245,31 +293,12 @@ body,
     align-items: stretch;
   }
 
+  .profesor-input,
   .profesor-btn-actualizar {
     width: 100%;
   }
 
-  .profesor-subtitulo {
-    font-size: 0.92rem;
-  }
-}
-
-@media (max-width: 560px) {
-  .profesor-container {
-    padding: 14px;
-  }
-
   .profesor-titulo {
-    font-size: 1.7rem;
-  }
-
-  .profesor-table-wrap {
-    border-radius: 12px;
-  }
-
-  .profesor-table th,
-  .profesor-table td {
-    padding: 10px 8px;
-    font-size: 0.9rem;
+    font-size: 1.75rem;
   }
 }

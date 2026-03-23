@@ -1,36 +1,45 @@
-
-
 import { http } from "./http";
 
 export const listarAreasFachada = async () => {
-  const { data } = await http.get("/api/areas");
+  const { data } = await http.get("/areas");
+  return data;
+};
+
+export const listarAreasEspecificasPorAreaFachada = async (areaId) => {
+  const { data } = await http.get(`/areas/${Number(areaId)}/especificas`);
   return data;
 };
 
 export const listarEspecificasFachada = async (areaId) => {
-  const { data } = await http.get(`/api/areas/${Number(areaId)}/especificas`);
-  return data;
+  return await listarAreasEspecificasPorAreaFachada(areaId);
 };
 
 export const crearAreaFachada = async (nombre) => {
-  const { data } = await http.post("/api/areas", { nombre });
+  const payload =
+    typeof nombre === "object" && nombre !== null ? nombre : { nombre };
+  const { data } = await http.post("/areas", payload);
   return data;
 };
 
-export const crearEspecificaFachada = async (areaId, nombre) => {
-  const { data } = await http.post("/api/areas/especifica", {
-    areaId: Number(areaId),
-    nombre,
-  });
+export const crearAreaEspecificaFachada = async (payload) => {
+  const { data } = await http.post("/areas/especifica", payload);
   return data;
+};
+
+export const crearEspecificaFachada = async (payload) => {
+  return await crearAreaEspecificaFachada(payload);
 };
 
 export const eliminarAreaFachada = async (areaId) => {
-  await http.delete(`/api/areas/${Number(areaId)}`);
+  await http.delete(`/areas/${Number(areaId)}`);
+  return true;
+};
+
+export const eliminarAreaEspecificaFachada = async (espId) => {
+  await http.delete(`/areas/especifica/${Number(espId)}`);
   return true;
 };
 
 export const eliminarEspecificaFachada = async (espId) => {
-  await http.delete(`/api/areas/especifica/${Number(espId)}`);
-  return true;
+  return await eliminarAreaEspecificaFachada(espId);
 };

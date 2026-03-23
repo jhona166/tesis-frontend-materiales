@@ -1,7 +1,7 @@
 import axios from "axios";
 import { getTokenSesion, cerrarSesionFachada } from "./UserClient.js";
 
-const API_BASE = "http://localhost:8080/api/user-resources";
+const API_BASE = "/api/user-resources";
 
 // Axios instance
 const api = axios.create({

@@ -15,7 +15,7 @@
             <input
               v-model="q"
               class="input-base banco-input"
-              placeholder="Buscar por tema, enunciado o área..."
+              placeholder="Buscar por enunciado, respuesta, área o subárea..."
             />
 
             <button
@@ -78,18 +78,16 @@
         </div>
 
         <div v-else-if="filtradas.length" class="cards-grid">
-          <div v-for="b in filtradas" :key="b.id" class="bank-card">
-            <div class="question-head solo-lectura-head">
-              <b>{{ b.id }}. {{ b.tema }}</b>
-            </div>
-
-            <p class="question-text">{{ b.enunciado }}</p>
+          <div v-for="(b, index) in filtradas" :key="b.id" class="bank-card">
+            <p class="question-text">
+              <strong>{{ index + 1 }}.</strong> {{ b.enunciado }}
+            </p>
 
             <p
               v-if="b.respuesta && String(b.respuesta).trim()"
               class="answer-text"
             >
-              R: {{ b.respuesta }}
+              <strong>R:</strong> {{ b.respuesta }}
             </p>
 
             <small class="meta-text">
@@ -161,7 +159,6 @@ const filtradas = computed(() => {
     const coincideTexto =
       !s ||
       [
-        b.tema,
         b.enunciado,
         b.respuesta,
         b.areaNombre,

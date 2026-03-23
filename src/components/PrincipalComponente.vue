@@ -1,50 +1,30 @@
 <template>
   <div class="principal-page">
-    <!-- ✅ Contenido centrado y empujable -->
     <div class="page-wrap">
       <div class="home-container">
-        <!-- ENCABEZADO -->
         <header class="home-header">
           <div class="branding-header">
-           
-
             <div class="branding-texto">
               <h1 class="titulo-principal titulo-sublime">
                 Libreria Digital de Ingeniería en materiales
               </h1>
             </div>
-             <img
-              :src="logoUce"
-              alt="Logo UCE"
-              class="logo-uce"
-            />
+            <img :src="logoUce" alt="Logo UCE" class="logo-uce" />
           </div>
         </header>
 
-        <!-- BUSCADOR -->
         <section class="buscador-section">
-          <!-- fila 1: input + buscar -->
           <div class="buscador-row">
-            <input
-              v-model="searchText"
-              type="text"
-              class="buscador-input"
-              placeholder="Buscar por título, autores, palabra clave..."
-              @keyup.enter="buscar"
-            />
+            <input v-model="searchText" type="text" class="buscador-input"
+              placeholder="Buscar por título, autores, palabra clave..." @keyup.enter="buscar" />
 
             <div class="buscador-actions">
-              <button
-                class="btn-buscar"
-                @click="buscar"
-                :disabled="cargandoBusqueda || cargandoOpenAlex"
-              >
+              <button class="btn-buscar" @click="buscar" :disabled="cargandoBusqueda || cargandoOpenAlex">
                 {{ cargandoBusqueda || cargandoOpenAlex ? "Buscando..." : "Buscar" }}
               </button>
             </div>
           </div>
 
-          <!-- fila 2: botones centrados -->
           <div class="botonera-centrada">
             <button class="btn-temas" @click="irRutaAprendizaje">
               Ruta de aprendizaje
@@ -55,13 +35,11 @@
             </button>
           </div>
 
-          <!-- Asistente -->
           <section class="ollama-section">
             <OllamaComponente :key="`ollama_${usuarioId}`" />
           </section>
         </section>
 
-        <!-- RESULTADOS EXTERNOS -->
         <section v-if="busquedaRealizada" class="resultados-section">
           <h2 class="titulo-resultados">
             Papers encontrados ({{ resultadosOpenAlex.length }})
@@ -70,20 +48,12 @@
           <p v-if="cargandoOpenAlex" class="texto-vacio">Consultando OpenAlex...</p>
 
           <ul v-if="resultadosOpenAlex.length" class="lista-resultados">
-            <li
-              v-for="paper in resultadosOpenAlex"
-              :key="paper.doi || paper.title"
-              class="card-recurso"
-            >
+            <li v-for="paper in resultadosOpenAlex" :key="paper.doi || paper.title" class="card-recurso">
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ paper.title }}</h3>
-                <button
-                  class="btn-favorito"
-                  :class="{ activo: esFavoritoExterno(paper.doi || paper.title) }"
-                  @click="toggleFavoritoExterno(paper.doi || paper.title, paper.title)"
-                  aria-label="Me gusta"
-                  title="Me gusta"
-                >
+                <button class="btn-favorito" :class="{ activo: esFavoritoExterno(paper.doi || paper.title) }"
+                  @click="toggleFavoritoExterno(paper.doi || paper.title, paper.title)" aria-label="Me gusta"
+                  title="Me gusta">
                   👍
                 </button>
               </div>
@@ -102,10 +72,8 @@
                   Descargar PDF
                 </button>
 
-                <button
-                  @click="guardarPaper(paper)"
-                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))"
-                >
+                <button @click="guardarPaper(paper)"
+                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))">
                   {{
                     savedExternos.has(keyForPaper(paper))
                       ? "Guardado"
@@ -122,15 +90,9 @@
             No se encontraron papers externos para esta búsqueda.
           </p>
 
-          <div
-            v-if="resultadosOpenAlex.length"
-            style="display:flex; justify-content:center; margin-top:16px;"
-          >
-            <button class="btn-confirmar"
-              v-if="openAlexHasNext"
-              @click="cargarMasOpenAlex"
-              :disabled="cargandoMasOpenAlex || cargandoOpenAlex"
-            >
+          <div v-if="resultadosOpenAlex.length" style="display:flex; justify-content:center; margin-top:16px;">
+            <button class="btn-confirmar" v-if="openAlexHasNext" @click="cargarMasOpenAlex"
+              :disabled="cargandoMasOpenAlex || cargandoOpenAlex">
               {{ cargandoMasOpenAlex ? "Cargando..." : "Cargar más" }}
             </button>
 
@@ -138,17 +100,12 @@
           </div>
         </section>
 
-        <!-- RECOMENDACIONES -->
         <section class="resultados-section">
           <div class="reco-header">
             <h2 class="titulo-resultados">Recomendado para ti</h2>
 
-            <button
-              class="btn-actualizar"
-              @click="cargarRecomendaciones"
-              :disabled="cargandoRecomendaciones"
-              title="Actualizar recomendaciones"
-            >
+            <button class="btn-actualizar" @click="cargarRecomendaciones" :disabled="cargandoRecomendaciones"
+              title="Actualizar recomendaciones">
               {{ cargandoRecomendaciones ? "Actualizando..." : "Actualizar" }}
             </button>
           </div>
@@ -181,30 +138,19 @@
           </ul>
         </section>
 
-        <!-- ✅ FOOTER -->
         <FooterComponente class="app-footer" />
       </div>
     </div>
 
-    <!-- ✅ Modal -->
-    <div
-      v-if="modalSeleccionarMateria"
-      class="modal-overlay"
-      @click.self="cancelarGuardarPaper"
-    >
+    <div v-if="modalSeleccionarMateria" class="modal-overlay" @click.self="cancelarGuardarPaper">
       <div class="modal-contenido">
         <h2>Guardando en tu Ruta de Aprendizaje</h2>
 
         <div class="modal-seccion">
           <h3>Paso 1: Selecciona el Semestre</h3>
           <div class="semestres-lista">
-            <button
-              v-for="semestre in semestres"
-              :key="semestre.key"
-              class="semestre-item"
-              :class="{ activo: semestreSeleccionado === semestre.key }"
-              @click="semestreSeleccionado = semestre.key"
-            >
+            <button v-for="semestre in semestres" :key="semestre.key" class="semestre-item"
+              :class="{ activo: semestreSeleccionado === semestre.key }" @click="semestreSeleccionado = semestre.key">
               Semestre {{ semestre.num }}
             </button>
           </div>
@@ -219,13 +165,8 @@
               No hay materias disponibles para este semestre.
             </div>
 
-            <button
-              v-for="materia in filtrarMateriasActuales()"
-              :key="materia.id"
-              class="materia-item"
-              :class="{ activa: materiaSeleccionada?.id === materia.id }"
-              @click="materiaSeleccionada = materia"
-            >
+            <button v-for="materia in filtrarMateriasActuales()" :key="materia.id" class="materia-item"
+              :class="{ activa: materiaSeleccionada?.id === materia.id }" @click="materiaSeleccionada = materia">
               <span class="materia-nombre">{{ materia.nombre }}</span>
             </button>
           </div>
@@ -233,11 +174,8 @@
 
         <div class="modal-acciones">
           <button class="btn-cancelar" @click="cancelarGuardarPaper">Cancelar</button>
-          <button
-            class="btn-confirmar"
-            :disabled="!semestreSeleccionado || !materiaSeleccionada"
-            @click="confirmarGuardarPaper"
-          >
+          <button class="btn-confirmar" :disabled="!semestreSeleccionado || !materiaSeleccionada"
+            @click="confirmarGuardarPaper">
             Guardar
           </button>
         </div>
@@ -247,22 +185,22 @@
 </template>
 
 <script>
-import axios from "axios";
 import "../styles/Principal.css";
 
 import OllamaComponente from "./OllamaComponente.vue";
 import FooterComponente from "./FooterComponente.vue";
 
+import { http } from "../client/http.js";
 import { guardarRecursoFachada } from "../client/RecursoClient.js";
 import { obtenerTodosFachada } from "../client/Materias.js";
-import { obtenerRecomendacionesFachada } from "../client/RecommendationClient.js";
+import {
+  obtenerRecomendacionesFachada,
+  actualizarRecomendacionesFachada,
+} from "../client/RecommendationClient.js";
 import { getUsuarioSesion } from "../client/UserClient.js";
 import { guardarUserResourceFachada } from "../client/UserResourceClient.js";
 
 import logoUce from "../image/logo_uce.png";
-
-const API_BUSQUEDA_INTELIGENTE = "http://localhost:8080/api/busqueda/inteligente";
-const API_OPENALEX_PAGED = "http://localhost:8080/api/openalex/cards-paged";
 
 export default {
   name: "PrincipalComponente",
@@ -328,6 +266,7 @@ export default {
     favoritosKey() {
       return this.usuarioId ? `bibliotecaFavoritos_${this.usuarioId}` : "bibliotecaFavoritos";
     },
+
     guardadosKey() {
       return this.usuarioId ? `bibliotecaGuardados_${this.usuarioId}` : "bibliotecaGuardados";
     },
@@ -392,19 +331,30 @@ export default {
     toggleMenu() {
       this.menuAbierto = !this.menuAbierto;
     },
+
     cerrarMenu() {
       this.menuAbierto = false;
     },
 
     async cargarRecomendaciones() {
       try {
-        if (!this.usuarioId) return;
+        if (!this.usuarioId) {
+          this.recomendaciones = [];
+          return;
+        }
+
         this.cargandoRecomendaciones = true;
         this.errorRecomendaciones = "";
-        const resp = await obtenerRecomendacionesFachada(this.usuarioId, 12, 0.2);
-        this.recomendaciones = Array.isArray(resp?.items) ? resp.items : [];
+
+        const resp = await obtenerRecomendacionesFachada(this.usuarioId, 10, 0.2);
+
+        this.recomendaciones = Array.isArray(resp)
+          ? resp
+          : Array.isArray(resp?.items)
+            ? resp.items
+            : [];
       } catch (e) {
-        console.error("Error cargando recomendaciones:", e);
+        console.error("Error cargando recomendaciones:", e?.response?.data || e.message || e);
         this.errorRecomendaciones = "No se pudieron cargar recomendaciones.";
         this.recomendaciones = [];
       } finally {
@@ -414,8 +364,9 @@ export default {
 
     async registrarClickOpenAlex(paper, url, relevancia = 1) {
       try {
-        if (!this.usuarioId) return;
-        await axios.post("http://localhost:8080/api/historial/click", {
+        if (!this.usuarioId || !url) return;
+
+        await http.post("/historial/click", {
           usuarioId: this.usuarioId,
           fuente: "OPENALEX",
           titulo: paper?.title || paper?.display_name || "Paper",
@@ -432,6 +383,7 @@ export default {
     async abrirOpenAlex(paper) {
       const url = paper?.landingPageUrl || paper?.id || null;
       if (!url) return;
+
       await this.registrarClickOpenAlex(paper, url, 2);
       window.open(url, "_blank", "noopener");
       await this.cargarRecomendaciones();
@@ -440,6 +392,7 @@ export default {
     async abrirPdfOpenAlex(paper) {
       const url = paper?.pdfUrl || null;
       if (!url) return;
+
       await this.registrarClickOpenAlex(paper, url, 3);
       window.open(url, "_blank", "noopener");
       await this.cargarRecomendaciones();
@@ -448,24 +401,28 @@ export default {
     async abrirRecomendacion(it) {
       if (!it?.url || !this.usuarioId) return;
 
-      if (String(it.fuente || "").toUpperCase() === "OPENALEX") {
-        await axios.post("http://localhost:8080/api/historial/click", {
-          usuarioId: this.usuarioId,
-          fuente: "OPENALEX",
-          titulo: it?.titulo || "Paper",
-          url: it.url,
-          year: it?.anio || null,
-          query: this.searchText || null,
-          relevancia: 2,
-        });
-      } else {
-        await axios.post("http://localhost:8080/api/historial/click", {
-          usuarioId: this.usuarioId,
-          recursoId: it?.recursoId || null,
-          fuente: "INTERNO",
-          query: this.searchText || null,
-          relevancia: 2,
-        });
+      try {
+        if (String(it.fuente || "").toUpperCase() === "OPENALEX") {
+          await http.post("/historial/click", {
+            usuarioId: this.usuarioId,
+            fuente: "OPENALEX",
+            titulo: it?.titulo || "Paper",
+            url: it.url,
+            year: it?.anio || null,
+            query: this.searchText || null,
+            relevancia: 2,
+          });
+        } else {
+          await http.post("/historial/click", {
+            usuarioId: this.usuarioId,
+            recursoId: it?.recursoId || null,
+            fuente: "INTERNO",
+            query: this.searchText || null,
+            relevancia: 2,
+          });
+        }
+      } catch (e) {
+        console.error("Error registrando click recomendación:", e?.response?.data || e.message || e);
       }
 
       window.open(it.url, "_blank", "noopener");
@@ -493,24 +450,28 @@ export default {
           anio: this.filtros.anio || null,
           usuarioId: this.usuarioId,
         };
-        const resp = await axios.get(API_BUSQUEDA_INTELIGENTE, { params });
+
+        const resp = await http.get("/busqueda/inteligente", { params });
         this.resultadosInternos = resp.data || [];
       } catch (e) {
-        console.error("Error BD interna:", e);
+        console.error("Error BD interna:", e?.response?.data || e.message || e);
+        this.resultadosInternos = [];
       }
     },
 
     async fetchOpenAlexPage(page, append = false) {
       try {
-        const resp = await axios.get(API_OPENALEX_PAGED, {
+        const resp = await http.get("/openalex/cards-paged", {
           params: { q: this.searchText, page },
         });
+
         const items = resp.data?.items || [];
         this.resultadosOpenAlex = append ? [...this.resultadosOpenAlex, ...items] : items;
         this.openAlexPage = resp.data?.page || page;
         this.openAlexHasNext = !!resp.data?.hasNext;
       } catch (e) {
         console.error("Error OpenAlex paginado:", e?.response?.data || e.message || e);
+        if (!append) this.resultadosOpenAlex = [];
       }
     },
 
@@ -523,6 +484,7 @@ export default {
 
     async cargarMasOpenAlex() {
       if (!this.openAlexHasNext) return;
+
       this.cargandoMasOpenAlex = true;
       try {
         await this.fetchOpenAlexPage((this.openAlexPage || 1) + 1, true);
@@ -553,6 +515,7 @@ export default {
     async abrirModalGuardarPaper(paper) {
       const key = this.keyForPaper(paper);
       if (this.savedExternos.has(key) || this.savingExternos.has(key)) return;
+
       this.paperEnCurso = paper;
       this.semestreSeleccionado = null;
       this.materiaSeleccionada = null;
@@ -572,6 +535,7 @@ export default {
     filtrarMateriasActuales() {
       const semestreKey = this.semestreSeleccionado;
       if (!semestreKey) return [];
+
       return this.todasLasMaterias.filter(
         (m) => (m.nivel || "").toString().trim().toUpperCase() === semestreKey
       );
@@ -594,13 +558,17 @@ export default {
       const landingUrl =
         paper.landingPageUrl ||
         paper.id ||
-        (paper.doi ? `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "")}` : null);
+        (paper.doi
+          ? `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "")}`
+          : null);
 
       const pdfUrl = paper.pdfUrl || null;
 
       const recursoPayload = {
         titulo: paper.title || paper.display_name || "Sin título",
-        autores: (paper.authors || []).map((a) => a.display_name).join(", ") || "Autor desconocido",
+        autores:
+          (paper.authors || []).map((a) => a.display_name).join(", ") ||
+          "Autor desconocido",
         anio: paper.year || paper.publication_year || null,
         doi: paper.doi || null,
         url: landingUrl,
@@ -644,12 +612,7 @@ export default {
         this.savedExternos.add(key);
         this.persistirGuardados();
 
-        await this.registrarClickOpenAlex(
-          paper,
-          landingUrl || pdfUrl || null,
-          5
-        );
-
+        await this.registrarClickOpenAlex(paper, landingUrl || pdfUrl || null, 5);
         await this.cargarRecomendaciones();
       } catch (e) {
         console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);

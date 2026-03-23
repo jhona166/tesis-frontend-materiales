@@ -1,3 +1,4 @@
+/* ===== Base ===== */
 html,
 body,
 #app {
@@ -5,13 +6,31 @@ body,
   margin: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  margin-bottom: 20px;
-  
 }
 
+:root {
+  --color-primary: #0076BD;
+  --color-primary-dark: #084771;
+  --color-primary-soft: #54AEE2;
+  --color-bg: #EEF3F8;
+  --color-surface: rgba(255, 255, 255, 0.96);
+  --color-border: rgba(148, 163, 184, 0.24);
+  --color-text: #0F172A;
+  --color-text-soft: #475569;
+  --color-text-muted: #64748B;
+  --shadow-sm: 0 8px 18px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 14px 30px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.10);
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 12px;
+}
+
+/* ===== Layout general ===== */
 .banco-page {
   min-height: 100vh;
-  background: transparent;
+  background: var(--color-bg);
   overflow: visible;
 }
 
@@ -37,63 +56,53 @@ body,
   }
 }
 
-/* =========================
-   TÍTULO PRINCIPAL
-========================= */
+/* ===== Título principal ===== */
 .banco-titulo {
   font-family: "Playfair Display SC", serif;
   font-weight: 500;
-  letter-spacing: 0.8px;
-
+  letter-spacing: 0.45px;
 }
 
 .banco-header {
   text-align: center;
+  margin-bottom: 1.6rem;
 }
 
 .banco-header h3 {
-  font-size: clamp(2.2rem, 3vw, 3rem);
-  font-weight: 800;
-  margin: -0.5rem 0 0.11rem;
-  background: #1f4fd8;
-  -webkit-background-clip: text;
-  color: transparent;
-  margin-top: -15px;
-  margin-bottom: 20px;
+  margin: 0;
+  margin-top: -8px;
+  margin-bottom: 16px;
+  font-size: clamp(2rem, 2.8vw, 2.8rem);
+  font-weight: 500;
+  color: var(--color-primary-dark);
 }
 
-/* =========================
-   CONTENEDOR
-========================= */
 .banco-container {
-min-height: 100vh;
+  min-height: 100vh;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2.6rem 1.4rem 3rem;
+  padding: 2.2rem 1.4rem 3.2rem;
   box-sizing: border-box;
+  background: transparent;
 }
 
-/* =========================
-   MENSAJES
-========================= */
+/* ===== Mensajes ===== */
 .banco-error {
   color: #b91c1c;
   margin-bottom: 12px;
   font-weight: 600;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fef2f2;
-  border: 1px solid #fecaca;
+  border: 1px solid rgba(220, 38, 38, 0.16);
 }
 
 .empty-text {
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-top: 10px;
 }
 
-/* =========================
-   BARRA SUPERIOR
-========================= */
+/* ===== Barra superior ===== */
 .banco-toolbar {
   display: flex;
   flex-direction: column;
@@ -133,24 +142,24 @@ min-height: 100vh;
   min-width: 220px;
 }
 
-/* =========================
-   INPUTS
-========================= */
+/* ===== Inputs ===== */
 .input-base {
   width: 100%;
-  padding: 12px 8px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  padding: 12px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 14px;
   background: #ffffff;
-  color: #0f172a;
+  color: var(--color-text);
   outline: none;
   font-size: 0.95rem;
   box-sizing: border-box;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .input-base:focus {
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: rgba(0, 118, 189, 0.38);
+  box-shadow: 0 0 0 4px rgba(0, 118, 189, 0.10);
 }
 
 .textarea-base {
@@ -162,16 +171,14 @@ min-height: 100vh;
   display: inline-block;
   font-weight: 800;
   margin-bottom: 6px;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .full-col {
   grid-column: 1 / -1;
 }
 
-/* =========================
-   CARDS
-========================= */
+/* ===== Cards ===== */
 .cards-grid {
   display: grid;
   gap: 12px;
@@ -179,19 +186,27 @@ min-height: 100vh;
 }
 
 .bank-card {
-padding: 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  background: #f8fafc;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  padding: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .bank-card:hover {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.08);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 118, 189, 0.26);
+  box-shadow:
+    0 16px 32px rgba(8, 71, 113, 0.10),
+    0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  transform: translateY(-2px);
 }
 
 .question-head {
@@ -204,79 +219,106 @@ padding: 14px;
 
 .question-text {
   margin: 8px 0 10px;
-  color: #0f172a;
-  line-height: 1.5;
+  color: var(--color-text);
+  line-height: 1.55;
 }
 
 .meta-text {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
+/* ===== Acciones ===== */
 .mini-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-/* =========================
-   BOTONES
-========================= */
+/* ===== Botones ===== */
 .btn-base {
-  padding: 10px 14px;
+  padding: 0.58rem 0.95rem;
   border-radius: 12px;
-  border: none;
+  border: 1px solid rgba(0, 118, 189, 0.24);
   cursor: pointer;
   font-weight: 700;
-  transition: all 0.2s ease;
+  font-size: 0.84rem;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.06s ease,
+    opacity 0.18s ease,
+    box-shadow 0.15s ease,
+    border-color 0.18s ease;
 }
 
 .btn-base:disabled {
   cursor: not-allowed;
-  opacity: 0.85;
+  opacity: 0.7;
+  box-shadow: none;
+  transform: none;
 }
 
 .btn-primary {
-  background: #2563eb;
+  background: linear-gradient(180deg, #0B84CE 0%, #0076BD 100%);
   color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 20px rgba(0, 118, 189, 0.18);
 }
 
-.btn-primary:hover {
-  background: #1d4ed8;
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(0.98);
+  box-shadow: 0 14px 24px rgba(8, 71, 113, 0.22);
 }
 
 .btn-light {
-  border: 1px solid #e5e7eb;
   background: #ffffff;
-  color: #0f172a;
+  color: var(--color-primary);
 }
 
-.btn-light:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+.btn-light:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 18px rgba(0, 118, 189, 0.16);
 }
 
-/* Botón eliminar elegante, sin rojo */
+/* Botón eliminar sobrio */
 .btn-delete {
   background: #ffffff;
   color: #475569;
-  border: 1px solid #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.34);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
-.btn-delete:hover {
-  background: #f1f5f9;
+.btn-delete:hover:not(:disabled) {
+  background: #f8fafc;
   color: #1e293b;
   border-color: #94a3b8;
   transform: translateY(-1px);
 }
 
-/* =========================
-   MODAL
-========================= */
+/* Botón responder */
+.btn-answer {
+  background: #ffffff;
+  color: var(--color-primary);
+  border: 1px solid rgba(0, 118, 189, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 118, 189, 0.06);
+}
+
+.btn-answer:hover:not(:disabled) {
+  background: rgba(0, 118, 189, 0.08);
+  border-color: rgba(0, 118, 189, 0.34);
+  color: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
+/* ===== Modal ===== */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(1.2px);
+  -webkit-backdrop-filter: blur(1.2px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -287,16 +329,17 @@ padding: 14px;
 .modal {
   width: min(720px, 92vw);
   background: #fff;
-  border-radius: 14px;
+  border-radius: 18px;
   padding: 16px;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 20px 55px rgba(15, 23, 42, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
 }
 
 .modal-title {
   margin-top: 0;
   margin-bottom: 14px;
-  color: #0f172a;
+  color: var(--color-text);
+  font-weight: 800;
 }
 
 .modal-grid {
@@ -313,9 +356,7 @@ padding: 14px;
   flex-wrap: wrap;
 }
 
-/* =========================
-   LOADING
-========================= */
+/* ===== Loading ===== */
 .typing {
   display: inline-flex;
   align-items: center;
@@ -377,9 +418,36 @@ padding: 14px;
   border-color: #94a3b8;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* ===== Respuesta ===== */
+.respuesta-box {
+  margin: 10px 0 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 118, 189, 0.16);
+  box-shadow: var(--shadow-sm);
+}
+
+.respuesta-label {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.respuesta-text {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.respuesta-vacia {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* ===== Responsive ===== */
 @media (max-width: 980px) {
   .modal-grid {
     grid-template-columns: 1fr;
@@ -407,47 +475,6 @@ padding: 14px;
   }
 
   .banco-header h3 {
-    font-size: 1.8rem;
+    font-size: 1.75rem;
   }
-}
-
-.btn-answer {
-  background: #ffffff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
-}
-
-.btn-answer:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-.respuesta-box {
-  margin: 10px 0 12px;
-  padding: 12px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #dbeafe;
-}
-
-.respuesta-label {
-  font-size: 0.99rem;
-  font-weight: 800;
-  color: #1d4ed8;
-  margin-bottom: 6px;
-}
-
-.respuesta-text {
-  margin: 0;
-  color: #0f172a;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.respuesta-vacia {
-  color: #94a3b8;
-  font-style: italic;
 }

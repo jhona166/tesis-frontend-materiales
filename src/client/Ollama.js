@@ -1,58 +1,72 @@
-import axios from 'axios';
+import { http } from "./http";
 
-const API_BASE_URL = 'http://localhost:8080/api/ai';
+const API_BASE_URL = "/ai";
 
-// Función para generar texto con Ollama.
-// Envía directamente al endpoint /generate con un prompt simple.
-export const generarTexto = async (prompt, model = 'llama3.1:8b') => {
-    try {
-        const payload = { prompt, model };
-        
-        console.log('[Ollama] Enviando request a /generate:', {
-            url: `${API_BASE_URL}/generate`,
-            payload
-        });
+const normalizarTextoRespuesta = (payload) => {
+  if (payload == null) return "";
+  if (typeof payload === "string") return payload;
+  if (typeof payload?.response === "string") return payload.response;
+  if (typeof payload?.text === "string") return payload.text;
+  if (typeof payload?.answer === "string") return payload.answer;
+  return JSON.stringify(payload);
+};
 
-        const response = await axios.post(`${API_BASE_URL}/generate`, payload);
+export const heartbeatOllamaFachada = async () => {
+  const { data } = await http.get(`${API_BASE_URL}/heartbeat`);
+  return data;
+};
 
-        console.log('[Ollama] Respuesta recibida:', response.data);
+export const generarTexto = async (prompt, model = "llama3.2:3b") => {
+  const promptLimpio = (prompt ?? "").toString().trim();
 
-        // Manejar varias posibles formas de respuesta del backend
-        if (response && response.data) {
-            if (typeof response.data === 'string') return response.data;
-            if (response.data.response) return response.data.response;
-            if (response.data.text) return response.data.text;
-            if (response.data.answer) return response.data.answer;
-            if (response.data.choices && response.data.choices[0] && response.data.choices[0].message) {
-                return response.data.choices[0].message.content || '';
-            }
-            // Fallback: stringify
-            return JSON.stringify(response.data);
-        }
-        return '';
-    } catch (error) {
-        console.error('[Ollama] Error al generar texto:', {
-            status: error?.response?.status,
-            statusText: error?.response?.statusText,
-            data: error?.response?.data,
-            message: error?.message
-        });
-        throw error;
+  if (!promptLimpio) {
+    throw new Error("El prompt no puede estar vacío.");
+  }
+
+  try {
+    const payload = {
+      prompt: promptLimpio,
+      model,
+    };
+
+    const { data } = await http.post(`${API_BASE_URL}/generate`, payload, {
+      timeout: 300000,
+    });
+
+    return normalizarTextoRespuesta(data);
+  } catch (error) {
+    const status = error?.response?.status;
+    const backendMsg =
+      error?.response?.data?.mensaje ||
+      error?.response?.data?.detalle ||
+      error?.response?.data?.message ||
+      error?.message;
+
+    if (status === 504) {
+      throw new Error(
+        "La generación tardó demasiado. Revisa el modelo de Ollama o aumenta el timeout del proxy."
+      );
     }
+
+    if (status === 401) {
+      throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
+    }
+
+    throw new Error(backendMsg || "Sin respuesta del servidor");
+  }
 };
 
-// Fachada para enviar mensajes de chat (convierte a prompt simple)
-export const enviarMensajeFachada = async (messages, model = 'llama3.1:8b') => {
-    // Convertir messages a un prompt legible
-    const promptSimple = messages
-        .filter(m => m.role !== 'system')
-        .map(m => `${m.role === 'user' ? 'Usuario' : 'Asistente'}: ${m.content}`)
-        .join('\n');
-    return await generarTexto(promptSimple, model);
+export const enviarMensajeFachada = async (messages, model = "llama3.2:3b") => {
+  const promptSimple = (Array.isArray(messages) ? messages : [])
+    .filter((m) => m?.role !== "system")
+    .map((m) => `${m?.role === "user" ? "Usuario" : "Asistente"}: ${m?.content ?? ""}`)
+    .join("\n")
+    .trim();
+
+  return await generarTexto(promptSimple, model);
 };
 
-// Ejemplo de uso para obtener la recomendación (mantener compatibilidad)
 export const obtenerRecomendacion = async (query) => {
-    const prompt = `Recomiéndame recursos relacionados con: ${query}`;
-    return await generarTexto(prompt, 'llama3.1:8b');
+  const prompt = `Recomiéndame recursos relacionados con: ${query}`;
+  return await generarTexto(prompt, "llama3.2:3b");
 };

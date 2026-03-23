@@ -1,6 +1,6 @@
-import axios from "axios";
+import { http } from "./http";
 
-const URL_BASE = "http://localhost:8080/api/usuarios";
+const URL_BASE = "/usuarios";
 const LOGIN_PATH = "/login";
 
 const STORAGE_USER_KEY = "auth_user";
@@ -45,34 +45,31 @@ export const cerrarSesion = () => {
   localStorage.removeItem(STORAGE_USER_KEY);
   localStorage.removeItem(STORAGE_TOKEN_KEY);
   localStorage.removeItem("adminId");
+  localStorage.removeItem("token");
+  localStorage.removeItem("authToken");
 };
+
+export const cerrarSesionFachada = () => cerrarSesion();
 
 export const sesionActiva = () => !!getUsuarioSesion() || !!getTokenSesion();
 
-const obtenerPorId = async (id) => {
-  const { data } = await axios.get(`${URL_BASE}/${id}`);
-  return data;
-};
-
-const buscarPorRol = async (rol) => {
-  const { data } = await axios.get(`${URL_BASE}/por-rol`, {
-    params: { rol },
-  });
-  return data;
-};
-
-const login = async (correo, contrasenia) => {
-  const { data } = await axios.post(`${URL_BASE}${LOGIN_PATH}`, {
+export const loginFachada = async (correo, contrasenia) => {
+  const { data } = await http.post(`${URL_BASE}${LOGIN_PATH}`, {
     correo,
     contrasenia,
   });
-
   setSesion(data);
   return data;
 };
 
-export const obtenerPorIdFachada = async (id) => await obtenerPorId(id);
-export const buscarPorRolFachada = async (rol) => await buscarPorRol(rol);
-export const loginFachada = async (correo, contrasenia) =>
-  await login(correo, contrasenia);
-export const cerrarSesionFachada = () => cerrarSesion();
+export const obtenerPorIdFachada = async (id) => {
+  const { data } = await http.get(`${URL_BASE}/${Number(id)}`);
+  return data;
+};
+
+export const buscarPorRolFachada = async (rol) => {
+  const { data } = await http.get(`${URL_BASE}/por-rol`, {
+    params: { rol },
+  });
+  return data;
+};

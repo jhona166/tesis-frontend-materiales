@@ -9,7 +9,7 @@ const clean = (p = {}) => {
 };
 
 export const listarPreguntasEstudianteFachada = async (filtros = {}) => {
-  const { data } = await http.get("/api/preguntas/estudiante", {
+  const { data } = await http.get("/preguntas/estudiante", {
     params: clean(filtros),
   });
   return data;
