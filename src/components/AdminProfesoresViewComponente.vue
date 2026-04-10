@@ -202,7 +202,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import { http } from "../client/http";
 import "../styles/Global.css";
 
 export default {
@@ -268,11 +268,11 @@ export default {
 
       try {
         const [pendientesResp, profesoresResp, docentesResp] = await Promise.all([
-          axios.get("http://localhost:8080/api/admin/profesores/pendientes"),
-          axios.get("http://localhost:8080/api/usuarios/por-rol", {
+          http.get("/admin/profesores/pendientes"),
+          http.get("/usuarios/por-rol", {
             params: { rol: "PROFESOR" },
           }),
-          axios.get("http://localhost:8080/api/usuarios/por-rol", {
+          http.get("/usuarios/por-rol", {
             params: { rol: "DOCENTE" },
           }),
         ]);
@@ -324,8 +324,8 @@ export default {
       try {
         const comentario = (this.comentariosPendientes[id] || "").trim();
 
-        const { data } = await axios.post(
-          `http://localhost:8080/api/admin/profesores/${id}/aprobar`,
+        const { data } = await http.post(
+          `/admin/profesores/${id}/aprobar`,
           {
             adminId: Number(this.adminId),
             comentario,
@@ -395,8 +395,8 @@ export default {
       this.procesandoId = id;
 
       try {
-        const { data } = await axios.post(
-          `http://localhost:8080/api/admin/profesores/${id}/rechazar`,
+        const { data } = await http.post(
+          `/admin/profesores/${id}/rechazar`,
           {
             adminId: Number(this.adminId),
             motivo: this.motivoRechazo,
@@ -435,7 +435,7 @@ export default {
       this.procesandoId = id;
 
       try {
-        await axios.delete(`http://localhost:8080/api/usuarios/${id}`);
+        await http.delete(`/usuarios/${id}`);
 
         this.mensajeOk = "Profesor eliminado correctamente.";
         this.pendientes = this.pendientes.filter((x) => this.obtenerId(x) !== id);
@@ -463,6 +463,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .admin-profesores-page {

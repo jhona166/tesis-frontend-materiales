@@ -21,13 +21,21 @@ export const crearAreaFachada = async (nombre) => {
   return data;
 };
 
-export const crearAreaEspecificaFachada = async (payload) => {
+export const crearAreaEspecificaFachada = async (areaId, nombre) => {
+  const payload =
+    typeof areaId === "object" && areaId !== null
+      ? areaId
+      : {
+          areaId: Number(areaId),
+          nombre,
+        };
+
   const { data } = await http.post("/areas/especifica", payload);
   return data;
 };
 
-export const crearEspecificaFachada = async (payload) => {
-  return await crearAreaEspecificaFachada(payload);
+export const crearEspecificaFachada = async (areaId, nombre) => {
+  return await crearAreaEspecificaFachada(areaId, nombre);
 };
 
 export const eliminarAreaFachada = async (areaId) => {

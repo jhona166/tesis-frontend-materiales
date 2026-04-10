@@ -22,10 +22,8 @@
         <ul v-else class="casillero-lista">
           <li v-for="(it, idx) in items" :key="keyItem(it, idx)" class="card-item">
             <div class="card-top">
-              <div
-                class="badge"
-                :class="it.fuente === 'OPENALEX' ? 'badge-external' : 'badge-internal'"
-              >
+              <div class="badge"
+                :class="String(it.fuente || '').toUpperCase() === 'OPENALEX' ? 'badge-external' : 'badge-internal'">
                 {{ it.fuente || "INTERNO" }}
               </div>
 
@@ -49,21 +47,12 @@
             </p>
 
             <div class="acciones">
-              <button
-                class="btn"
-                :disabled="!obtenerDestinoInvestigacion(it)"
-                @click="abrirInvestigacionSeguro(it)"
-                title="Ver recurso"
-              >
+              <button class="btn" @click="abrirInvestigacionSeguro(it)" title="Ver recurso">
                 Ver recurso
               </button>
 
-              <button
-                class="btn btn-suave"
-                :disabled="deletingIds.has(it.id)"
-                @click="eliminarDeCasillero(it)"
-                title="Quitar de tu ruta"
-              >
+              <button class="btn btn-suave" :disabled="deletingIds.has(it.id)" @click="eliminarDeCasillero(it)"
+                title="Quitar de tu ruta">
                 {{ deletingIds.has(it.id) ? "Quitando..." : "Eliminar" }}
               </button>
             </div>
@@ -75,7 +64,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import { http } from "../client/http";
 import { getUsuarioSesion } from "../client/UserClient.js";
 import {
   listarRutaPorSemestreMateriaFachada,
@@ -84,7 +73,7 @@ import {
 import "../styles/global.css";
 import "../styles/Casillero.css";
 
-const API_RECURSOS = "http://localhost:8080/api/recursos";
+const API_RECURSOS = "/recursos";
 
 export default {
   name: "CasilleroPage",
@@ -92,15 +81,12 @@ export default {
   data() {
     return {
       menuAbierto: false,
-
       usuarioId: null,
       semestre: "",
       materiaId: null,
-
       items: [],
       loading: false,
       errorMsg: "",
-
       deletingIds: new Set(),
     };
   },
@@ -116,14 +102,6 @@ export default {
   },
 
   methods: {
-    toggleMenu() {
-      this.menuAbierto = !this.menuAbierto;
-    },
-
-    cerrarMenu() {
-      this.menuAbierto = false;
-    },
-
     resolverUsuarioId() {
       const u = getUsuarioSesion();
       const uid = u?.id ?? u?.usu_id;
@@ -139,8 +117,8 @@ export default {
     },
 
     keyItem(it, idx) {
-      const base = `${it?.fuente || ""}|${it?.url || ""}|${it?.fecha || ""}|${it?.titulo || ""}`;
-      return base !== "|||" ? base : String(idx);
+      const base = `${it?.id || ""}|${it?.fuente || ""}|${it?.url || ""}|${it?.fecha || ""}|${it?.titulo || ""}`;
+      return base !== "||||" ? base : String(idx);
     },
 
     resumenCorto(t) {
@@ -162,166 +140,201 @@ export default {
       }
     },
 
-    esOpenAlex(url) {
-      const u = String(url || "").toLowerCase();
-      return u.includes("openalex.org");
+    limpiarDoi(doi) {
+      if (!doi) return null;
+      return String(doi)
+        .replace(/^doi:\s*/i, "")
+        .replace(/^https?:\/\/doi\.org\//i, "")
+        .trim();
     },
 
-    esPdfUrl(url, recurso = null) {
+    esUrlAbsoluta(url) {
       if (!url) return false;
-
-      const u = String(url).toLowerCase().trim();
-      const mime = String(
-        recurso?.mimeType || recurso?.contentType || ""
-      ).toLowerCase();
-
-      if (mime === "application/pdf") return true;
-      if (u.endsWith(".pdf")) return true;
-      if (u.includes(".pdf?") || u.includes(".pdf#")) return true;
-
-      return false;
+      const u = String(url).trim().toLowerCase();
+      return u.startsWith("http://") || u.startsWith("https://");
     },
 
     construirUrlInvestigacion(r) {
-      const raw =
-        r?.url ||
-        r?.rec_url ||
-        r?.landingUrl ||
-        r?.webUrl ||
-        r?.urlOpenAlex ||
-        r?.openalexUrl ||
-        r?.oa_url ||
-        null;
+      const candidatos = [
+        r?.url,
+        r?.rec_url,
+        r?.landingPageUrl,
+        r?.landing_page_url,
+        r?.landingUrl,
+        r?.openalexUrl,
+        r?.openalex_url,
+        r?.urlOpenAlex,
+      ].filter(Boolean);
 
-      if (raw && String(raw).trim()) return raw;
+      for (const c of candidatos) {
+        if (this.esUrlAbsoluta(c)) return c;
+      }
 
-      const urlArchivoRaw =
-        r?.urlArchivo ||
-        r?.url_archivo ||
-        r?.pdfUrl ||
-        r?.rec_url_archivo ||
-        r?.archivoUrl ||
-        null;
+      const doiLimpio = this.limpiarDoi(r?.doi || r?.rec_doi);
+      if (doiLimpio) {
+        return `https://doi.org/${doiLimpio}`;
+      }
 
-      if (urlArchivoRaw && String(urlArchivoRaw).trim()) return urlArchivoRaw;
+      const pdfCandidatos = [
+        r?.pdfUrl,
+        r?.pdf_url,
+        r?.urlPdf,
+        r?.rec_pdf_url,
+      ].filter(Boolean);
 
-      const openalexId = r?.openalexId || r?.openalex_id || null;
-      if (openalexId) return `https://openalex.org/${openalexId}`;
+      for (const c of pdfCandidatos) {
+        if (this.esUrlAbsoluta(c)) return c;
+      }
 
-      const doiRaw = r?.doi || r?.rec_doi || null;
-      if (!doiRaw) return null;
-
-      const doi = String(doiRaw).replace(/^doi:\s*/i, "").trim();
-      if (!doi) return null;
-
-      if (doi.startsWith("http://") || doi.startsWith("https://")) return doi;
-      return `https://doi.org/${doi}`;
+      return null;
     },
 
     normalizarItem({ recurso, rel }) {
+      const url = this.construirUrlInvestigacion(recurso);
+
+      const urlPdf = [
+        recurso?.pdfUrl,
+        recurso?.pdf_url,
+        recurso?.urlPdf,
+        recurso?.rec_pdf_url,
+      ].find(Boolean) || null;
+
       const urlArchivoRaw =
         recurso?.urlArchivo ||
         recurso?.url_archivo ||
-        recurso?.pdfUrl ||
         recurso?.rec_url_archivo ||
-        recurso?.archivoUrl ||
         null;
 
-      const urlPdf = this.esPdfUrl(urlArchivoRaw, recurso) ? urlArchivoRaw : null;
-
-      let url = this.construirUrlInvestigacion(recurso);
-      if (!url && urlPdf) url = urlPdf;
-
-      const titulo =
-        recurso?.titulo ||
-        recurso?.rec_titulo ||
-        recurso?.title ||
-        recurso?.nombre ||
-        null;
-
-      const anio =
-        recurso?.anio ||
-        recurso?.year ||
-        recurso?.publicationYear ||
-        null;
-
-      const tipo = recurso?.tipo || recurso?.type || null;
-      const nivel = recurso?.nivel || recurso?.level || null;
-      const resumen = recurso?.resumen || recurso?.abstract || null;
-
-      const fecha =
-        rel?.fecha ||
-        rel?.createdAt ||
-        rel?.created_at ||
-        recurso?.fecha ||
-        recurso?.createdAt ||
-        null;
-
-      const fuente =
+      let fuente =
         recurso?.fuente ||
         recurso?.rec_fuente ||
-        (this.esOpenAlex(url) ? "OPENALEX" : "INTERNO");
+        null;
+
+      // si tiene url externa válida, forzarlo visualmente a OPENALEX
+      if (
+        !fuente ||
+        (
+          String(fuente).trim().toUpperCase() === "INTERNO" &&
+          (
+            this.esUrlAbsoluta(url) ||
+            this.esUrlAbsoluta(urlPdf)
+          )
+        )
+      ) {
+        fuente = "OPENALEX";
+      }
 
       return {
         id: recurso?.id ?? recurso?.rec_id ?? recurso?.recursoId,
         fuente,
         url,
-        fecha,
-        titulo,
-        anio,
-        tipo,
-        nivel,
-        resumen,
         urlPdf,
+        urlArchivo: urlArchivoRaw,
+        doi: recurso?.doi || recurso?.rec_doi || null,
+        landingPageUrl:
+          recurso?.landingPageUrl ||
+          recurso?.landing_page_url ||
+          recurso?.landingUrl ||
+          null,
+        openalexUrl:
+          recurso?.openalexUrl ||
+          recurso?.openalex_url ||
+          recurso?.urlOpenAlex ||
+          null,
+        fecha:
+          rel?.fecha ||
+          rel?.createdAt ||
+          rel?.created_at ||
+          recurso?.fecha ||
+          recurso?.createdAt ||
+          null,
+        titulo:
+          recurso?.titulo ||
+          recurso?.rec_titulo ||
+          recurso?.title ||
+          null,
+        anio:
+          recurso?.anio ||
+          recurso?.year ||
+          recurso?.publicationYear ||
+          recurso?.publication_year ||
+          null,
+        tipo:
+          recurso?.tipo ||
+          recurso?.rec_tipo ||
+          recurso?.type ||
+          null,
+        nivel:
+          recurso?.nivel ||
+          recurso?.level ||
+          null,
+        resumen:
+          recurso?.resumen ||
+          recurso?.abstract ||
+          null,
+
+        // importante
+        raw: recurso,
       };
     },
 
     obtenerDestinoInvestigacion(item) {
-      return item?.url || item?.urlPdf || null;
+      const doiLimpio = item?.doi
+        ? String(item.doi)
+          .replace(/^doi:\s*/i, "")
+          .replace(/^https?:\/\/doi\.org\//i, "")
+          .trim()
+        : null;
+
+      const candidatos = [
+        item?.url,
+        item?.landingPageUrl,
+        item?.openalexUrl,
+        item?.urlPdf,
+
+        // por si viene dentro del raw
+        item?.raw?.url,
+        item?.raw?.landingPageUrl,
+        item?.raw?.landing_page_url,
+        item?.raw?.openalexUrl,
+        item?.raw?.openalex_url,
+        item?.raw?.urlOpenAlex,
+        item?.raw?.pdfUrl,
+        item?.raw?.pdf_url,
+        item?.raw?.urlPdf,
+
+        doiLimpio ? `https://doi.org/${doiLimpio}` : null,
+      ].filter(Boolean);
+
+      for (const c of candidatos) {
+        if (this.esUrlAbsoluta(c)) {
+          return c;
+        }
+      }
+
+      if (
+        item?.id &&
+        String(item?.fuente || "").trim().toUpperCase() === "INTERNO" &&
+        item?.urlArchivo
+      ) {
+        return `/api/recursos/${item.id}/archivo`;
+      }
+
+      return null;
     },
 
-    async abrirInvestigacionSeguro(item) {
+    abrirInvestigacionSeguro(item) {
       const destino = this.obtenerDestinoInvestigacion(item);
 
       if (!destino) {
-        alert("Paper no encontrado");
+        alert("Este recurso no tiene una URL válida guardada.");
+        console.log("Recurso sin destino:", item);
         return;
       }
 
-      const popup = window.open("about:blank", "_blank");
-
-      if (!popup) {
-        alert("Paper no encontrado");
-        return;
-      }
-
-      popup.location.href = destino;
-
-      setTimeout(() => {
-        try {
-          const sameOrigin = popup.location.origin === window.location.origin;
-          const path = popup.location.pathname || "";
-
-          if (
-            sameOrigin &&
-            (
-              path === "/" ||
-              path === "/home" ||
-              path === "/login" ||
-              path.includes("/home") ||
-              path.includes("/login") ||
-              path.includes("/principal")
-            )
-          ) {
-            popup.close();
-            alert("Paper no encontrado");
-          }
-        } catch {
-          // Si el recurso abre en otro dominio o PDF, no hacemos nada
-        }
-      }, 1500);
+      window.open(destino, "_blank", "noopener,noreferrer");
     },
-
+    
     async cargar() {
       try {
         this.loading = true;
@@ -353,13 +366,14 @@ export default {
 
         const relMap = new Map();
         relList.forEach((r) => {
-          if (r?.recursoId != null) relMap.set(r.recursoId, r);
+          const rid = r?.recursoId ?? r?.rec_id ?? r?.recId;
+          if (rid != null) relMap.set(rid, r);
         });
 
         const recursos = await Promise.all(
           uniqueIds.map(async (id) => {
             try {
-              const { data } = await axios.get(`${API_RECURSOS}/${id}`);
+              const { data } = await http.get(`${API_RECURSOS}/${id}`);
               return data;
             } catch (e) {
               console.error(

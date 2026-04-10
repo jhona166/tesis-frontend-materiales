@@ -585,3 +585,20 @@ html, body, #app{
   fill: #0b1220 !important;
 }
 
+.login-links {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+  margin-bottom: 2px;
+}
+
+.recuperar-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.recuperar-link:hover {
+  text-decoration: underline;
+}

@@ -1,6 +1,7 @@
 import { http } from "./http";
 
 const API_BASE_URL = "/ai";
+const DEFAULT_MODEL = "llama3.2:3b";
 
 const normalizarTextoRespuesta = (payload) => {
   if (payload == null) return "";
@@ -16,7 +17,7 @@ export const heartbeatOllamaFachada = async () => {
   return data;
 };
 
-export const generarTexto = async (prompt, model = "llama3.2:3b") => {
+export const generarTexto = async (prompt, model = DEFAULT_MODEL) => {
   const promptLimpio = (prompt ?? "").toString().trim();
 
   if (!promptLimpio) {
@@ -26,7 +27,7 @@ export const generarTexto = async (prompt, model = "llama3.2:3b") => {
   try {
     const payload = {
       prompt: promptLimpio,
-      model,
+      model: model || DEFAULT_MODEL,
     };
 
     const { data } = await http.post(`${API_BASE_URL}/generate`, payload, {
@@ -42,31 +43,43 @@ export const generarTexto = async (prompt, model = "llama3.2:3b") => {
       error?.response?.data?.message ||
       error?.message;
 
-    if (status === 504) {
+    if (status === 401) {
+      throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
+    }
+
+    if (status === 404) {
       throw new Error(
-        "La generación tardó demasiado. Revisa el modelo de Ollama o aumenta el timeout del proxy."
+        backendMsg || "El modelo no existe en Ollama o la ruta no fue encontrada."
       );
     }
 
-    if (status === 401) {
-      throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
+    if (status === 502) {
+      throw new Error(
+        backendMsg || "Ollama respondió con error. Revisa el modelo configurado."
+      );
+    }
+
+    if (status === 504) {
+      throw new Error(
+        backendMsg || "La generación tardó demasiado. Revisa Ollama o aumenta el timeout."
+      );
     }
 
     throw new Error(backendMsg || "Sin respuesta del servidor");
   }
 };
 
-export const enviarMensajeFachada = async (messages, model = "llama3.2:3b") => {
+export const enviarMensajeFachada = async (messages, model = DEFAULT_MODEL) => {
   const promptSimple = (Array.isArray(messages) ? messages : [])
     .filter((m) => m?.role !== "system")
     .map((m) => `${m?.role === "user" ? "Usuario" : "Asistente"}: ${m?.content ?? ""}`)
     .join("\n")
     .trim();
 
-  return await generarTexto(promptSimple, model);
+  return await generarTexto(promptSimple, model || DEFAULT_MODEL);
 };
 
 export const obtenerRecomendacion = async (query) => {
   const prompt = `Recomiéndame recursos relacionados con: ${query}`;
-  return await generarTexto(prompt, "llama3.2:3b");
+  return await generarTexto(prompt, DEFAULT_MODEL);
 };

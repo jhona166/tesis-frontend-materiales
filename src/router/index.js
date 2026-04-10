@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 
 import LoginPage from "../pages/LoginPage.vue";
 import RegistroUserPage from "../pages/RegistroUserPage.vue";
+import RecuperarContraseniaPage from "../pages/RecuperarContraseniaPage.vue";
 import PrincipalPage from "../pages/PrincipalPage.vue";
 import RutaAprendizajePage from "../pages/RutaAprendizajePage.vue";
 import HistorialPage from "../pages/HistorialPage.vue";
@@ -74,6 +75,12 @@ const routes = [
     path: "/registro",
     name: "Registro",
     component: RegistroUserPage,
+    meta: { public: true },
+  },
+  {
+    path: "/recuperar-contrasena",
+    name: "RecuperarContrasenia",
+    component: RecuperarContraseniaPage,
     meta: { public: true },
   },
 
@@ -172,7 +179,10 @@ router.beforeEach((to, from, next) => {
   const needsAuth = !!to.meta?.requiresAuth;
 
   if (isPublic) {
-    if ((to.path === "/login" || to.path === "/registro") && sesionActiva()) {
+    if (
+      (to.path === "/login" || to.path === "/registro") &&
+      sesionActiva()
+    ) {
       return next(homePorRol());
     }
     return next();

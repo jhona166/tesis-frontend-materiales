@@ -87,7 +87,7 @@ export default {
       chatHistory: [],
       loading: false,
       error: "",
-      model: "llama3.1:8b",
+      model: "llama3.2:3b",
       panelAbierto: true,
     };
   },

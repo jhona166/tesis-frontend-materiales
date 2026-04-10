@@ -132,3 +132,9 @@ export const eliminarTodoPorTipoFachada = async (usuarioId, tipo) => {
   });
   return true;
 };
+
+
+export const listarRutaPorUsuarioFachada = async (usuarioId) => {
+  const { data } = await http.get(`/user-resources/usuario/${Number(usuarioId)}`);
+  return data;
+};

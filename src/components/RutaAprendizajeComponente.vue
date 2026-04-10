@@ -205,7 +205,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import { http } from "../client/http";
 import { RouterLink } from "vue-router";
 import {
   obtenerTodosFachada,
@@ -217,7 +217,7 @@ import { listarRutaPorSemestreMateriaFachada } from "../client/UserResourceClien
 import "../styles/global.css";
 import "../styles/RutaAprendizaje.css";
 
-const API_RECURSOS = "http://localhost:8080/api/recursos";
+const API_RECURSOS = "/recursos";
 
 export default {
   name: "RutaAprendizajeComponente",
@@ -275,10 +275,8 @@ export default {
     materiasFiltradas() {
       const q = this.textoFiltro.trim().toLowerCase();
 
-      // Si no hay filtro, se queda en el semestre activo
       if (!q) return this.materiasPorSemestre;
 
-      // Si hay filtro, busca en TODOS los semestres
       return this.materias.filter((m) => {
         const nombre = (m.nombre || "").toLowerCase();
         const codigo = (m.codigo || "").toLowerCase();
@@ -396,7 +394,7 @@ export default {
         const recursos = await Promise.all(
           recursoIds.map(async (id) => {
             try {
-              const { data } = await axios.get(`${API_RECURSOS}/${id}`);
+              const { data } = await http.get(`${API_RECURSOS}/${id}`);
               return data;
             } catch (e) {
               return { id, titulo: `Recurso ${id}`, url_archivo: null };
@@ -465,7 +463,6 @@ export default {
       if (!url) return;
       window.open(url, "_blank", "noopener");
     },
-
 
     async abrirDetalles(m) {
       this.modalAbierto = true;

@@ -27,6 +27,7 @@
                 'banco-btn-actualizar',
                 { 'btn-loading': loadingBanco }
               ]"
+              type="button"
             >
               <span v-if="loadingBanco" class="typing">
                 <span class="typing-text">Cargando</span>
@@ -78,30 +79,35 @@
         </div>
 
         <div v-else-if="filtradas.length" class="cards-grid">
-          <div v-for="b in filtradas" :key="b.id" class="bank-card">
-            <div class="question-head solo-lectura-head">
-              <b>{{ b.id }}. {{ b.tema }}</b>
-            </div>
+          <div
+            v-for="b in filtradas"
+            :key="b.id"
+            class="question-card bank-like-card"
+          >
+            <div class="question-inline-row">
+              <div class="question-content">
+                <p class="question-text-inline">
+                  <strong>{{ b.id }}.</strong>
+                  {{ b.preguntaTexto || b.tema || "Pregunta de apoyo" }}
+                </p>
 
-            <p class="question-text">{{ b.enunciado }}</p>
+                <p
+                  v-if="String(b.respuestaTexto || '').trim()"
+                  class="question-answer-inline"
+                >
+                  <strong>R:</strong> {{ b.respuestaTexto }}
+                </p>
 
-            <p
-              v-if="b.respuesta && String(b.respuesta).trim()"
-              class="answer-text"
-            >
-              R: {{ b.respuesta }}
-            </p>
+                <small class="meta-text card-meta">
+                  Área: {{ b.areaNombre || "-" }} / {{ b.espNombre || "-" }}
+                  • Nivel: {{ b.nivel || "-" }}
+                  <span v-if="b.tipo"> • Tipo: {{ b.tipo }}</span>
+                </small>
+              </div>
 
-            <small class="meta-text">
-              Área: {{ b.areaNombre || "-" }} / {{ b.espNombre || "-" }}
-              • Nivel: {{ b.nivel || "-" }}
-              <span v-if="b.tipo"> • Tipo: {{ b.tipo }}</span>
-            </small>
-
-            <div class="banco-card-actions">
               <button
                 @click="eliminarPregunta(b.id)"
-                class="btn-base btn-secondary"
+                class="btn-base btn-secondary btn-inline-save btn-delete-inline"
                 type="button"
               >
                 Eliminar
@@ -145,6 +151,48 @@ watch(filtroArea, () => {
   filtroSubarea.value = "";
 });
 
+const limpiarTexto = (v) => String(v ?? "").trim();
+
+const normalizarRegistro = (item) => {
+  return {
+    id: item?.id ?? item?.pre_id ?? item?.preguntaId ?? item?.preg_id,
+    tema: limpiarTexto(item?.tema ?? item?.pre_tema ?? ""),
+    preguntaTexto: limpiarTexto(
+      item?.pregunta ??
+      item?.enunciado ??
+      item?.pre_enunciado ??
+      item?.texto ??
+      item?.descripcion ??
+      ""
+    ),
+    respuestaTexto: limpiarTexto(
+      item?.respuesta ??
+      item?.pre_respuesta ??
+      item?.answer ??
+      item?.solucion ??
+      item?.explicacion ??
+      ""
+    ),
+    areaNombre: limpiarTexto(
+      item?.areaNombre ??
+      item?.area_nombre ??
+      item?.nombreArea ??
+      item?.area ??
+      ""
+    ),
+    espNombre: limpiarTexto(
+      item?.espNombre ??
+      item?.esp_nombre ??
+      item?.subarea ??
+      item?.areaEspecifica ??
+      item?.nombreEsp ??
+      ""
+    ),
+    nivel: limpiarTexto(item?.nivel ?? item?.pre_nivel ?? ""),
+    tipo: limpiarTexto(item?.tipo ?? item?.pre_tipo ?? ""),
+  };
+};
+
 const areasDisponibles = computed(() => {
   return [
     ...new Set(
@@ -178,8 +226,8 @@ const filtradas = computed(() => {
       !s ||
       [
         b.tema,
-        b.enunciado,
-        b.respuesta,
+        b.preguntaTexto,
+        b.respuestaTexto,
         b.areaNombre,
         b.espNombre,
         b.tipo,
@@ -203,7 +251,10 @@ const errText = (e) => {
   const status = e?.response?.status;
   const data = e?.response?.data;
   const msg = data || e?.message || "Error";
-  return `HTTP ${status || "?"}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`;
+
+  return `HTTP ${status || "?"}: ${
+    typeof msg === "string" ? msg : JSON.stringify(msg)
+  }`;
 };
 
 const cargarPreguntas = async () => {
@@ -218,7 +269,7 @@ const cargarPreguntas = async () => {
 
   try {
     const data = await listarPreguntasApoyoPorUsuarioFachada(usuarioId.value);
-    banco.value = Array.isArray(data) ? data : [];
+    banco.value = (Array.isArray(data) ? data : []).map(normalizarRegistro);
   } catch (e) {
     errorMsg.value = errText(e);
     banco.value = [];
@@ -246,9 +297,96 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.banco-card-actions {
-  margin-top: 14px;
+.banco-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+  box-sizing: border-box;
+}
+
+.banco-header {
+  margin-bottom: 14px;
+}
+
+.banco-titulo {
+  font-family: "Playfair Display SC", serif;
+  font-size: clamp(2rem, 2.8vw, 2.8rem);
+  font-weight: 500;
+  color: var(--color-primary-dark);
+  margin: 0 0 18px;
+  text-align: center;
+  letter-spacing: 0.45px;
+}
+
+.banco-error {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fef2f2;
+  border: 1px solid rgba(220, 38, 38, 0.16);
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.93rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.banco-toolbar {
+  margin-bottom: 16px;
+}
+
+.banco-toolbar-top {
   display: flex;
-  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.banco-input {
+  flex: 1;
+  min-width: 280px;
+}
+
+.banco-toolbar-filtros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.bank-like-card {
+  background: #ffffff;
+}
+
+.card-meta {
+  display: block;
+  margin-top: 12px;
+}
+
+.btn-delete-inline {
+  min-width: 110px;
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .banco-toolbar-filtros {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .banco-container {
+    padding: 16px 16px 72px;
+  }
+
+  .banco-toolbar-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .banco-input,
+  .btn-delete-inline,
+  .banco-btn-actualizar,
+  .banco-btn-apoyo {
+    width: 100%;
+  }
 }
 </style>

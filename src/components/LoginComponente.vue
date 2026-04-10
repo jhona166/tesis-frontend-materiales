@@ -1,7 +1,7 @@
 <template>
   <div class="registro-container">
     <div class="card">
-      <h1 class="titulo">BIENVENIDO v7</h1>
+      <h1 class="titulo">BIENVENIDOS</h1>
 
       <div class="rol-switch" role="tablist" aria-label="Tipo de cuenta">
         <button
@@ -82,6 +82,12 @@
           </button>
         </div>
       </label>
+
+      <div class="login-links">
+        <RouterLink to="/recuperar-contrasena" class="recuperar-link">
+          ¿Olvidaste tu contraseña?
+        </RouterLink>
+      </div>
 
       <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
 

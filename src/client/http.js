@@ -6,7 +6,7 @@ export const http = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  timeout: 300000,
+  timeout: 80000,
 });
 
 const getTokenSafe = () => {

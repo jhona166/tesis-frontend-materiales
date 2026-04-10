@@ -15,11 +15,20 @@
 
         <section class="buscador-section">
           <div class="buscador-row">
-            <input v-model="searchText" type="text" class="buscador-input"
-              placeholder="Buscar por título, autores, palabra clave..." @keyup.enter="buscar" />
+            <input
+              v-model="searchText"
+              type="text"
+              class="buscador-input"
+              placeholder="Buscar por título, autores, palabra clave..."
+              @keyup.enter="buscar"
+            />
 
             <div class="buscador-actions">
-              <button class="btn-buscar" @click="buscar" :disabled="cargandoBusqueda || cargandoOpenAlex">
+              <button
+                class="btn-buscar"
+                @click="buscar"
+                :disabled="cargandoBusqueda || cargandoOpenAlex"
+              >
                 {{ cargandoBusqueda || cargandoOpenAlex ? "Buscando..." : "Buscar" }}
               </button>
             </div>
@@ -48,12 +57,21 @@
           <p v-if="cargandoOpenAlex" class="texto-vacio">Consultando OpenAlex...</p>
 
           <ul v-if="resultadosOpenAlex.length" class="lista-resultados">
-            <li v-for="paper in resultadosOpenAlex" :key="paper.doi || paper.title" class="card-recurso">
+            <li
+              v-for="paper in resultadosOpenAlex"
+              :key="paper.doi || paper.id || paper.title"
+              class="card-recurso"
+            >
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ paper.title }}</h3>
-                <button class="btn-favorito" :class="{ activo: esFavoritoExterno(paper.doi || paper.title) }"
-                  @click="toggleFavoritoExterno(paper.doi || paper.title, paper.title)" aria-label="Me gusta"
-                  title="Me gusta">
+
+                <button
+                  class="btn-favorito"
+                  :class="{ activo: esFavoritoExterno(keyForPaper(paper)) }"
+                  @click="toggleFavoritoExterno(keyForPaper(paper), paper.title)"
+                  aria-label="Me gusta"
+                  title="Me gusta"
+                >
                   👍
                 </button>
               </div>
@@ -64,16 +82,31 @@
               </p>
 
               <div class="recurso-acciones">
-                <button v-if="paper.landingPageUrl" @click="abrirOpenAlex(paper)">
+                <button
+                  v-if="paper.landingPageUrl || paper.id || paper.doi"
+                  @click="abrirOpenAlex(paper)"
+                >
                   Abrir recurso
                 </button>
 
-                <button v-if="paper.pdfUrl" @click="abrirPdfOpenAlex(paper)">
+                <button
+                  v-if="paper.pdfUrl"
+                  @click="abrirPdfOpenAlex(paper)"
+                >
                   Descargar PDF
                 </button>
 
-                <button @click="guardarPaper(paper)"
-                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))">
+                <button
+                  @click="guardarPaper(paper)"
+                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))"
+                  :class="[
+                    'btn-guardar-paper',
+                    {
+                      'btn-guardado': savedExternos.has(keyForPaper(paper)),
+                      'btn-guardando': savingExternos.has(keyForPaper(paper))
+                    }
+                  ]"
+                >
                   {{
                     savedExternos.has(keyForPaper(paper))
                       ? "Guardado"
@@ -90,13 +123,22 @@
             No se encontraron papers externos para esta búsqueda.
           </p>
 
-          <div v-if="resultadosOpenAlex.length" style="display:flex; justify-content:center; margin-top:16px;">
-            <button class="btn-confirmar" v-if="openAlexHasNext" @click="cargarMasOpenAlex"
-              :disabled="cargandoMasOpenAlex || cargandoOpenAlex">
+          <div
+            v-if="resultadosOpenAlex.length"
+            style="display:flex; justify-content:center; margin-top:16px;"
+          >
+            <button
+              class="btn-confirmar"
+              v-if="openAlexHasNext"
+              @click="cargarMasOpenAlex"
+              :disabled="cargandoMasOpenAlex || cargandoOpenAlex"
+            >
               {{ cargandoMasOpenAlex ? "Cargando..." : "Cargar más" }}
             </button>
 
-            <div v-else style="color:#6b7280; font-size:0.9rem;">No hay más resultados.</div>
+            <div v-else style="color:#6b7280; font-size:0.9rem;">
+              No hay más resultados.
+            </div>
           </div>
         </section>
 
@@ -104,21 +146,33 @@
           <div class="reco-header">
             <h2 class="titulo-resultados">Recomendado para ti</h2>
 
-            <button class="btn-actualizar" @click="cargarRecomendaciones" :disabled="cargandoRecomendaciones"
-              title="Actualizar recomendaciones">
+            <button
+              class="btn-actualizar"
+              @click="cargarRecomendaciones"
+              :disabled="cargandoRecomendaciones"
+              title="Actualizar recomendaciones"
+            >
               {{ cargandoRecomendaciones ? "Actualizando..." : "Actualizar" }}
             </button>
           </div>
 
-          <p v-if="errorRecomendaciones" class="mensaje-error">{{ errorRecomendaciones }}</p>
-          <p v-else-if="cargandoRecomendaciones" class="texto-vacio">Generando recomendaciones...</p>
+          <p v-if="errorRecomendaciones" class="mensaje-error">
+            {{ errorRecomendaciones }}
+          </p>
+          <p v-else-if="cargandoRecomendaciones" class="texto-vacio">
+            Generando recomendaciones...
+          </p>
 
           <p v-else-if="recomendaciones.length === 0" class="texto-vacio">
             Aún no hay recomendaciones. Abre recursos (internos o OpenAlex) y se irán personalizando.
           </p>
 
           <ul v-else class="lista-resultados">
-            <li v-for="(it, idx) in recomendaciones" :key="idx" class="card-recurso">
+            <li
+              v-for="(it, idx) in recomendaciones"
+              :key="idx"
+              class="card-recurso"
+            >
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ it.titulo || "Sin título" }}</h3>
               </div>
@@ -142,15 +196,24 @@
       </div>
     </div>
 
-    <div v-if="modalSeleccionarMateria" class="modal-overlay" @click.self="cancelarGuardarPaper">
+    <div
+      v-if="modalSeleccionarMateria"
+      class="modal-overlay"
+      @click.self="cancelarGuardarPaper"
+    >
       <div class="modal-contenido">
         <h2>Guardando en tu Ruta de Aprendizaje</h2>
 
         <div class="modal-seccion">
           <h3>Paso 1: Selecciona el Semestre</h3>
           <div class="semestres-lista">
-            <button v-for="semestre in semestres" :key="semestre.key" class="semestre-item"
-              :class="{ activo: semestreSeleccionado === semestre.key }" @click="semestreSeleccionado = semestre.key">
+            <button
+              v-for="semestre in semestres"
+              :key="semestre.key"
+              class="semestre-item"
+              :class="{ activo: semestreSeleccionado === semestre.key }"
+              @click="semestreSeleccionado = semestre.key"
+            >
               Semestre {{ semestre.num }}
             </button>
           </div>
@@ -158,24 +221,38 @@
 
         <div class="modal-seccion">
           <h3>Paso 2: Selecciona la Materia</h3>
-          <div v-if="!semestreSeleccionado" class="texto-ayuda">Elige un semestre primero</div>
+
+          <div v-if="!semestreSeleccionado" class="texto-ayuda">
+            Elige un semestre primero
+          </div>
 
           <div v-else class="materias-lista">
             <div v-if="filtrarMateriasActuales().length === 0" class="sin-items">
               No hay materias disponibles para este semestre.
             </div>
 
-            <button v-for="materia in filtrarMateriasActuales()" :key="materia.id" class="materia-item"
-              :class="{ activa: materiaSeleccionada?.id === materia.id }" @click="materiaSeleccionada = materia">
+            <button
+              v-for="materia in filtrarMateriasActuales()"
+              :key="materia.id"
+              class="materia-item"
+              :class="{ activa: materiaSeleccionada?.id === materia.id }"
+              @click="materiaSeleccionada = materia"
+            >
               <span class="materia-nombre">{{ materia.nombre }}</span>
             </button>
           </div>
         </div>
 
         <div class="modal-acciones">
-          <button class="btn-cancelar" @click="cancelarGuardarPaper">Cancelar</button>
-          <button class="btn-confirmar" :disabled="!semestreSeleccionado || !materiaSeleccionada"
-            @click="confirmarGuardarPaper">
+          <button class="btn-cancelar" @click="cancelarGuardarPaper">
+            Cancelar
+          </button>
+
+          <button
+            class="btn-confirmar"
+            :disabled="!semestreSeleccionado || !materiaSeleccionada"
+            @click="confirmarGuardarPaper"
+          >
             Guardar
           </button>
         </div>
@@ -195,10 +272,13 @@ import { guardarRecursoFachada } from "../client/RecursoClient.js";
 import { obtenerTodosFachada } from "../client/Materias.js";
 import {
   obtenerRecomendacionesFachada,
-  actualizarRecomendacionesFachada,
 } from "../client/RecommendationClient.js";
 import { getUsuarioSesion } from "../client/UserClient.js";
-import { guardarUserResourceFachada } from "../client/UserResourceClient.js";
+import {
+  guardarUserResourceFachada,
+  listarRutaPorUsuarioFachada,
+} from "../client/UserResourceClient.js";
+import { obtenerRecursoPorIdFachada } from "../client/RecursoClient.js";
 
 import logoUce from "../image/logo_uce.png";
 
@@ -242,6 +322,7 @@ export default {
       semestreSeleccionado: null,
       paperEnCurso: null,
       materiaSeleccionada: null,
+
       semestres: [
         { key: "PRIMERO", num: 1 },
         { key: "SEGUNDO", num: 2 },
@@ -264,11 +345,15 @@ export default {
 
   methods: {
     favoritosKey() {
-      return this.usuarioId ? `bibliotecaFavoritos_${this.usuarioId}` : "bibliotecaFavoritos";
+      return this.usuarioId
+        ? `bibliotecaFavoritos_${this.usuarioId}`
+        : "bibliotecaFavoritos";
     },
 
     guardadosKey() {
-      return this.usuarioId ? `bibliotecaGuardados_${this.usuarioId}` : "bibliotecaGuardados";
+      return this.usuarioId
+        ? `bibliotecaGuardados_${this.usuarioId}`
+        : "bibliotecaGuardados";
     },
 
     guardarFavoritos() {
@@ -284,6 +369,7 @@ export default {
     cargarFavoritos() {
       const data = localStorage.getItem(this.favoritosKey());
       if (!data) return;
+
       try {
         const parsed = JSON.parse(data);
         this.favoritosInternos = new Set(parsed.internos || []);
@@ -295,18 +381,70 @@ export default {
 
     persistirGuardados() {
       try {
-        localStorage.setItem(this.guardadosKey(), JSON.stringify(Array.from(this.savedExternos)));
+        localStorage.setItem(
+          this.guardadosKey(),
+          JSON.stringify(Array.from(this.savedExternos))
+        );
       } catch (e) {
         console.error("Error guardando guardados:", e);
       }
     },
 
-    cargarGuardados() {
+    cargarGuardadosLocales() {
       try {
         const raw = localStorage.getItem(this.guardadosKey());
         if (raw) this.savedExternos = new Set(JSON.parse(raw) || []);
       } catch (e) {
-        console.error("Error cargando guardados:", e);
+        console.error("Error cargando guardados locales:", e);
+      }
+    },
+
+    async sincronizarGuardadosReales() {
+      if (!this.usuarioId) return;
+
+      try {
+        const relaciones = await listarRutaPorUsuarioFachada(this.usuarioId);
+        const rels = Array.isArray(relaciones) ? relaciones : [];
+
+        const ids = rels
+          .map((r) => r?.recursoId ?? r?.rec_id ?? null)
+          .filter(Boolean);
+
+        if (!ids.length) {
+          this.savedExternos = new Set();
+          this.persistirGuardados();
+          return;
+        }
+
+        const recursos = await Promise.all(
+          ids.map(async (id) => {
+            try {
+              return await obtenerRecursoPorIdFachada(id);
+            } catch (e) {
+              return null;
+            }
+          })
+        );
+
+        const nuevasClaves = new Set();
+
+        recursos.filter(Boolean).forEach((r) => {
+          const posibleClave =
+            r?.doi ||
+            r?.openalexUrl ||
+            r?.url ||
+            r?.landingPageUrl ||
+            r?.titulo;
+
+          if (posibleClave) {
+            nuevasClaves.add(posibleClave);
+          }
+        });
+
+        this.savedExternos = nuevasClaves;
+        this.persistirGuardados();
+      } catch (e) {
+        console.error("Error sincronizando guardados reales:", e?.response?.data || e.message || e);
       }
     },
 
@@ -317,14 +455,6 @@ export default {
 
     irPreguntasEstudiante() {
       this.$router.push("/preguntas-estudiante");
-      this.menuAbierto = false;
-    },
-
-    irPreguntas() {
-      const target = "/temas-estudio";
-      const resolved = this.$router.resolve(target);
-      if (resolved.matched.length) this.$router.push(target);
-      else this.$router.push("/ruta-aprendizaje");
       this.menuAbierto = false;
     },
 
@@ -354,7 +484,10 @@ export default {
             ? resp.items
             : [];
       } catch (e) {
-        console.error("Error cargando recomendaciones:", e?.response?.data || e.message || e);
+        console.error(
+          "Error cargando recomendaciones:",
+          e?.response?.data || e.message || e
+        );
         this.errorRecomendaciones = "No se pudieron cargar recomendaciones.";
         this.recomendaciones = [];
       } finally {
@@ -376,16 +509,27 @@ export default {
           relevancia,
         });
       } catch (e) {
-        console.error("Error registrando click OpenAlex:", e?.response?.data || e.message || e);
+        console.error(
+          "Error registrando click OpenAlex:",
+          e?.response?.data || e.message || e
+        );
       }
     },
 
     async abrirOpenAlex(paper) {
-      const url = paper?.landingPageUrl || paper?.id || null;
+      const doiLimpio = paper?.doi
+        ? String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "").trim()
+        : null;
+
+      const url =
+        paper?.landingPageUrl ||
+        paper?.id ||
+        (doiLimpio ? `https://doi.org/${doiLimpio}` : null);
+
       if (!url) return;
 
       await this.registrarClickOpenAlex(paper, url, 2);
-      window.open(url, "_blank", "noopener");
+      window.open(url, "_blank", "noopener,noreferrer");
       await this.cargarRecomendaciones();
     },
 
@@ -394,7 +538,7 @@ export default {
       if (!url) return;
 
       await this.registrarClickOpenAlex(paper, url, 3);
-      window.open(url, "_blank", "noopener");
+      window.open(url, "_blank", "noopener,noreferrer");
       await this.cargarRecomendaciones();
     },
 
@@ -422,10 +566,13 @@ export default {
           });
         }
       } catch (e) {
-        console.error("Error registrando click recomendación:", e?.response?.data || e.message || e);
+        console.error(
+          "Error registrando click recomendación:",
+          e?.response?.data || e.message || e
+        );
       }
 
-      window.open(it.url, "_blank", "noopener");
+      window.open(it.url, "_blank", "noopener,noreferrer");
       await this.cargarRecomendaciones();
     },
 
@@ -466,11 +613,17 @@ export default {
         });
 
         const items = resp.data?.items || [];
-        this.resultadosOpenAlex = append ? [...this.resultadosOpenAlex, ...items] : items;
+        this.resultadosOpenAlex = append
+          ? [...this.resultadosOpenAlex, ...items]
+          : items;
+
         this.openAlexPage = resp.data?.page || page;
         this.openAlexHasNext = !!resp.data?.hasNext;
       } catch (e) {
-        console.error("Error OpenAlex paginado:", e?.response?.data || e.message || e);
+        console.error(
+          "Error OpenAlex paginado:",
+          e?.response?.data || e.message || e
+        );
         if (!append) this.resultadosOpenAlex = [];
       }
     },
@@ -480,6 +633,7 @@ export default {
       this.openAlexHasNext = false;
       this.resultadosOpenAlex = [];
       await this.fetchOpenAlexPage(1, false);
+      await this.sincronizarGuardadosReales();
     },
 
     async cargarMasOpenAlex() {
@@ -488,6 +642,7 @@ export default {
       this.cargandoMasOpenAlex = true;
       try {
         await this.fetchOpenAlexPage((this.openAlexPage || 1) + 1, true);
+        await this.sincronizarGuardadosReales();
       } finally {
         this.cargandoMasOpenAlex = false;
       }
@@ -509,7 +664,13 @@ export default {
     },
 
     keyForPaper(paper) {
-      return paper.doi || paper.title || JSON.stringify(paper);
+      return (
+        paper?.doi ||
+        paper?.id ||
+        paper?.landingPageUrl ||
+        paper?.title ||
+        JSON.stringify(paper)
+      );
     },
 
     async abrirModalGuardarPaper(paper) {
@@ -550,32 +711,41 @@ export default {
       ) return;
 
       this.modalSeleccionarMateria = false;
+
       const key = this.keyForPaper(this.paperEnCurso);
       this.savingExternos.add(key);
 
       const paper = this.paperEnCurso;
 
-      const landingUrl =
-        paper.landingPageUrl ||
-        paper.id ||
-        (paper.doi
-          ? `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "")}`
-          : null);
+      const doiLimpio = paper?.doi
+        ? String(paper.doi).replace(/^https?:\/\/doi\.org\//i, "").trim()
+        : null;
 
-      const pdfUrl = paper.pdfUrl || null;
+      const landingUrl =
+        paper?.landingPageUrl ||
+        paper?.id ||
+        (doiLimpio ? `https://doi.org/${doiLimpio}` : null);
+
+      const pdfUrl = paper?.pdfUrl || null;
 
       const recursoPayload = {
-        titulo: paper.title || paper.display_name || "Sin título",
+        titulo: paper?.title || paper?.display_name || "Sin título",
         autores:
-          (paper.authors || []).map((a) => a.display_name).join(", ") ||
+          (paper?.authors || []).map((a) => a.display_name).join(", ") ||
           "Autor desconocido",
-        anio: paper.year || paper.publication_year || null,
-        doi: paper.doi || null,
+        anio: paper?.year || paper?.publication_year || null,
+        doi: doiLimpio || null,
         url: landingUrl,
-        urlArchivo: pdfUrl,
-        url_archivo: pdfUrl,
+        landingPageUrl: landingUrl,
+        openalexUrl: paper?.id || null,
         pdfUrl: pdfUrl,
-        resumen: paper.abstract || paper.abstract_inverted || paper.summary || null,
+        urlArchivo: null,
+        url_archivo: null,
+        resumen:
+          paper?.abstract ||
+          paper?.abstract_inverted ||
+          paper?.summary ||
+          null,
         tipo: "PAPER",
         fuente: "OPENALEX",
         openAlexRaw: paper,
@@ -583,6 +753,7 @@ export default {
 
       try {
         const resp = await guardarRecursoFachada(recursoPayload);
+
         const recursoId =
           resp?.id ??
           resp?.rec_id ??
@@ -612,10 +783,14 @@ export default {
         this.savedExternos.add(key);
         this.persistirGuardados();
 
+        await this.sincronizarGuardadosReales();
         await this.registrarClickOpenAlex(paper, landingUrl || pdfUrl || null, 5);
         await this.cargarRecomendaciones();
       } catch (e) {
-        console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
+        console.error(
+          "Error guardando paper en ruta:",
+          e?.response?.data || e.message || e
+        );
         alert("Ocurrió un error al guardar el recurso.");
       } finally {
         this.savingExternos.delete(key);
@@ -635,7 +810,7 @@ export default {
     },
   },
 
-  mounted() {
+  async mounted() {
     const u = getUsuarioSesion();
     const uid = u?.id ?? u?.usu_id;
 
@@ -648,8 +823,33 @@ export default {
     this.rol = (u.rol || "").toString().trim().toUpperCase();
 
     this.cargarFavoritos();
-    this.cargarGuardados();
+    this.cargarGuardadosLocales();
+    await this.sincronizarGuardadosReales();
     this.cargarRecomendaciones();
   },
 };
 </script>
+
+<style scoped>
+.btn-guardar-paper {
+  transition: all 0.2s ease;
+}
+
+.btn-guardado {
+  background: #16a34a !important;
+  color: #ffffff !important;
+  border: 1px solid #16a34a !important;
+  cursor: default;
+  opacity: 1 !important;
+}
+
+.btn-guardando {
+  background: #94a3b8 !important;
+  color: #ffffff !important;
+  border: 1px solid #94a3b8 !important;
+}
+
+.btn-guardar-paper:disabled {
+  opacity: 1;
+}
+</style>

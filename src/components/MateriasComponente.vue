@@ -9,14 +9,22 @@
               Administra las asignaturas organizadas por semestre.
             </p>
           </div>
-
-        
         </div>
 
         <div class="materias-toolbar">
-          <input v-model="q" class="materias-input" placeholder="Buscar materia..." />
-          <button class="btn-principal" @click="cargarMaterias">Actualizar</button>
-          <button class="btn-secundario" @click="abrirModalCrear">Añadir materia</button>
+          <input
+            v-model="q"
+            class="materias-input"
+            placeholder="Buscar materia..."
+          />
+
+          <button class="btn-principal btn-toolbar" @click="cargar">
+            Actualizar
+          </button>
+
+          <button class="btn-secundario btn-toolbar" @click="abrirCrear">
+            Añadir materia
+          </button>
         </div>
 
         <div v-if="mensajeOk" class="mensaje-ok">
@@ -62,8 +70,11 @@
                     Editar
                   </button>
 
-                  <button class="btn-accion btn-eliminar" @click="eliminarMateria(item)"
-                    :disabled="eliminandoId === item.id">
+                  <button
+                    class="btn-accion btn-eliminar"
+                    @click="eliminarMateria(item)"
+                    :disabled="eliminandoId === item.id"
+                  >
                     {{ eliminandoId === item.id ? "Eliminando..." : "Eliminar" }}
                   </button>
                 </div>
@@ -81,22 +92,38 @@
         <div class="form-grid">
           <label class="campo">
             <span>Código</span>
-            <input v-model.trim="form.codigo" type="text" placeholder="Ej: MAT101" />
+            <input
+              v-model.trim="form.codigo"
+              type="text"
+              placeholder="Ej: MAT1054"
+            />
           </label>
 
           <label class="campo">
             <span>Semestre</span>
-            <input v-model.trim="form.nivel" type="text" placeholder="Ej: 1, 2, 3, 4..." />
+            <input
+              v-model.trim="form.nivel"
+              type="text"
+              placeholder="Ej: Primero, Segundo, 1, 2..."
+            />
           </label>
 
           <label class="campo campo-full">
             <span>Nombre</span>
-            <input v-model.trim="form.nombre" type="text" placeholder="Ej: Álgebra Lineal" />
+            <input
+              v-model.trim="form.nombre"
+              type="text"
+              placeholder="Ej: Programación Funcional"
+            />
           </label>
 
           <label class="campo campo-full">
             <span>Descripción</span>
-            <textarea v-model.trim="form.descripcion" rows="5" placeholder="Describe la materia..."></textarea>
+            <textarea
+              v-model.trim="form.descripcion"
+              rows="5"
+              placeholder="Describe la materia..."
+            ></textarea>
           </label>
         </div>
 
@@ -106,7 +133,13 @@
           </button>
 
           <button class="btn-guardar" @click="guardarMateria" :disabled="guardando">
-            {{ guardando ? "Guardando..." : editandoId ? "Guardar cambios" : "Crear materia" }}
+            {{
+              guardando
+                ? "Guardando..."
+                : editandoId
+                  ? "Guardar cambios"
+                  : "Crear materia"
+            }}
           </button>
         </div>
       </div>
@@ -173,14 +206,16 @@ export default {
       const mapa = new Map();
 
       for (const item of this.filtradas) {
-        const nivelRaw = (item.nivel || "Sin semestre").toString().trim();
-        const key = nivelRaw || "Sin semestre";
+        const key = this.normalizarNivel(item.nivel) || "SIN_SEMESTRE";
 
         if (!mapa.has(key)) {
           mapa.set(key, []);
         }
 
-        mapa.get(key).push(item);
+        mapa.get(key).push({
+          ...item,
+          nivel: key,
+        });
       }
 
       return Array.from(mapa.entries())
@@ -189,10 +224,15 @@ export default {
           label: this.formatearSemestre(key),
           order: this.obtenerOrdenSemestre(key),
           items: [...items].sort((a, b) =>
-            (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" })
+            (a.nombre || "").localeCompare(b.nombre || "", "es", {
+              sensitivity: "base",
+            })
           ),
         }))
-        .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, "es"));
+        .sort(
+          (a, b) =>
+            a.order - b.order || a.label.localeCompare(b.label, "es")
+        );
     },
   },
 
@@ -215,7 +255,13 @@ export default {
         this.materias = Array.isArray(data) ? data : [];
       } catch (error) {
         console.error(error);
-        this.errorMsg = "No se pudieron cargar las materias.";
+        this.errorMsg =
+          error?.response?.data?.mensaje ||
+          error?.response?.data?.message ||
+          (typeof error?.response?.data === "string"
+            ? error.response.data
+            : JSON.stringify(error?.response?.data || {})) ||
+          "No se pudieron cargar las materias.";
         this.materias = [];
       } finally {
         this.loading = false;
@@ -257,6 +303,47 @@ export default {
       };
     },
 
+    normalizarNivel(valor) {
+      const limpio = (valor || "").toString().trim();
+      if (!limpio) return "";
+
+      const upper = limpio.toUpperCase();
+
+      const mapa = {
+        "1": "PRIMERO",
+        "2": "SEGUNDO",
+        "3": "TERCERO",
+        "4": "CUARTO",
+        "5": "QUINTO",
+        "6": "SEXTO",
+        "7": "SEPTIMO",
+        "8": "OCTAVO",
+        "9": "NOVENO",
+
+        PRIMERO: "PRIMERO",
+        PRIMER: "PRIMERO",
+
+        SEGUNDO: "SEGUNDO",
+
+        TERCERO: "TERCERO",
+
+        CUARTO: "CUARTO",
+
+        QUINTO: "QUINTO",
+
+        SEXTO: "SEXTO",
+
+        SEPTIMO: "SEPTIMO",
+        "SÉPTIMO": "SEPTIMO",
+
+        OCTAVO: "OCTAVO",
+
+        NOVENO: "NOVENO",
+      };
+
+      return mapa[upper] || upper;
+    },
+
     async guardarMateria() {
       this.limpiarMensajes();
 
@@ -279,10 +366,10 @@ export default {
 
       try {
         const payload = {
-          nombre: this.form.nombre,
-          codigo: this.form.codigo,
-          nivel: this.form.nivel,
-          descripcion: this.form.descripcion,
+          nombre: this.form.nombre.trim(),
+          codigo: this.form.codigo.trim(),
+          nivel: this.normalizarNivel(this.form.nivel),
+          descripcion: this.form.descripcion.trim(),
         };
 
         if (this.editandoId) {
@@ -298,8 +385,11 @@ export default {
       } catch (error) {
         console.error(error);
         this.errorMsg =
+          error?.response?.data?.mensaje ||
           error?.response?.data?.message ||
-          error?.response?.data ||
+          (typeof error?.response?.data === "string"
+            ? error.response.data
+            : JSON.stringify(error?.response?.data || {})) ||
           "No se pudo guardar la materia.";
       } finally {
         this.guardando = false;
@@ -324,8 +414,11 @@ export default {
       } catch (error) {
         console.error(error);
         this.errorMsg =
+          error?.response?.data?.mensaje ||
           error?.response?.data?.message ||
-          error?.response?.data ||
+          (typeof error?.response?.data === "string"
+            ? error.response.data
+            : JSON.stringify(error?.response?.data || {})) ||
           "No se pudo eliminar la materia.";
       } finally {
         this.eliminandoId = null;
@@ -343,23 +436,25 @@ export default {
     },
 
     formatearSemestre(valor) {
-      const limpio = (valor || "").toString().trim();
+      const limpio = this.normalizarNivel(valor);
 
-      if (!limpio) return "Sin semestre";
+      const mapa = {
+        PRIMERO: "Primero",
+        SEGUNDO: "Segundo",
+        TERCERO: "Tercero",
+        CUARTO: "Cuarto",
+        QUINTO: "Quinto",
+        SEXTO: "Sexto",
+        SEPTIMO: "Séptimo",
+        OCTAVO: "Octavo",
+        NOVENO: "Noveno",
+      };
 
-      const numero = Number(limpio);
-      if (!Number.isNaN(numero)) {
-        return `${numero}° semestre`;
-      }
-
-      return limpio;
+      return mapa[limpio] || limpio || "Sin semestre";
     },
 
     obtenerOrdenSemestre(valor) {
-      const limpio = (valor || "").toString().trim().toUpperCase();
-
-      const numero = Number(limpio);
-      if (!Number.isNaN(numero)) return numero;
+      const limpio = this.normalizarNivel(valor);
 
       const mapa = {
         PRIMERO: 1,
@@ -369,11 +464,8 @@ export default {
         QUINTO: 5,
         SEXTO: 6,
         SEPTIMO: 7,
-        SÉPTIMO: 7,
         OCTAVO: 8,
         NOVENO: 9,
-        DECIMO: 10,
-        DÉCIMO: 10,
       };
 
       return mapa[limpio] || 999;
@@ -396,10 +488,6 @@ export default {
   --shadow-sm: 0 8px 18px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 14px 30px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.10);
-  --radius-xl: 22px;
-  --radius-lg: 18px;
-  --radius-md: 14px;
-  --radius-sm: 12px;
 }
 
 .materias-page {
@@ -421,7 +509,6 @@ export default {
   box-sizing: border-box;
 }
 
-/* ===== Header ===== */
 .materias-header {
   display: flex;
   flex-direction: column;
@@ -452,7 +539,6 @@ export default {
   max-width: 760px;
 }
 
-/* ===== Toolbar ===== */
 .materias-toolbar {
   display: flex;
   justify-content: center;
@@ -474,38 +560,29 @@ export default {
   background: #fff;
   color: var(--color-text);
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.materias-input::placeholder {
-  color: #94A3B8;
-}
-
-.materias-input:focus {
-  border-color: rgba(0, 118, 189, 0.38);
-  box-shadow: 0 0 0 4px rgba(0, 118, 189, 0.10);
-}
-
-/* ===== Botones ===== */
 .btn-principal,
 .btn-secundario,
 .btn-accion,
 .btn-cancelar,
 .btn-guardar {
   border-radius: 12px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   font-weight: 700;
   font-size: 0.84rem;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.06s ease,
-    opacity 0.18s ease,
-    box-shadow 0.15s ease,
-    border-color 0.18s ease,
-    filter 0.15s ease;
+  transition: 0.18s ease;
+}
+
+.btn-toolbar {
+  flex: 0 0 auto;
+  min-width: 118px;
+  width: auto;
+  padding: 10px 14px;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .btn-principal,
@@ -516,12 +593,6 @@ export default {
   box-shadow: 0 10px 20px rgba(0, 118, 189, 0.18);
 }
 
-.btn-principal:hover,
-.btn-guardar:hover {
-  filter: brightness(0.98);
-  box-shadow: 0 14px 24px rgba(8, 71, 113, 0.22);
-}
-
 .btn-secundario,
 .btn-editar {
   border: 1px solid rgba(0, 118, 189, 0.24);
@@ -529,38 +600,13 @@ export default {
   color: var(--color-primary);
 }
 
-.btn-secundario:hover,
-.btn-editar:hover {
-  background: var(--color-primary);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 10px 18px rgba(0, 118, 189, 0.16);
-}
-
 .btn-eliminar,
 .btn-cancelar {
   background: #ffffff;
   color: #475569;
   border: 1px solid rgba(148, 163, 184, 0.34);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
-.btn-eliminar:hover,
-.btn-cancelar:hover {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #94a3b8;
-  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.14);
-}
-
-button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
-}
-
-/* ===== Mensajes ===== */
 .mensaje-ok {
   background: #ecfdf5;
   color: #166534;
@@ -568,7 +614,6 @@ button:disabled {
   padding: 12px 14px;
   border-radius: 14px;
   margin-bottom: 14px;
-  box-shadow: var(--shadow-sm);
 }
 
 .mensaje-error {
@@ -578,7 +623,8 @@ button:disabled {
   padding: 12px 14px;
   border-radius: 14px;
   margin-bottom: 14px;
-  box-shadow: var(--shadow-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .estado-vacio {
@@ -591,7 +637,6 @@ button:disabled {
   box-shadow: var(--shadow-sm);
 }
 
-/* ===== Semestres ===== */
 .semestres-wrap {
   display: grid;
   gap: 18px;
@@ -602,9 +647,7 @@ button:disabled {
   border: 1px solid rgba(148, 163, 184, 0.22);
   border-radius: 20px;
   padding: 18px;
-  box-shadow:
-    0 10px 24px rgba(15, 23, 42, 0.06),
-    0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
 }
 
 .semestre-header {
@@ -629,7 +672,6 @@ button:disabled {
   font-size: 0.9rem;
 }
 
-/* ===== Lista materias ===== */
 .lista-materias {
   display: grid;
   gap: 12px;
@@ -646,20 +688,6 @@ button:disabled {
   border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: var(--shadow-sm);
   flex-wrap: wrap;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
-}
-
-.materia-item:hover {
-  background: rgba(255, 255, 255, 1);
-  border-color: rgba(0, 118, 189, 0.24);
-  box-shadow:
-    0 14px 28px rgba(8, 71, 113, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.7) inset;
-  transform: translateY(-2px);
 }
 
 .materia-main {
@@ -708,13 +736,10 @@ button:disabled {
   align-items: center;
 }
 
-/* ===== Modal ===== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(1.2px);
-  -webkit-backdrop-filter: blur(1.2px);
+  background: rgba(15, 23, 42, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -729,7 +754,6 @@ button:disabled {
   border-radius: 20px;
   padding: 22px;
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
-  border: 1px solid rgba(148, 163, 184, 0.22);
 }
 
 .modal-card h2 {
@@ -767,14 +791,6 @@ button:disabled {
   font-size: 0.95rem;
   box-sizing: border-box;
   color: var(--color-text);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.campo input:focus,
-.campo textarea:focus {
-  border-color: rgba(0, 118, 189, 0.38);
-  box-shadow: 0 0 0 4px rgba(0, 118, 189, 0.10);
 }
 
 .campo-full {
@@ -789,18 +805,9 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* ===== Responsive ===== */
 @media (max-width: 768px) {
   .materias-container {
     padding: 14px;
-  }
-
-  .materias-titulo {
-    font-size: 1.8rem;
-  }
-
-  .materias-toolbar {
-    flex-wrap: wrap;
   }
 
   .form-grid {
@@ -814,18 +821,6 @@ button:disabled {
   .materia-actions {
     width: 100%;
   }
-
-  .modal-acciones {
-    align-items: stretch;
-  }
-
-  .btn-principal,
-  .btn-secundario,
-  .btn-accion,
-  .btn-cancelar,
-  .btn-guardar {
-    width: auto;
-  }
 }
 
 @media (max-width: 640px) {
@@ -835,18 +830,9 @@ button:disabled {
   }
 
   .materias-input,
-  .btn-principal,
-  .btn-secundario {
+  .btn-toolbar {
     width: 100%;
     max-width: 100%;
-  }
-
-  .btn-principal,
-  .btn-secundario,
-  .btn-accion,
-  .btn-cancelar,
-  .btn-guardar {
-    width: 100%;
   }
 }
 </style>

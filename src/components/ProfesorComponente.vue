@@ -104,8 +104,12 @@ const cargar = async () => {
     const data = await resumenEstudiantesTraceFachada(ONLINE_MINUTES);
     rows.value = Array.isArray(data) ? data : [];
   } catch (error) {
-    console.error(error);
-    errorMsg.value = "No se pudo cargar la información.";
+    console.error("Error cargando resumen de estudiantes:", error);
+    errorMsg.value =
+      error?.response?.data?.mensaje ||
+      error?.response?.data?.message ||
+      error?.response?.data ||
+      "No se pudo cargar la información.";
     rows.value = [];
   } finally {
     loading.value = false;

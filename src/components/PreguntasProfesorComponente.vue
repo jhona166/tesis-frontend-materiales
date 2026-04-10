@@ -4,10 +4,8 @@
       <div class="preguntas-container">
         <h1 class="preguntas-titulo">Administrador de Preguntas</h1>
 
-        <div v-if="errorMsg" class="preguntas-error">
-          {{ errorMsg }}
-        </div>
 
+        
         <details class="admin-panel" open>
           <summary class="admin-summary">Administrar áreas</summary>
 
@@ -78,17 +76,18 @@
         </details>
 
         <div class="form-grid">
-          <div class="full-col">
-            <label class="label-base">Tema</label>
+          <div class="field-block field-full">
+            <label class="field-label">Tema</label>
             <input
               v-model="tema"
-              class="input-ingrese"
+              type="text"
+              class="input-base"
               placeholder="Ingresa el tema de la pregunta."
             />
           </div>
 
-          <div>
-            <label class="label-base">Área de estudio</label>
+          <div class="field-block">
+            <label class="field-label">Área de estudio</label>
             <select
               v-model.number="areaId"
               @change="cargarEspecificas(areaId)"
@@ -101,8 +100,8 @@
             </select>
           </div>
 
-          <div>
-            <label class="label-base">Área específica</label>
+          <div class="field-block">
+            <label class="field-label">Área específica</label>
             <select v-model.number="espId" class="input-base">
               <option :value="null">Selecciona un área específica</option>
               <option v-for="e in especificas" :key="e.id" :value="e.id">
@@ -111,8 +110,8 @@
             </select>
           </div>
 
-          <div>
-            <label class="label-base">Nivel</label>
+          <div class="field-block">
+            <label class="field-label">Nivel</label>
             <select v-model="nivel" class="input-base">
               <option value="basico">Básico</option>
               <option value="intermedio">Intermedio</option>
@@ -120,17 +119,17 @@
             </select>
           </div>
 
-          <div>
-            <label class="label-base">Tipo</label>
+          <div class="field-block">
+            <label class="field-label">Tipo</label>
             <select v-model="tipo" class="input-base">
               <option value="desarrollo">Desarrollo</option>
-              <option value="abierta">Abierta</option>
-              <option value="analisis">Análisis</option>
+              <option value="opcion_multiple">Opción múltiple</option>
+              <option value="verdadero_falso">Verdadero / Falso</option>
             </select>
           </div>
 
-          <div>
-            <label class="label-base">Cantidad</label>
+          <div class="field-block">
+            <label class="field-label">Cantidad</label>
             <input
               v-model.number="cantidad"
               type="number"
@@ -141,17 +140,14 @@
           </div>
         </div>
 
-        <div class="action-row">
+        <div class="actions-row">
           <button
             @click="generar"
             :disabled="loadingGen"
-            :class="['btn-base', 'btn-primary', { 'btn-loading': loadingGen }]"
+            class="btn-base btn-primary"
+            type="button"
           >
-            <span v-if="loadingGen" class="typing">
-              <span class="typing-text">Generando</span>
-              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            </span>
-            <span v-else>Generar preguntas</span>
+            {{ loadingGen ? "Generando..." : "Generar preguntas" }}
           </button>
 
           <button
@@ -164,24 +160,22 @@
 
           <button
             @click="irBancoPreguntas"
-            class="btn-base btn-secondary"
+            class="btn-base btn-outline"
             type="button"
           >
             Banco de Preguntas
           </button>
         </div>
 
-        <div v-if="raw" class="raw-box">
+        <div v-if="raw && !preguntas.length" class="raw-box">
           <b>Ollama devolvió texto no estructurado:</b>
           <pre class="raw-pre">{{ raw }}</pre>
         </div>
 
-        
-
         <div v-if="preguntas.length" class="cards-grid">
           <div
             v-for="p in preguntas"
-            :key="p.numero"
+            :key="`${p.numero}-${p.enunciado}`"
             class="question-card"
             :class="{ 'manual-card': p.manual }"
           >
@@ -233,6 +227,7 @@
                     ? 'saved-btn'
                     : (isGuardando(p.numero) ? 'saving-btn' : 'success-btn')
                 ]"
+                type="button"
               >
                 <span v-if="p.guardada">Guardada</span>
                 <span v-else-if="isGuardando(p.numero)">Guardando...</span>
@@ -295,8 +290,24 @@ const isGuardando = (numero) => guardandoIds.value.has(k(numero));
 const errText = (e) => {
   const status = e?.response?.status;
   const data = e?.response?.data;
-  const msg = data || e?.message || "Error";
-  return `HTTP ${status || "?"}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`;
+
+  if (typeof data === "string" && data.trim()) {
+    return `HTTP ${status ?? ""}: ${data}`;
+  }
+
+  if (data?.message) {
+    return `HTTP ${status ?? ""}: ${data.message}`;
+  }
+
+  if (data?.error) {
+    return `HTTP ${status ?? ""}: ${data.error}`;
+  }
+
+  if (data?.path) {
+    return `HTTP ${status ?? ""}: error en ${data.path}`;
+  }
+
+  return e?.message || "Ocurrió un error inesperado.";
 };
 
 const cargarAreas = async () => {
@@ -325,12 +336,16 @@ const cargarEspecificasAdmin = async () => {
 
 const crearArea = async () => {
   errorMsg.value = "";
-  if (!nuevaArea.value.trim()) return;
+
+  if (!nuevaArea.value.trim()) {
+    errorMsg.value = "Debes ingresar un área de estudio.";
+    return;
+  }
 
   try {
     await crearAreaFachada(nuevaArea.value.trim());
     nuevaArea.value = "";
-    await cargarAreas();
+    window.location.reload();
   } catch (e) {
     errorMsg.value = errText(e);
   }
@@ -338,7 +353,16 @@ const crearArea = async () => {
 
 const crearEspecifica = async () => {
   errorMsg.value = "";
-  if (!areaSelAdmin.value || !nuevaEsp.value.trim()) return;
+
+  if (!areaSelAdmin.value) {
+    errorMsg.value = "Debes seleccionar un área de estudio.";
+    return;
+  }
+
+  if (!nuevaEsp.value.trim()) {
+    errorMsg.value = "Debes ingresar el nombre del área específica.";
+    return;
+  }
 
   try {
     await crearEspecificaFachada(areaSelAdmin.value, nuevaEsp.value.trim());
@@ -398,6 +422,207 @@ const crearPreguntaManual = () => {
   });
 };
 
+const limpiarTexto = (valor) => String(valor ?? "").trim();
+
+const intentarParsearJson = (texto) => {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return null;
+  }
+};
+
+const limpiarPrefijosBasura = (texto) => {
+  let t = String(texto ?? "").trim();
+
+  t = t.replace(/^\s*\d+\.\s*/, "");
+  t = t.replace(/^```json\s*/i, "");
+  t = t.replace(/^```\s*/i, "");
+  t = t.replace(/\s*```$/i, "");
+
+  return t.trim();
+};
+
+const extraerPrimerJsonValido = (texto) => {
+  const limpio = limpiarPrefijosBasura(texto);
+
+  const directo = intentarParsearJson(limpio);
+  if (directo) return directo;
+
+  const inicioArray = limpio.indexOf("[");
+  const finArray = limpio.lastIndexOf("]");
+  if (inicioArray !== -1 && finArray !== -1 && finArray > inicioArray) {
+    const candidato = limpio.slice(inicioArray, finArray + 1);
+    const parsed = intentarParsearJson(candidato);
+    if (parsed) return parsed;
+  }
+
+  const inicioObj = limpio.indexOf("{");
+  const finObj = limpio.lastIndexOf("}");
+  if (inicioObj !== -1 && finObj !== -1 && finObj > inicioObj) {
+    const candidato = limpio.slice(inicioObj, finObj + 1);
+    const parsed = intentarParsearJson(candidato);
+    if (parsed) return parsed;
+  }
+
+  return null;
+};
+
+const extraerObjetosJson = (texto) => {
+  const limpio = limpiarPrefijosBasura(texto);
+  const objetos = [];
+
+  let buffer = "";
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+
+  for (let i = 0; i < limpio.length; i++) {
+    const ch = limpio[i];
+
+    if (escape) {
+      if (depth > 0) buffer += ch;
+      escape = false;
+      continue;
+    }
+
+    if (ch === "\\") {
+      if (depth > 0) buffer += ch;
+      if (inString) escape = true;
+      continue;
+    }
+
+    if (ch === '"') {
+      if (depth > 0) buffer += ch;
+      inString = !inString;
+      continue;
+    }
+
+    if (!inString && ch === "{") {
+      depth++;
+      buffer += ch;
+      continue;
+    }
+
+    if (!inString && ch === "}") {
+      if (depth > 0) buffer += ch;
+      depth--;
+
+      if (depth === 0 && buffer.trim()) {
+        const parsed = intentarParsearJson(buffer);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          objetos.push(parsed);
+        }
+        buffer = "";
+      }
+      continue;
+    }
+
+    if (depth > 0) {
+      buffer += ch;
+    }
+  }
+
+  return objetos;
+};
+
+const normalizarPregunta = (p, idx) => {
+  if (typeof p === "string") {
+    const parsed = extraerPrimerJsonValido(p);
+    if (parsed) {
+      return normalizarPregunta(parsed, idx);
+    }
+
+    return {
+      numero: idx + 1,
+      enunciado: limpiarTexto(p),
+      respuesta: "",
+      tipo: tipo.value,
+      guardada: false,
+      manual: false,
+    };
+  }
+
+  if (!p || typeof p !== "object") {
+    return null;
+  }
+
+  return {
+    numero: p.numero ?? idx + 1,
+    enunciado: limpiarTexto(p.enunciado ?? p.pregunta ?? p.texto ?? ""),
+    respuesta: limpiarTexto(
+      p.respuesta ?? p.answer ?? p.solucion ?? p.explicacion ?? ""
+    ),
+    tipo: p.tipo || tipo.value,
+    guardada: false,
+    manual: false,
+  };
+};
+
+const construirDesdeTextoCrudo = (texto) => {
+  if (!texto || typeof texto !== "string") return [];
+
+  const jsonGlobal = extraerPrimerJsonValido(texto);
+
+  if (Array.isArray(jsonGlobal)) {
+    return jsonGlobal
+      .map((p, idx) => normalizarPregunta(p, idx))
+      .filter((p) => p && p.enunciado);
+  }
+
+  if (Array.isArray(jsonGlobal?.preguntas)) {
+    return jsonGlobal.preguntas
+      .map((p, idx) => normalizarPregunta(p, idx))
+      .filter((p) => p && p.enunciado);
+  }
+
+  const objetos = extraerObjetosJson(texto);
+
+  if (objetos.length) {
+    return objetos
+      .map((p, idx) => normalizarPregunta(p, idx))
+      .filter((p) => p && p.enunciado);
+  }
+
+  return [];
+};
+
+const normalizarPreguntasDesdeRespuesta = (resp) => {
+  if (Array.isArray(resp?.preguntas)) {
+    const salida = resp.preguntas
+      .flatMap((p, idx) => {
+        if (typeof p === "string") {
+          const parsedList = construirDesdeTextoCrudo(p);
+          if (parsedList.length) return parsedList;
+        }
+
+        const normal = normalizarPregunta(p, idx);
+        return normal ? [normal] : [];
+      })
+      .filter((p) => p && p.enunciado);
+
+    if (salida.length) return salida;
+  }
+
+  if (Array.isArray(resp)) {
+    return resp
+      .map((p, idx) => normalizarPregunta(p, idx))
+      .filter((p) => p && p.enunciado);
+  }
+
+  if (typeof resp?.raw === "string" && resp.raw.trim()) {
+    const salida = construirDesdeTextoCrudo(resp.raw);
+    if (salida.length) return salida;
+  }
+
+  if (typeof resp === "string" && resp.trim()) {
+    const salida = construirDesdeTextoCrudo(resp);
+    if (salida.length) return salida;
+  }
+
+  return [];
+};
+
 const generar = async () => {
   errorMsg.value = "";
   raw.value = null;
@@ -409,29 +634,27 @@ const generar = async () => {
   }
 
   loadingGen.value = true;
+
   try {
     const resp = await generarPreguntasFachada({
-      tema: tema.value,
+      tema: tema.value.trim(),
       nivel: nivel.value,
       tipo: tipo.value,
       cantidad: Number(cantidad.value || 5),
+      incluirRespuestas: true,
     });
 
-    preguntas.value = Array.isArray(resp?.preguntas)
-      ? resp.preguntas.map((p, idx) => ({
-          numero: p.numero ?? idx + 1,
-          enunciado: p.enunciado ?? "",
-          respuesta: p.respuesta ?? "",
-          tipo: p.tipo || tipo.value,
-          guardada: false,
-          manual: false,
-        }))
-      : [];
-
-    raw.value = resp?.raw || null;
+    preguntas.value = normalizarPreguntasDesdeRespuesta(resp);
+    raw.value = typeof resp?.raw === "string" ? resp.raw : null;
 
     if (!preguntas.value.length && !raw.value) {
       errorMsg.value = "No se obtuvieron preguntas en este intento.";
+      return;
+    }
+
+    if (!preguntas.value.length && raw.value) {
+      errorMsg.value =
+        "No se pudo separar correctamente la respuesta de Ollama. Revisa el formato del backend.";
     }
   } catch (e) {
     errorMsg.value = errText(e);

@@ -15,7 +15,9 @@ export const heartbeatFachada = async (payload = {}) => {
   return data;
 };
 
-export const resumenEstudiantesTraceFachada = async () => {
-  const { data } = await http.get("/trace/resumen-estudiantes");
+export const resumenEstudiantesTraceFachada = async (onlineMinutes = 5) => {
+  const { data } = await http.get("/trace/estudiantes", {
+    params: { onlineMinutes },
+  });
   return data;
 };
