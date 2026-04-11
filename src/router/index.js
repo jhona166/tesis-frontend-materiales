@@ -50,7 +50,7 @@ const rolActual = () => mapearRol(getUsuarioSesion()?.rol);
 const homePorRol = () => {
   const rol = rolActual();
   if (rol === "ADMIN") return "/admin/profesores";
-  if (rol === "PROFESOR") return "/profesor";
+  if (rol === "PROFESOR") return "/profesor/preguntas";
   if (rol === "ESTUDIANTE") return "/home";
   return "/login";
 };

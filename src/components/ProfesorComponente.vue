@@ -56,12 +56,19 @@
                     {{ etiquetaEstado(r.estado) }}
                   </span>
                 </td>
-                <td>
+                <td class="profesor-acciones">
                   <button
                     @click="verHistorial(r.usuId)"
                     class="profesor-btn-historial"
                   >
                     Ver historial
+                  </button>
+
+                  <button
+                    @click="darDeBaja(r)"
+                    class="profesor-btn-baja"
+                  >
+                    Dar de baja
                   </button>
                 </td>
               </tr>
@@ -81,6 +88,7 @@
 import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 import { resumenEstudiantesTraceFachada } from "../client/TraceClient.js";
+import { http } from "../client/http.js";
 import "../styles/Global.css";
 import "../styles/Profesor.css";
 
@@ -93,7 +101,6 @@ const q = ref("");
 
 let timer = null;
 
-// fijo: 5 minutos
 const ONLINE_MINUTES = 5;
 
 const cargar = async () => {
@@ -121,7 +128,8 @@ const filtrados = computed(() => {
   if (!s) return rows.value;
 
   return rows.value.filter((r) => {
-    const full = `${r.nombre || ""} ${r.apellido || ""} ${r.correo || ""}`.toLowerCase();
+    const full =
+      `${r.nombre || ""} ${r.apellido || ""} ${r.correo || ""}`.toLowerCase();
     return full.includes(s);
   });
 });
@@ -156,6 +164,39 @@ const badgeClass = (e) => {
 
 const verHistorial = (usuId) => {
   router.push(`/profesor/estudiante/${Number(usuId)}/historial`);
+};
+
+const darDeBaja = async (row) => {
+  const nombreCompleto =
+    `${row?.nombre || ""} ${row?.apellido || ""}`.trim() || "este estudiante";
+
+  const ok = window.confirm(
+    `¿Estás seguro de dar de baja a ${nombreCompleto}? Esta acción eliminará el estudiante de la base de datos.`
+  );
+
+  if (!ok) return;
+
+  try {
+    const usuId = Number(row?.usuId);
+
+    if (!usuId) {
+      alert("No se encontró el identificador del estudiante.");
+      return;
+    }
+
+    await http.delete(`/usuarios/${usuId}`);
+
+    rows.value = rows.value.filter((item) => Number(item.usuId) !== usuId);
+
+    alert("Estudiante dado de baja correctamente.");
+  } catch (error) {
+    console.error("Error al dar de baja:", error);
+    alert(
+      error?.response?.data?.mensaje ||
+        error?.response?.data?.message ||
+        "No se pudo dar de baja al estudiante."
+    );
+  }
 };
 
 onMounted(async () => {

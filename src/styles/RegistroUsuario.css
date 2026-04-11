@@ -1,114 +1,128 @@
 /* =========================
-   SCROLL GENERAL
+   RESET GENERAL
    ========================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #app {
   min-height: 100%;
+  width: 100%;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   overflow-x: hidden;
+  overflow-y: auto;
+  background: #eaf4ff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell,
+    "Helvetica Neue", Arial, sans-serif;
 }
 
 /* =========================
-   BASE RESPONSIVE
+   CONTENEDOR REGISTRO
    ========================= */
 .registro-container {
   min-height: 100vh;
+  width: 100%;
   display: flex;
   justify-content: center;
-
-  /* ✅ importante para que no corte arriba/abajo */
   align-items: flex-start;
-
-  /* ✅ aire arriba y abajo */
-  padding: 24px 16px 32px;
-
-  background: #0f172a;
-  box-sizing: border-box;
-
-  /* ✅ scroll real */
-  overflow-y: auto;
-  overflow-x: hidden;
+  padding: 34px 16px 40px;
+  background: #eaf4ff;
 }
 
-/* Card */
-.card {
-  background: #ffffff;
-  width: min(420px, 92vw);
-  padding: 18px 18px 22px;
-  border-radius: 14px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  box-sizing: border-box;
-}
-
-/* Título */
-.titulo,
-h2 {
-  margin: 0 0 10px 0;
-  color: #000;
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 800;
-}
-
-/* Subtítulo */
-.subtitulo {
-  margin: 0 0 10px 0;
-  color: #6b7280;
-  font-size: 0.85rem;
-}
-
-p {
-  color: #000;
-}
-
-/* Campos */
-.campo {
+/* =========================
+   CARD REGISTRO
+   ========================= */
+.registro-card {
+  width: min(470px, 92vw);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 22px;
+  box-shadow:
+    0 18px 45px rgba(2, 6, 23, 0.08),
+    0 2px 8px rgba(2, 6, 23, 0.04);
+  padding: 24px 22px 26px;
   display: flex;
   flex-direction: column;
-  margin-bottom: 12px;
-  font-size: 0.95rem;
+  gap: 12px;
+}
+
+/* =========================
+   TITULO
+   ========================= */
+.titulo,
+h2 {
+  margin: 0 0 6px;
+  text-align: center;
+  color: #0b1220;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* =========================
+   CAMPOS
+   ========================= */
+.campo {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin: 0;
 }
 
 .label-text {
-  margin-bottom: 6px;
-  font-weight: 600;
-  color: #111827;
-  font-size: 0.85rem;
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(15, 23, 42, 0.82);
+  letter-spacing: 0.2px;
 }
 
-/* Inputs y selects */
+/* =========================
+   INPUTS Y SELECTS
+   ========================= */
 input,
 select {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid #d1d5db;
-  font-size: 0.95rem;
   width: 100%;
-  box-sizing: border-box;
-  background: #fff;
+  display: block;
+  min-height: 46px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #0b1220;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+input::placeholder {
+  color: rgba(15, 23, 42, 0.42);
 }
 
 input:focus,
 select:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
-/* Contraseña */
+/* =========================
+   PASSWORD WRAP + OJO
+   ========================= */
 .input-wrap,
 .password-container {
-  display: flex;
-  align-items: center;
   position: relative;
+  width: 100%;
+  display: block;
 }
 
 .input-wrap input,
 .password-container input {
-  padding-right: 42px;
+  width: 100%;
+  padding-right: 48px;
 }
 
 .eye-btn,
@@ -117,11 +131,22 @@ select:focus {
   right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  cursor: pointer;
-  background: transparent;
+  width: 34px;
+  height: 34px;
   border: none;
+  border-radius: 10px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
   padding: 0;
-  color: #4b5563;
+  margin: 0;
+  color: #334155;
+}
+
+.eye-btn:hover,
+.toggle-icon:hover {
+  background: rgba(15, 23, 42, 0.06);
 }
 
 .eye-ico {
@@ -130,144 +155,153 @@ select:focus {
   fill: currentColor;
 }
 
-/* Bloque de reglas de contraseña */
+/* =========================
+   REGLAS DE CONTRASEÑA
+   ========================= */
 .password-box {
-  margin: 4px 0 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  margin: 2px 0 2px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: #f8fafc;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #d7dee7;
 }
 
 .password-title {
-  margin: 0 0 8px 0;
-  font-size: 0.9rem;
-  font-weight: 600;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
   color: #111827;
 }
 
 .password-list {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 18px;
 }
 
 .password-list li {
-  margin: 4px 0;
-  color: #475569;
-  font-size: 0.9rem;
+  margin: 7px 0;
+  color: #64748b;
+  font-size: 15px;
+  transition: color 0.2s ease, font-weight 0.2s ease;
 }
 
 .password-list li.ok {
   color: #16a34a;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Botón principal */
+/* =========================
+   MENSAJES
+   ========================= */
+.error,
+.error-msg {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  color: #7f1d1d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.exito {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================
+   BOTON PRINCIPAL
+   ========================= */
 .btn-principal {
   width: 100%;
-  padding: 10px;
-  margin-top: 6px;
-  background: #020617;
-  color: white;
+  display: block;
+  margin-top: 2px;
+  padding: 13px 14px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #60a5fa, #1d4ed8);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
   cursor: pointer;
-  font-weight: 700;
-  font-size: 0.95rem;
-  transition: background 0.18s ease, opacity 0.18s ease;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.22);
+  transition: transform 0.08s ease, box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
 }
 
 .btn-principal:hover:not(:disabled) {
-  background: #111827;
+  filter: brightness(1.03);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35), 0 14px 30px rgba(29, 78, 216, 0.22);
+}
+
+.btn-principal:active {
+  transform: translateY(1px);
 }
 
 .btn-principal:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
-/* Texto pequeño */
+/* =========================
+   TEXTO PEQUEÑO
+   ========================= */
 .texto-pequeno {
-  margin-top: 12px;
+  margin: 2px 0 0;
   text-align: center;
-  font-size: 0.8rem;
-  color: #374151;
+  color: rgba(15, 23, 42, 0.72);
+  font-size: 13px;
 }
 
 .texto-pequeno a {
   color: #2563eb;
+  font-weight: 800;
   text-decoration: none;
-  font-weight: 600;
 }
 
 .texto-pequeno a:hover {
   text-decoration: underline;
 }
 
-/* Mensajes */
-.error,
-.error-msg {
-  color: #b91c1c;
-  font-size: 0.85rem;
-  margin-bottom: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-}
-
-.exito {
-  color: #166534;
-  font-size: 0.85rem;
-  margin-bottom: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-}
-
 /* =========================
-   TABLET
+   TABLET / MOBILE
    ========================= */
 @media (max-width: 768px) {
   .registro-container {
     padding: 18px 12px 28px;
   }
 
-  .card {
+  .registro-card {
     width: min(420px, 96vw);
-    padding: 16px 14px 20px;
+    padding: 20px 16px 22px;
+    border-radius: 18px;
+    gap: 12px;
   }
 
   .titulo,
   h2 {
-    font-size: 1.7rem;
+    font-size: 29px;
+  }
+
+  .password-list li {
+    font-size: 14px;
   }
 }
 
 /* =========================
-   DESKTOP GRANDE
+   PANTALLAS BAJAS
    ========================= */
-@media (min-width: 1280px) {
+@media (max-height: 760px) {
   .registro-container {
-    padding: 40px 24px;
-    align-items: center;
-  }
-
-  .card {
-    width: 520px;
-    padding: 26px 28px;
-    border-radius: 16px;
-  }
-
-  input,
-  select {
-    font-size: 1rem;
-    padding: 11px 12px;
-  }
-
-  .btn-principal {
-    padding: 11px;
-    font-size: 1rem;
+    align-items: flex-start;
+    padding-top: 18px;
+    padding-bottom: 28px;
   }
 }

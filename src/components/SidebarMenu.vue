@@ -83,8 +83,9 @@ const mostrar = computed(() => !!route.meta?.requiresAuth && sesionActiva());
 const links = computed(() => {
   if (esProfesor.value) {
     return [
-      { label: "Panel Profesor", to: "/profesor" },
+      
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
+      { label: "Panel Profesor", to: "/profesor" },
       { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
       
     ];

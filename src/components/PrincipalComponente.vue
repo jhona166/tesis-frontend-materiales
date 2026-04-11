@@ -15,24 +15,68 @@
 
         <section class="buscador-section">
           <div class="buscador-row">
-            <input
-              v-model="searchText"
-              type="text"
-              class="buscador-input"
-              placeholder="Buscar por título, autores, palabra clave..."
-              @keyup.enter="buscar"
-            />
+            <input v-model="searchText" type="text" class="buscador-input"
+              placeholder="Buscar por título, autores, palabra clave..." @keyup.enter="buscar" />
 
             <div class="buscador-actions">
-              <button
-                class="btn-buscar"
-                @click="buscar"
-                :disabled="cargandoBusqueda || cargandoOpenAlex"
-              >
+              <button class="btn-buscar" @click="buscar" :disabled="cargandoBusqueda || cargandoOpenAlex">
                 {{ cargandoBusqueda || cargandoOpenAlex ? "Buscando..." : "Buscar" }}
               </button>
             </div>
           </div>
+
+
+          <label class="toggle-filtros-check">
+            <input v-model="showOpenAlexFilters" type="checkbox" />
+            <span>Mostrar filtros de búsqueda</span>
+          </label>
+
+          <div v-if="showOpenAlexFilters" class="filtros-openalex">
+            <div class="filtros-grid">
+              <select v-model="openAlexFilters.sort" class="filtro-select">
+                <option value="relevance">Más relevantes</option>
+                <option value="newest">Más recientes</option>
+                <option value="cited">Más citados</option>
+              </select>
+
+              <select v-model="openAlexFilters.type" class="filtro-select">
+                <option value="">Todo tipo</option>
+                <option value="article">Artículos</option>
+                <option value="book">Libros</option>
+                <option value="dataset">Datasets</option>
+                <option value="dissertation">Tesis</option>
+                <option value="preprint">Preprints</option>
+                <option value="review">Reviews</option>
+              </select>
+
+              <input v-model="openAlexFilters.fromYear" type="number" class="filtro-input" placeholder="Año desde"
+                min="1900" max="2100" />
+
+              <input v-model="openAlexFilters.toYear" type="number" class="filtro-input" placeholder="Año hasta"
+                min="1900" max="2100" />
+            </div>
+
+            <div class="filtros-extra">
+              <label class="filtro-check">
+                <input v-model="openAlexFilters.openAccess" type="checkbox" />
+                <span>Open Access</span>
+              </label>
+
+              <label class="filtro-check">
+                <input v-model="openAlexFilters.onlyPdf" type="checkbox" />
+                <span>Solo con PDF</span>
+              </label>
+            </div>
+
+            <p v-if="openAlexRemainingCredits !== null" class="estado-openalex">
+              Créditos restantes: {{ openAlexRemainingCredits }} |
+              Modo de búsqueda:
+              {{ openAlexMode === 'simple' ? 'ahorro' : 'optimizado' }}
+            </p>
+          </div>
+
+
+
 
           <div class="botonera-centrada">
             <button class="btn-temas" @click="irRutaAprendizaje">
@@ -57,56 +101,59 @@
           <p v-if="cargandoOpenAlex" class="texto-vacio">Consultando OpenAlex...</p>
 
           <ul v-if="resultadosOpenAlex.length" class="lista-resultados">
-            <li
-              v-for="paper in resultadosOpenAlex"
-              :key="paper.doi || paper.id || paper.title"
-              class="card-recurso"
-            >
+            <li v-for="paper in resultadosOpenAlex" :key="paper.doi || paper.id || paper.title" class="card-recurso">
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ paper.title }}</h3>
 
-                <button
-                  class="btn-favorito"
-                  :class="{ activo: esFavoritoExterno(keyForPaper(paper)) }"
-                  @click="toggleFavoritoExterno(keyForPaper(paper), paper.title)"
-                  aria-label="Me gusta"
-                  title="Me gusta"
-                >
+                <button class="btn-favorito" :class="{ activo: esFavoritoExterno(keyForPaper(paper)) }"
+                  @click="toggleFavoritoExterno(keyForPaper(paper), paper.title)" aria-label="Me gusta"
+                  title="Me gusta">
                   👍
                 </button>
               </div>
 
+
+
+
               <p class="recurso-meta">
                 <span v-if="paper.year">{{ paper.year }} • </span>
+                <span v-if="paper.type">{{ paper.type }} • </span>
+                <span v-if="paper.sourceName">{{ paper.sourceName }} • </span>
+                <span v-if="paper.citedByCount != null">{{ paper.citedByCount }} citas • </span>
+                <span v-if="paper.openAccess">Open Access • </span>
                 <span v-if="paper.doi">DOI: {{ paper.doi }}</span>
               </p>
 
+              <p v-if="paper.authors?.length" class="recurso-meta">
+                <strong>Autores:</strong> {{ paper.authors.join(", ") }}
+              </p>
+
+              <p v-if="paper.keywords?.length" class="recurso-meta">
+                <strong>Keywords:</strong> {{ paper.keywords.join(", ") }}
+              </p>
+
+
+
+
+
+
               <div class="recurso-acciones">
-                <button
-                  v-if="paper.landingPageUrl || paper.id || paper.doi"
-                  @click="abrirOpenAlex(paper)"
-                >
+                <button v-if="paper.landingPageUrl || paper.id || paper.doi" @click="abrirOpenAlex(paper)">
                   Abrir recurso
                 </button>
 
-                <button
-                  v-if="paper.pdfUrl"
-                  @click="abrirPdfOpenAlex(paper)"
-                >
+                <button v-if="paper.pdfUrl" @click="abrirPdfOpenAlex(paper)">
                   Descargar PDF
                 </button>
 
-                <button
-                  @click="guardarPaper(paper)"
-                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))"
-                  :class="[
+                <button @click="guardarPaper(paper)"
+                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))" :class="[
                     'btn-guardar-paper',
                     {
                       'btn-guardado': savedExternos.has(keyForPaper(paper)),
                       'btn-guardando': savingExternos.has(keyForPaper(paper))
                     }
-                  ]"
-                >
+                  ]">
                   {{
                     savedExternos.has(keyForPaper(paper))
                       ? "Guardado"
@@ -123,16 +170,9 @@
             No se encontraron papers externos para esta búsqueda.
           </p>
 
-          <div
-            v-if="resultadosOpenAlex.length"
-            style="display:flex; justify-content:center; margin-top:16px;"
-          >
-            <button
-              class="btn-confirmar"
-              v-if="openAlexHasNext"
-              @click="cargarMasOpenAlex"
-              :disabled="cargandoMasOpenAlex || cargandoOpenAlex"
-            >
+          <div v-if="resultadosOpenAlex.length" style="display:flex; justify-content:center; margin-top:16px;">
+            <button class="btn-confirmar" v-if="openAlexHasNext" @click="cargarMasOpenAlex"
+              :disabled="cargandoMasOpenAlex || cargandoOpenAlex">
               {{ cargandoMasOpenAlex ? "Cargando..." : "Cargar más" }}
             </button>
 
@@ -146,12 +186,8 @@
           <div class="reco-header">
             <h2 class="titulo-resultados">Recomendado para ti</h2>
 
-            <button
-              class="btn-actualizar"
-              @click="cargarRecomendaciones"
-              :disabled="cargandoRecomendaciones"
-              title="Actualizar recomendaciones"
-            >
+            <button class="btn-actualizar" @click="cargarRecomendaciones" :disabled="cargandoRecomendaciones"
+              title="Actualizar recomendaciones">
               {{ cargandoRecomendaciones ? "Actualizando..." : "Actualizar" }}
             </button>
           </div>
@@ -168,11 +204,7 @@
           </p>
 
           <ul v-else class="lista-resultados">
-            <li
-              v-for="(it, idx) in recomendaciones"
-              :key="idx"
-              class="card-recurso"
-            >
+            <li v-for="(it, idx) in recomendaciones" :key="idx" class="card-recurso">
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ it.titulo || "Sin título" }}</h3>
               </div>
@@ -196,24 +228,15 @@
       </div>
     </div>
 
-    <div
-      v-if="modalSeleccionarMateria"
-      class="modal-overlay"
-      @click.self="cancelarGuardarPaper"
-    >
+    <div v-if="modalSeleccionarMateria" class="modal-overlay" @click.self="cancelarGuardarPaper">
       <div class="modal-contenido">
         <h2>Guardando en tu Ruta de Aprendizaje</h2>
 
         <div class="modal-seccion">
           <h3>Paso 1: Selecciona el Semestre</h3>
           <div class="semestres-lista">
-            <button
-              v-for="semestre in semestres"
-              :key="semestre.key"
-              class="semestre-item"
-              :class="{ activo: semestreSeleccionado === semestre.key }"
-              @click="semestreSeleccionado = semestre.key"
-            >
+            <button v-for="semestre in semestres" :key="semestre.key" class="semestre-item"
+              :class="{ activo: semestreSeleccionado === semestre.key }" @click="semestreSeleccionado = semestre.key">
               Semestre {{ semestre.num }}
             </button>
           </div>
@@ -231,13 +254,8 @@
               No hay materias disponibles para este semestre.
             </div>
 
-            <button
-              v-for="materia in filtrarMateriasActuales()"
-              :key="materia.id"
-              class="materia-item"
-              :class="{ activa: materiaSeleccionada?.id === materia.id }"
-              @click="materiaSeleccionada = materia"
-            >
+            <button v-for="materia in filtrarMateriasActuales()" :key="materia.id" class="materia-item"
+              :class="{ activa: materiaSeleccionada?.id === materia.id }" @click="materiaSeleccionada = materia">
               <span class="materia-nombre">{{ materia.nombre }}</span>
             </button>
           </div>
@@ -248,11 +266,8 @@
             Cancelar
           </button>
 
-          <button
-            class="btn-confirmar"
-            :disabled="!semestreSeleccionado || !materiaSeleccionada"
-            @click="confirmarGuardarPaper"
-          >
+          <button class="btn-confirmar" :disabled="!semestreSeleccionado || !materiaSeleccionada"
+            @click="confirmarGuardarPaper">
             Guardar
           </button>
         </div>
@@ -290,6 +305,9 @@ export default {
     return {
       logoUce,
 
+
+      showOpenAlexFilters: false,
+
       menuAbierto: false,
       searchText: "",
       filtros: { subjectId: null, topicId: null, nivel: "", tipo: "", anio: "" },
@@ -310,6 +328,18 @@ export default {
       openAlexPage: 1,
       openAlexHasNext: false,
       cargandoMasOpenAlex: false,
+      openAlexFilters: {
+        sort: "relevance",
+        type: "",
+        fromYear: "",
+        toYear: "",
+        openAccess: false,
+        onlyPdf: false,
+      },
+
+      openAlexMode: "moderate",
+      openAlexRemainingCredits: null,
+
 
       favoritosInternos: new Set(),
       favoritosExternos: new Map(),
@@ -609,7 +639,17 @@ export default {
     async fetchOpenAlexPage(page, append = false) {
       try {
         const resp = await http.get("/openalex/cards-paged", {
-          params: { q: this.searchText, page },
+          params: {
+            q: this.searchText,
+            page,
+            perPage: 20,
+            sort: this.openAlexFilters.sort,
+            type: this.openAlexFilters.type || null,
+            fromYear: this.openAlexFilters.fromYear || null,
+            toYear: this.openAlexFilters.toYear || null,
+            openAccess: this.openAlexFilters.openAccess || null,
+            onlyPdf: this.openAlexFilters.onlyPdf || null,
+          },
         });
 
         const items = resp.data?.items || [];
@@ -619,11 +659,11 @@ export default {
 
         this.openAlexPage = resp.data?.page || page;
         this.openAlexHasNext = !!resp.data?.hasNext;
+        this.openAlexMode = resp.data?.mode || "moderate";
+        this.openAlexRemainingCredits = resp.data?.remainingCredits ?? null;
+
       } catch (e) {
-        console.error(
-          "Error OpenAlex paginado:",
-          e?.response?.data || e.message || e
-        );
+        console.error("Error OpenAlex:", e?.response?.data || e.message || e);
         if (!append) this.resultadosOpenAlex = [];
       }
     },
@@ -851,5 +891,128 @@ export default {
 
 .btn-guardar-paper:disabled {
   opacity: 1;
+}
+
+
+
+
+.filtros-openalex {
+  margin-top: 14px;
+  width: 100%;
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+
+.filtro-select,
+.filtro-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #bfd5ea;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.filtro-select:focus,
+.filtro-input:focus {
+  border-color: #1f7cc1;
+  box-shadow: 0 0 0 3px rgba(31, 124, 193, 0.12);
+}
+
+.filtros-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.filtro-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #bfd5ea;
+  border-radius: 999px;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: #144a75;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.filtro-check:hover {
+  background: #eef6fd;
+  border-color: #8fb8dd;
+}
+
+.filtro-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #1f7cc1;
+  margin: 0;
+}
+
+.estado-openalex {
+  margin-top: 10px;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  color: #4b6480;
+  text-align: left;
+}
+
+@media (max-width: 768px) {
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filtros-extra {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filtro-check {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.toggle-filtros-check {
+  width: 100%;
+  max-width: 880px;
+  margin: 12px auto 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #144a75;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-filtros-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #1f7cc1;
+  margin: 0;
 }
 </style>

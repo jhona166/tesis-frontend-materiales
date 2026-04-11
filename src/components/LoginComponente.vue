@@ -1,6 +1,6 @@
 <template>
-  <div class="registro-container">
-    <div class="card">
+  <div class="login-container">
+    <div class="login-card">
       <h1 class="titulo">BIENVENIDOS</h1>
 
       <div class="rol-switch" role="tablist" aria-label="Tipo de cuenta">

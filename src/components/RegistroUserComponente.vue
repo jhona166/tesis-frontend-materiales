@@ -1,6 +1,6 @@
 <template>
   <div class="registro-container">
-    <div class="card">
+    <div class="registro-card">
       <h2 class="titulo">Registro</h2>
 
       <label class="campo">
@@ -87,7 +87,7 @@
         </div>
       </label>
 
-      <div v-if="reglasPassword.length" class="password-box">
+      <div class="password-box">
         <p class="password-title">La contraseña debe tener:</p>
         <ul class="password-list">
           <li :class="{ ok: reglaLength }">Mínimo 8 caracteres</li>
@@ -158,6 +158,8 @@
   </div>
 </template>
 
+
+
 <script setup>
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
@@ -187,8 +189,6 @@ const reglaUpper = computed(() => /[A-ZÁÉÍÓÚÑ]/.test(form.value.contrasena
 const reglaLower = computed(() => /[a-záéíóúñ]/.test(form.value.contrasena || ""));
 const reglaNumber = computed(() => /\d/.test(form.value.contrasena || ""));
 const reglaSpecial = computed(() => /[^A-Za-z0-9]/.test(form.value.contrasena || ""));
-
-const reglasPassword = computed(() => form.value.contrasena || "");
 
 const emailValido = (correo) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 
