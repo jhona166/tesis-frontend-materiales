@@ -605,4 +605,29 @@ body,
   .preguntas-titulo {
     font-size: 1.75rem;
   }
+
+
+  .btn-areas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  color: var(--color-primary-dark);
+  border: 1px solid rgba(84, 174, 226, 0.35);
+  box-shadow: 0 10px 20px rgba(84, 174, 226, 0.14);
+}
+
+.btn-areas:hover:not(:disabled) {
+  background: linear-gradient(180deg, #54AEE2 0%, #0076BD 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 14px 24px rgba(0, 118, 189, 0.22);
+  transform: translateY(-1px);
+}
+
+.btn-areas-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
 }

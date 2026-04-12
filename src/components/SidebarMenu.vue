@@ -87,6 +87,7 @@ const links = computed(() => {
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
       { label: "Panel Profesor", to: "/profesor" },
       { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
+      { label: "Administrar Áreas", to: "/admin/areas" },
       
     ];
   } if (esAdmin.value) {
@@ -97,7 +98,8 @@ const links = computed(() => {
       { label: "Panel Profesor", to: "/profesor" },
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
       { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
-      
+      { label: "Administrar Áreas", to: "/admin/areas" },
+
     ];
   }
   return [

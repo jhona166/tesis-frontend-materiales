@@ -12,6 +12,7 @@ import AdminProfesoresViewPage from "../pages/AdminProfesoresViewPage.vue";
 import MateriasPage from "../pages/MateriasPage.vue";
 import PreguntasGenEstudiantePage from "../pages/PreguntasGenEstudiantePage.vue";
 import PreguntasApoyoEstudiantePage from "../pages/PreguntasApoyoEstudiantePage.vue";
+import AdminAreasPage from "../pages/AdminAreasPage.vue";
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
 
@@ -50,7 +51,7 @@ const rolActual = () => mapearRol(getUsuarioSesion()?.rol);
 const homePorRol = () => {
   const rol = rolActual();
   if (rol === "ADMIN") return "/admin/profesores";
-  if (rol === "PROFESOR") return "/profesor/preguntas";
+  if (rol === "PROFESOR") return "/admin/profesores";
   if (rol === "ESTUDIANTE") return "/home";
   return "/login";
 };
@@ -152,11 +153,23 @@ const routes = [
     meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
   },
 
+
+
+  {
+    path: "/admin/areas",
+    name: "AdminAreas",
+    component: AdminAreasPage,
+    meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
+  },
+
+
+
+
   {
     path: "/admin/profesores",
     name: "AdminProfesores",
     component: AdminProfesoresViewPage,
-    meta: { requiresAuth: true, roles: ["ADMIN"] },
+    meta: { requiresAuth: true, roles: ["ADMIN", "PROFESOR"] },
   },
   {
     path: "/admin/materias",

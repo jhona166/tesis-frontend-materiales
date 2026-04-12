@@ -146,7 +146,7 @@ const mapearRolBackendAUI = (rolBackend) => {
 
 const rutaPorRol = (rolUI) => {
   if (rolUI === "ADMIN") return "/admin/profesores";
-  if (rolUI === "PROFESOR") return "/profesor";
+  if (rolUI === "PROFESOR") return "/profesor/preguntas";
   return "/home";
 };
 

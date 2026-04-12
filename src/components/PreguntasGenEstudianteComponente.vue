@@ -66,8 +66,9 @@
               v-model.number="cantidad"
               type="number"
               min="1"
-              max="20"
+              max="10"
               class="input-base"
+              @blur="normalizarCantidadInput"
             />
           </div>
         </div>
@@ -90,7 +91,7 @@
             class="btn-base btn-secondary"
             type="button"
           >
-            Crear pregunta
+            Mis Apuntes
           </button>
 
           <button
@@ -118,22 +119,22 @@
               <div class="question-content">
                 <template v-if="p.manual">
                   <label class="question-manual-label">
-                    <strong>{{ p.numero }}.</strong> Pregunta
+                    <strong>{{ p.numero }}.</strong> Comentario
                   </label>
                   <textarea
                     v-model="p.enunciado"
                     class="input-base question-editor"
-                    placeholder="Escribe aquí la pregunta"
+                    placeholder="Escribe aquí tu comentario"
                     rows="4"
                   ></textarea>
 
                   <label class="question-manual-label respuesta-label">
-                    <strong>R:</strong> Respuesta
+                    <strong>R:</strong> Detalles
                   </label>
                   <textarea
                     v-model="p.respuesta"
                     class="input-base question-editor"
-                    placeholder="Escribe aquí la respuesta"
+                    placeholder="Escribe aquí los detalles"
                     rows="4"
                   ></textarea>
                 </template>
@@ -194,6 +195,11 @@ const router = useRouter();
 const menuAbierto = ref(false);
 const errorMsg = ref("");
 
+const CANTIDAD_DEFAULT = 5;
+const CANTIDAD_MIN = 1;
+const CANTIDAD_MAX = 10;
+const MAX_INTENTOS_GENERACION = 4;
+
 const usuarioId = ref(getUsuarioIdSesion());
 
 const areas = ref([]);
@@ -204,7 +210,7 @@ const espId = ref(null);
 const tema = ref("");
 const nivel = ref("intermedio");
 const tipo = ref("desarrollo");
-const cantidad = ref(5);
+const cantidad = ref(CANTIDAD_DEFAULT);
 
 const loadingGen = ref(false);
 const preguntas = ref([]);
@@ -214,6 +220,16 @@ const guardandoIds = ref(new Set());
 
 const k = (v) => String(v ?? "");
 const isGuardando = (numero) => guardandoIds.value.has(k(numero));
+
+const clampCantidad = (valor) => {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return CANTIDAD_DEFAULT;
+  return Math.max(CANTIDAD_MIN, Math.min(CANTIDAD_MAX, Math.trunc(n)));
+};
+
+const normalizarCantidadInput = () => {
+  cantidad.value = clampCantidad(cantidad.value);
+};
 
 const errText = (e) => {
   const status = e?.response?.status;
@@ -374,6 +390,47 @@ const extraerObjetosJson = (texto) => {
   return objetos;
 };
 
+const extraerPreguntasPorLineas = (texto) => {
+  const limpio = String(texto ?? "").trim();
+  if (!limpio) return [];
+
+  const partes = limpio
+    .split(/\n(?=\d+\.\s|Pregunta\s*\d+[:.]?\s*)/i)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  return partes
+    .map((bloque, idx) => {
+      const lineas = bloque.split("\n").map((x) => x.trim()).filter(Boolean);
+      const enunciado = (lineas[0] || "")
+        .replace(/^\d+\.\s*/, "")
+        .replace(/^Pregunta\s*\d+[:.]?\s*/i, "")
+        .trim();
+
+      let respuesta = "";
+      const lineaRespuesta = lineas.find((l) =>
+        /^R\s*[:：]|^Respuesta\s*[:：]/i.test(l)
+      );
+
+      if (lineaRespuesta) {
+        respuesta = lineaRespuesta
+          .replace(/^R\s*[:：]\s*/i, "")
+          .replace(/^Respuesta\s*[:：]\s*/i, "")
+          .trim();
+      }
+
+      return {
+        numero: idx + 1,
+        enunciado,
+        respuesta,
+        tipo: tipo.value,
+        guardada: false,
+        manual: false,
+      };
+    })
+    .filter((p) => p.enunciado);
+};
+
 const normalizarPregunta = (p, idx) => {
   if (typeof p === "string") {
     const parsed = extraerPrimerJsonValido(p);
@@ -427,7 +484,7 @@ const construirDesdeTextoCrudo = (texto) => {
       .filter((p) => p && p.enunciado);
   }
 
-  return [];
+  return extraerPreguntasPorLineas(texto);
 };
 
 const normalizarPreguntasDesdeRespuesta = (resp) => {
@@ -438,6 +495,7 @@ const normalizarPreguntasDesdeRespuesta = (resp) => {
           const lista = construirDesdeTextoCrudo(p);
           if (lista.length) return lista;
         }
+
         const normal = normalizarPregunta(p, idx);
         return normal ? [normal] : [];
       })
@@ -470,6 +528,58 @@ const normalizarPreguntasDesdeRespuesta = (resp) => {
   return [];
 };
 
+const normalizarClavePregunta = (p) => {
+  const enunciado = String(p?.enunciado || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const respuesta = String(p?.respuesta || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return `${enunciado}|${respuesta}`;
+};
+
+const deduplicarPreguntas = (lista) => {
+  const seen = new Set();
+
+  return lista.filter((p) => {
+    const key = normalizarClavePregunta(p);
+    if (!p?.enunciado || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+const renumerarPreguntas = (lista) => {
+  return lista.map((p, idx) => ({
+    ...p,
+    numero: idx + 1,
+  }));
+};
+
+const generarLote = async (cantidadSolicitada) => {
+  const resp = await generarPreguntasFachada({
+    tema: String(tema.value || "").trim(),
+    nivel: nivel.value,
+    tipo: tipo.value,
+    cantidad: cantidadSolicitada,
+    areaId: areaId.value,
+    espId: espId.value,
+    incluirRespuestas: true,
+  });
+
+  return {
+    lista: deduplicarPreguntas(normalizarPreguntasDesdeRespuesta(resp)),
+    rawTexto:
+      typeof resp?.raw === "string"
+        ? resp.raw
+        : (typeof resp?.textoCrudo === "string" ? resp.textoCrudo : null),
+  };
+};
+
 const generar = async () => {
   errorMsg.value = "";
   raw.value = null;
@@ -480,69 +590,42 @@ const generar = async () => {
     return;
   }
 
+  const cantidadDeseada = clampCantidad(cantidad.value);
+  cantidad.value = cantidadDeseada;
+
   loadingGen.value = true;
 
   try {
-    const objetivo = Number(cantidad.value || 5);
-    const acumuladas = [];
-    let ultimoRaw = null;
+    let acumuladas = [];
+    const rawPartes = [];
 
-    for (let intento = 0; intento < 3 && acumuladas.length < objetivo; intento++) {
-      const resp = await generarPreguntasFachada({
-        tema: tema.value,
-        nivel: nivel.value,
-        tipo: tipo.value,
-        cantidad: objetivo,
-        areaId: areaId.value,
-        espId: espId.value,
-        incluirRespuestas: true,
-      });
+    for (let intento = 1; intento <= MAX_INTENTOS_GENERACION; intento++) {
+      const faltantes = cantidadDeseada - acumuladas.length;
+      if (faltantes <= 0) break;
 
-      const lista = normalizarPreguntasDesdeRespuesta(resp);
-      ultimoRaw =
-        typeof resp?.raw === "string"
-          ? resp.raw
-          : (typeof resp?.textoCrudo === "string" ? resp.textoCrudo : null);
+      const lote = await generarLote(faltantes);
 
-      for (const item of lista) {
-        const existe = acumuladas.some(
-          (x) =>
-            String(x.enunciado || "").trim().toLowerCase() ===
-            String(item.enunciado || "").trim().toLowerCase()
-        );
+      if (lote.rawTexto) rawPartes.push(lote.rawTexto);
 
-        if (!existe && String(item.enunciado || "").trim()) {
-          acumuladas.push({
-            ...item,
-            guardada: false,
-            manual: false,
-          });
-        }
+      acumuladas = deduplicarPreguntas([
+        ...acumuladas,
+        ...lote.lista,
+      ]);
 
-        if (acumuladas.length >= objetivo) break;
-      }
+      if (acumuladas.length >= cantidadDeseada) break;
     }
 
-    preguntas.value = acumuladas
-      .slice(0, objetivo)
-      .map((p, index) => ({
-        numero: index + 1,
-        enunciado: p.enunciado || "",
-        respuesta: p.respuesta || "",
-        tipo: p.tipo || tipo.value,
-        guardada: false,
-        manual: false,
-      }));
-
-    raw.value = ultimoRaw;
+    acumuladas = renumerarPreguntas(acumuladas.slice(0, cantidadDeseada));
+    preguntas.value = acumuladas;
+    raw.value = rawPartes.length ? rawPartes.join("\n\n") : null;
 
     if (!preguntas.value.length && !raw.value) {
       errorMsg.value = "No se obtuvieron preguntas en este intento.";
       return;
     }
 
-    if (preguntas.value.length < objetivo) {
-      errorMsg.value = `Solo se pudieron generar ${preguntas.value.length} de ${objetivo} preguntas.`;
+    if (preguntas.value.length < cantidadDeseada) {
+      errorMsg.value = `Se solicitaron ${cantidadDeseada} preguntas, pero solo se pudieron obtener. Porfavor intenta de nuevo.`;
     }
   } catch (e) {
     errorMsg.value = errText(e);
@@ -607,6 +690,8 @@ const irPreguntasApoyo = () => {
 };
 
 onMounted(async () => {
+  cantidad.value = CANTIDAD_DEFAULT;
+
   try {
     await cargarAreas();
   } catch (e) {

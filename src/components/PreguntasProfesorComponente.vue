@@ -4,77 +4,6 @@
       <div class="preguntas-container">
         <h1 class="preguntas-titulo">Administrador de Preguntas</h1>
 
-
-        
-        <details class="admin-panel" open>
-          <summary class="admin-summary">Administrar áreas</summary>
-
-          <div class="admin-grid">
-            <div class="admin-card">
-              <b>Área de estudio</b>
-
-              <div class="admin-actions">
-                <input
-                  v-model="nuevaArea"
-                  placeholder="Ej: Matemática"
-                  class="input-base"
-                />
-                <button @click="crearArea" class="btn-base btn-primary">
-                  Agregar
-                </button>
-              </div>
-
-              <ul class="admin-list">
-                <li v-for="a in areas" :key="a.id" class="admin-item">
-                  <span>{{ a.nombre }}</span>
-                  <button @click="eliminarArea(a.id)" class="btn-link-danger">
-                    Eliminar
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div class="admin-card">
-              <b>Área específica</b>
-
-              <select
-                v-model.number="areaSelAdmin"
-                @change="cargarEspecificasAdmin"
-                class="input-base admin-select"
-              >
-                <option :value="null">Selecciona un área</option>
-                <option v-for="a in areas" :key="a.id" :value="a.id">
-                  {{ a.nombre }}
-                </option>
-              </select>
-
-              <div class="admin-actions">
-                <input
-                  v-model="nuevaEsp"
-                  placeholder="Ej: Álgebra"
-                  class="input-base"
-                />
-                <button
-                  @click="crearEspecifica"
-                  :disabled="!areaSelAdmin"
-                  class="btn-base btn-success"
-                >
-                  Agregar
-                </button>
-              </div>
-
-              <ul class="admin-list">
-                <li v-for="e in especificasAdmin" :key="e.id" class="admin-item">
-                  <span>{{ e.nombre }}</span>
-                  <button @click="eliminarEspecifica(e.id)" class="btn-link-danger">
-                    Eliminar
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </details>
-
         <div class="form-grid">
           <div class="field-block field-full">
             <label class="field-label">Tema</label>
@@ -134,8 +63,9 @@
               v-model.number="cantidad"
               type="number"
               min="1"
-              max="20"
+              max="10"
               class="input-base"
+              @blur="normalizarCantidadInput"
             />
           </div>
         </div>
@@ -165,6 +95,19 @@
           >
             Banco de Preguntas
           </button>
+
+          <button
+            @click="irAdministrarAreas"
+            class="btn-base btn-areas"
+            type="button"
+          >
+            <span class="btn-areas-icon">🗂️</span>
+            <span>Administrar áreas</span>
+          </button>
+        </div>
+
+        <div v-if="errorMsg" class="error-banner">
+          {{ errorMsg }}
         </div>
 
         <div v-if="raw && !preguntas.length" class="raw-box">
@@ -249,10 +192,6 @@ import { useRouter } from "vue-router";
 import {
   listarAreasFachada,
   listarEspecificasFachada,
-  crearAreaFachada,
-  crearEspecificaFachada,
-  eliminarAreaFachada,
-  eliminarEspecificaFachada
 } from "../client/AreasClient.js";
 import { crearPreguntaBancoFachada } from "../client/PreguntasBancoClient.js";
 import { generarPreguntasFachada } from "../client/OllamaClient.js";
@@ -263,20 +202,20 @@ const router = useRouter();
 const menuAbierto = ref(false);
 const errorMsg = ref("");
 
+const CANTIDAD_DEFAULT = 5;
+const CANTIDAD_MIN = 1;
+const CANTIDAD_MAX = 10;
+const MAX_INTENTOS_GENERACION = 4;
+
 const areas = ref([]);
 const especificas = ref([]);
 const areaId = ref(null);
 const espId = ref(null);
 
-const nuevaArea = ref("");
-const areaSelAdmin = ref(null);
-const nuevaEsp = ref("");
-const especificasAdmin = ref([]);
-
 const tema = ref("");
 const nivel = ref("intermedio");
 const tipo = ref("desarrollo");
-const cantidad = ref(5);
+const cantidad = ref(CANTIDAD_DEFAULT);
 
 const loadingGen = ref(false);
 const preguntas = ref([]);
@@ -286,6 +225,16 @@ const guardandoIds = ref(new Set());
 
 const k = (v) => String(v ?? "");
 const isGuardando = (numero) => guardandoIds.value.has(k(numero));
+
+const clampCantidad = (valor) => {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return CANTIDAD_DEFAULT;
+  return Math.max(CANTIDAD_MIN, Math.min(CANTIDAD_MAX, Math.trunc(n)));
+};
+
+const normalizarCantidadInput = () => {
+  cantidad.value = clampCantidad(cantidad.value);
+};
 
 const errText = (e) => {
   const status = e?.response?.status;
@@ -323,74 +272,6 @@ const cargarEspecificas = async (aId) => {
   }
   const data = await listarEspecificasFachada(aId);
   especificas.value = Array.isArray(data) ? data : [];
-};
-
-const cargarEspecificasAdmin = async () => {
-  if (!areaSelAdmin.value) {
-    especificasAdmin.value = [];
-    return;
-  }
-  const data = await listarEspecificasFachada(areaSelAdmin.value);
-  especificasAdmin.value = Array.isArray(data) ? data : [];
-};
-
-const crearArea = async () => {
-  errorMsg.value = "";
-
-  if (!nuevaArea.value.trim()) {
-    errorMsg.value = "Debes ingresar un área de estudio.";
-    return;
-  }
-
-  try {
-    await crearAreaFachada(nuevaArea.value.trim());
-    nuevaArea.value = "";
-    window.location.reload();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-const crearEspecifica = async () => {
-  errorMsg.value = "";
-
-  if (!areaSelAdmin.value) {
-    errorMsg.value = "Debes seleccionar un área de estudio.";
-    return;
-  }
-
-  if (!nuevaEsp.value.trim()) {
-    errorMsg.value = "Debes ingresar el nombre del área específica.";
-    return;
-  }
-
-  try {
-    await crearEspecificaFachada(areaSelAdmin.value, nuevaEsp.value.trim());
-    nuevaEsp.value = "";
-    await cargarEspecificasAdmin();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-const eliminarArea = async (id) => {
-  errorMsg.value = "";
-  try {
-    await eliminarAreaFachada(id);
-    await cargarAreas();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
-};
-
-const eliminarEspecifica = async (id) => {
-  errorMsg.value = "";
-  try {
-    await eliminarEspecificaFachada(id);
-    await cargarEspecificasAdmin();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  }
 };
 
 function marcarGuardada(numero) {
@@ -434,12 +315,10 @@ const intentarParsearJson = (texto) => {
 
 const limpiarPrefijosBasura = (texto) => {
   let t = String(texto ?? "").trim();
-
   t = t.replace(/^\s*\d+\.\s*/, "");
   t = t.replace(/^```json\s*/i, "");
   t = t.replace(/^```\s*/i, "");
   t = t.replace(/\s*```$/i, "");
-
   return t.trim();
 };
 
@@ -526,12 +405,50 @@ const extraerObjetosJson = (texto) => {
   return objetos;
 };
 
+const extraerPreguntasPorLineas = (texto) => {
+  const limpio = String(texto ?? "").trim();
+  if (!limpio) return [];
+
+  const partes = limpio
+    .split(/\n(?=\d+\.\s|Pregunta\s*\d+[:.]?\s*)/i)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  return partes
+    .map((bloque, idx) => {
+      const lineas = bloque.split("\n").map((x) => x.trim()).filter(Boolean);
+      const enunciado = (lineas[0] || "")
+        .replace(/^\d+\.\s*/, "")
+        .replace(/^Pregunta\s*\d+[:.]?\s*/i, "")
+        .trim();
+
+      let respuesta = "";
+      const lineaRespuesta = lineas.find((l) =>
+        /^R\s*[:：]|^Respuesta\s*[:：]/i.test(l)
+      );
+      if (lineaRespuesta) {
+        respuesta = lineaRespuesta
+          .replace(/^R\s*[:：]\s*/i, "")
+          .replace(/^Respuesta\s*[:：]\s*/i, "")
+          .trim();
+      }
+
+      return {
+        numero: idx + 1,
+        enunciado,
+        respuesta,
+        tipo: tipo.value,
+        guardada: false,
+        manual: false,
+      };
+    })
+    .filter((p) => p.enunciado);
+};
+
 const normalizarPregunta = (p, idx) => {
   if (typeof p === "string") {
     const parsed = extraerPrimerJsonValido(p);
-    if (parsed) {
-      return normalizarPregunta(parsed, idx);
-    }
+    if (parsed) return normalizarPregunta(parsed, idx);
 
     return {
       numero: idx + 1,
@@ -543,9 +460,7 @@ const normalizarPregunta = (p, idx) => {
     };
   }
 
-  if (!p || typeof p !== "object") {
-    return null;
-  }
+  if (!p || typeof p !== "object") return null;
 
   return {
     numero: p.numero ?? idx + 1,
@@ -577,14 +492,13 @@ const construirDesdeTextoCrudo = (texto) => {
   }
 
   const objetos = extraerObjetosJson(texto);
-
   if (objetos.length) {
     return objetos
       .map((p, idx) => normalizarPregunta(p, idx))
       .filter((p) => p && p.enunciado);
   }
 
-  return [];
+  return extraerPreguntasPorLineas(texto);
 };
 
 const normalizarPreguntasDesdeRespuesta = (resp) => {
@@ -623,6 +537,53 @@ const normalizarPreguntasDesdeRespuesta = (resp) => {
   return [];
 };
 
+const normalizarClavePregunta = (p) => {
+  const enunciado = String(p?.enunciado || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const respuesta = String(p?.respuesta || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return `${enunciado}|${respuesta}`;
+};
+
+const deduplicarPreguntas = (lista) => {
+  const seen = new Set();
+
+  return lista.filter((p) => {
+    const key = normalizarClavePregunta(p);
+    if (!p?.enunciado || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+const renumerarPreguntas = (lista) => {
+  return lista.map((p, idx) => ({
+    ...p,
+    numero: idx + 1,
+  }));
+};
+
+const generarLote = async (cantidadSolicitada) => {
+  const resp = await generarPreguntasFachada({
+    tema: tema.value.trim(),
+    nivel: nivel.value,
+    tipo: tipo.value,
+    cantidad: cantidadSolicitada,
+    incluirRespuestas: true,
+  });
+
+  return {
+    lista: deduplicarPreguntas(normalizarPreguntasDesdeRespuesta(resp)),
+    rawTexto: typeof resp?.raw === "string" ? resp.raw : null,
+  };
+};
+
 const generar = async () => {
   errorMsg.value = "";
   raw.value = null;
@@ -633,28 +594,42 @@ const generar = async () => {
     return;
   }
 
+  const cantidadDeseada = clampCantidad(cantidad.value);
+  cantidad.value = cantidadDeseada;
+
   loadingGen.value = true;
 
   try {
-    const resp = await generarPreguntasFachada({
-      tema: tema.value.trim(),
-      nivel: nivel.value,
-      tipo: tipo.value,
-      cantidad: Number(cantidad.value || 5),
-      incluirRespuestas: true,
-    });
+    let acumuladas = [];
+    const rawPartes = [];
 
-    preguntas.value = normalizarPreguntasDesdeRespuesta(resp);
-    raw.value = typeof resp?.raw === "string" ? resp.raw : null;
+    for (let intento = 1; intento <= MAX_INTENTOS_GENERACION; intento++) {
+      const faltantes = cantidadDeseada - acumuladas.length;
+      if (faltantes <= 0) break;
+
+      const lote = await generarLote(faltantes);
+
+      if (lote.rawTexto) rawPartes.push(lote.rawTexto);
+
+      acumuladas = deduplicarPreguntas([
+        ...acumuladas,
+        ...lote.lista,
+      ]);
+
+      if (acumuladas.length >= cantidadDeseada) break;
+    }
+
+    acumuladas = renumerarPreguntas(acumuladas.slice(0, cantidadDeseada));
+    preguntas.value = acumuladas;
+    raw.value = rawPartes.length ? rawPartes.join("\n\n") : null;
 
     if (!preguntas.value.length && !raw.value) {
       errorMsg.value = "No se obtuvieron preguntas en este intento.";
       return;
     }
 
-    if (!preguntas.value.length && raw.value) {
-      errorMsg.value =
-        "No se pudo separar correctamente la respuesta de Ollama. Revisa el formato del backend.";
+    if (preguntas.value.length < cantidadDeseada) {
+      errorMsg.value = `Se solicitaron ${cantidadDeseada} preguntas, pero solo se pudieron obtener ${preguntas.value.length}.`;
     }
   } catch (e) {
     errorMsg.value = errText(e);
@@ -704,7 +679,13 @@ const irBancoPreguntas = () => {
   router.push("/profesor/banco-preguntas");
 };
 
+const irAdministrarAreas = () => {
+  router.push("/admin/areas");
+};
+
 onMounted(async () => {
+  cantidad.value = CANTIDAD_DEFAULT;
+
   await cargarAreas().catch((e) => {
     errorMsg.value = errText(e);
   });

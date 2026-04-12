@@ -46,7 +46,7 @@ const app = createApp(App);
 
 app.use(router);
 
-/* ✅ activar PrimeVue */
+/* activar PrimeVue */
 app.use(PrimeVue);
 
 /* ✅ registrar Button global para usar <Button> en cualquier componente */

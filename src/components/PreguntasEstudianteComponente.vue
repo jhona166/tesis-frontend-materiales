@@ -78,17 +78,34 @@
         </div>
 
         <div v-else-if="filtradas.length" class="cards-grid">
-          <div v-for="(b, index) in filtradas" :key="b.id" class="bank-card">
-            <p class="question-text">
-              <strong>{{ index + 1 }}.</strong> {{ b.enunciado }}
-            </p>
+          <div v-for="(b, index) in filtradas" :key="b.id" class="bank-card bank-card-toggle">
+            <div class="question-head-inline">
+              <div class="question-head-inline-text">
+                <p class="question-text">
+                  <strong>{{ index + 1 }}.</strong> {{ b.enunciado }}
+                </p>
+              </div>
 
-            <p
-              v-if="b.respuesta && String(b.respuesta).trim()"
-              class="answer-text"
-            >
-              <strong>R:</strong> {{ b.respuesta }}
-            </p>
+              <button
+                class="btn-base btn-answer-inline"
+                type="button"
+                @click="toggleRespuesta(b.id)"
+              >
+                {{ estaVisible(b.id) ? "Ocultar" : "Respuesta" }}
+              </button>
+            </div>
+
+            <transition name="fade-slide">
+              <div v-if="estaVisible(b.id)" class="answer-box">
+                <p class="answer-text" v-if="b.respuesta && String(b.respuesta).trim()">
+                  <strong>R:</strong> {{ b.respuesta }}
+                </p>
+
+                <p v-else class="answer-text answer-text-empty">
+                  <strong>R:</strong> No se ha registrado respuesta
+                </p>
+              </div>
+            </transition>
 
             <small class="meta-text">
               Área: {{ b.areaNombre || "-" }} / {{ b.espNombre || "-" }}
@@ -122,6 +139,7 @@ const filtroSubarea = ref("");
 const errorMsg = ref("");
 const banco = ref([]);
 const loadingBanco = ref(false);
+const respuestasVisibles = ref({});
 
 watch(filtroArea, () => {
   filtroSubarea.value = "";
@@ -187,6 +205,25 @@ const errText = (e) => {
   return `HTTP ${status || "?"}: ${typeof msg === "string" ? msg : JSON.stringify(msg)}`;
 };
 
+const inicializarRespuestasOcultas = (lista) => {
+  const estado = {};
+  (lista || []).forEach((item) => {
+    estado[item.id] = false;
+  });
+  respuestasVisibles.value = estado;
+};
+
+const estaVisible = (id) => {
+  return !!respuestasVisibles.value[id];
+};
+
+const toggleRespuesta = (id) => {
+  respuestasVisibles.value = {
+    ...respuestasVisibles.value,
+    [id]: !respuestasVisibles.value[id],
+  };
+};
+
 const buscarBanco = async () => {
   loadingBanco.value = true;
   errorMsg.value = "";
@@ -196,10 +233,13 @@ const buscarBanco = async () => {
       q: q.value || undefined,
     });
 
-    banco.value = Array.isArray(data) ? data : [];
+    const lista = Array.isArray(data) ? data : [];
+    banco.value = lista;
+    inicializarRespuestasOcultas(lista);
   } catch (e) {
     errorMsg.value = errText(e);
     banco.value = [];
+    respuestasVisibles.value = {};
   } finally {
     loadingBanco.value = false;
   }
@@ -213,3 +253,82 @@ onMounted(async () => {
   await buscarBanco();
 });
 </script>
+
+<style scoped>
+.question-head-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.question-head-inline-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bank-card-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-answer-inline {
+  min-width: 110px;
+  background: #ffffff;
+  color: var(--color-primary);
+  border: 1px solid rgba(0, 118, 189, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 118, 189, 0.06);
+  flex-shrink: 0;
+}
+
+.btn-answer-inline:hover:not(:disabled) {
+  background: rgba(0, 118, 189, 0.08);
+  border-color: rgba(0, 118, 189, 0.34);
+  color: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
+.answer-box {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f8fbff;
+  border: 1px solid rgba(0, 118, 189, 0.16);
+  box-shadow: var(--shadow-sm);
+}
+
+.answer-text {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.answer-text-empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.22s ease;
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+@media (max-width: 640px) {
+  .question-head-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-answer-inline {
+    width: 100%;
+  }
+}
+</style>

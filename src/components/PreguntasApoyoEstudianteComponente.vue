@@ -82,7 +82,7 @@
           <div
             v-for="b in filtradas"
             :key="b.id"
-            class="question-card bank-like-card"
+            class="question-card bank-like-card question-card-toggle"
           >
             <div class="question-inline-row">
               <div class="question-content">
@@ -91,12 +91,16 @@
                   {{ b.preguntaTexto || b.tema || "Pregunta de apoyo" }}
                 </p>
 
-                <p
-                  v-if="String(b.respuestaTexto || '').trim()"
-                  class="question-answer-inline"
-                >
-                  <strong>R:</strong> {{ b.respuestaTexto }}
-                </p>
+                <transition name="fade-slide">
+                  <div
+                    v-if="estaVisible(b.id) && String(b.respuestaTexto || '').trim()"
+                    class="question-answer-box"
+                  >
+                    <p class="question-answer-inline">
+                      <strong>R:</strong> {{ b.respuestaTexto }}
+                    </p>
+                  </div>
+                </transition>
 
                 <small class="meta-text card-meta">
                   Área: {{ b.areaNombre || "-" }} / {{ b.espNombre || "-" }}
@@ -105,13 +109,23 @@
                 </small>
               </div>
 
-              <button
-                @click="eliminarPregunta(b.id)"
-                class="btn-base btn-secondary btn-inline-save btn-delete-inline"
-                type="button"
-              >
-                Eliminar
-              </button>
+              <div class="card-actions-right">
+                <button
+                  class="btn-base btn-answer-inline"
+                  type="button"
+                  @click="toggleRespuesta(b.id)"
+                >
+                  {{ estaVisible(b.id) ? "Ocultar" : "Respuesta" }}
+                </button>
+
+                <button
+                  @click="eliminarPregunta(b.id)"
+                  class="btn-base btn-secondary btn-inline-save btn-delete-inline"
+                  type="button"
+                >
+                  Eliminar
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -144,6 +158,7 @@ const filtroSubarea = ref("");
 const errorMsg = ref("");
 const banco = ref([]);
 const loadingBanco = ref(false);
+const respuestasVisibles = ref({});
 
 const usuarioId = ref(getUsuarioIdSesion());
 
@@ -257,6 +272,25 @@ const errText = (e) => {
   }`;
 };
 
+const inicializarRespuestasOcultas = (lista) => {
+  const estado = {};
+  (lista || []).forEach((item) => {
+    estado[item.id] = false;
+  });
+  respuestasVisibles.value = estado;
+};
+
+const estaVisible = (id) => {
+  return !!respuestasVisibles.value[id];
+};
+
+const toggleRespuesta = (id) => {
+  respuestasVisibles.value = {
+    ...respuestasVisibles.value,
+    [id]: !respuestasVisibles.value[id],
+  };
+};
+
 const cargarPreguntas = async () => {
   loadingBanco.value = true;
   errorMsg.value = "";
@@ -269,10 +303,13 @@ const cargarPreguntas = async () => {
 
   try {
     const data = await listarPreguntasApoyoPorUsuarioFachada(usuarioId.value);
-    banco.value = (Array.isArray(data) ? data : []).map(normalizarRegistro);
+    const normalizadas = (Array.isArray(data) ? data : []).map(normalizarRegistro);
+    banco.value = normalizadas;
+    inicializarRespuestasOcultas(normalizadas);
   } catch (e) {
     errorMsg.value = errText(e);
     banco.value = [];
+    respuestasVisibles.value = {};
   } finally {
     loadingBanco.value = false;
   }
@@ -282,6 +319,10 @@ const eliminarPregunta = async (id) => {
   try {
     await eliminarPreguntaApoyoEstudianteFachada(id);
     banco.value = banco.value.filter((x) => Number(x.id) !== Number(id));
+
+    const nuevoEstado = { ...respuestasVisibles.value };
+    delete nuevoEstado[id];
+    respuestasVisibles.value = nuevoEstado;
   } catch (e) {
     errorMsg.value = errText(e);
   }
@@ -356,14 +397,86 @@ onMounted(async () => {
   background: #ffffff;
 }
 
+.question-card-toggle {
+  position: relative;
+}
+
+.question-inline-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.question-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.question-text-inline {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.6;
+  font-size: 0.98rem;
+}
+
+.question-answer-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f8fbff;
+  border: 1px solid rgba(0, 118, 189, 0.16);
+  box-shadow: var(--shadow-sm);
+}
+
+.question-answer-inline {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
 .card-meta {
   display: block;
   margin-top: 12px;
 }
 
+.card-actions-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-answer-inline {
+  min-width: 110px;
+  background: #ffffff;
+  color: var(--color-primary);
+  border: 1px solid rgba(0, 118, 189, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 118, 189, 0.06);
+}
+
+.btn-answer-inline:hover {
+  background: rgba(0, 118, 189, 0.08);
+  border-color: rgba(0, 118, 189, 0.34);
+  color: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
 .btn-delete-inline {
   min-width: 110px;
   align-self: flex-start;
+}
+
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.22s ease;
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 @media (max-width: 900px) {
@@ -385,8 +498,18 @@ onMounted(async () => {
   .banco-input,
   .btn-delete-inline,
   .banco-btn-actualizar,
-  .banco-btn-apoyo {
+  .banco-btn-apoyo,
+  .btn-answer-inline {
     width: 100%;
+  }
+
+  .question-inline-row {
+    flex-direction: column;
+  }
+
+  .card-actions-right {
+    width: 100%;
+    flex-direction: column;
   }
 }
 </style>
