@@ -1,7 +1,8 @@
 <template>
   <div class="login-container">
     <div class="login-card">
-      <h1 class="titulo">BIENVENIDOS</h1>
+       <img :src="selloFiq" alt="Sello Facultad de Ingeniería Química" class="sello-fiq" />
+      <h1 class="titulo">BIENVENIDOS FIQ</h1>
 
       <div class="rol-switch" role="tablist" aria-label="Tipo de cuenta">
         <button
@@ -35,12 +36,14 @@
         </button>
       </div>
 
+      <p class="texto-acceso">Si ya tienes una cuenta, inicia sesión</p>
+
       <label class="campo">
         <span class="label-text">Correo electrónico</span>
         <input
           v-model.trim="correo"
           type="email"
-          placeholder="usuario@gmail.com"
+          placeholder="correo institucional o personal"
           @keyup.enter="iniciarSesion"
         />
       </label>
@@ -103,10 +106,9 @@
         </button>
       </Button>
 
-      <p class="texto-pequeno">
-        ¿No tienes cuenta?
-        <RouterLink to="/registro">Regístrate aquí</RouterLink>
-      </p>
+      <RouterLink to="/registro" class="btn-secundario">
+        Crear usuario
+      </RouterLink>
     </div>
   </div>
 </template>
@@ -122,6 +124,7 @@ import {
   cerrarSesionFachada,
 } from "../client/UserClient.js";
 import Button from "primevue/button";
+import selloFiq from "../image/selloFiq.png";
 
 const router = useRouter();
 

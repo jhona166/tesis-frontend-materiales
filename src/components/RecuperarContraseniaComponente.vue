@@ -70,13 +70,14 @@
 <script setup>
 import "../styles/Login.css";
 import { ref, computed } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import {
   solicitarRecuperacionFachada,
   restablecerContraseniaFachada,
 } from "../client/AuthRecoveryClient.js";
 
 const route = useRoute();
+const router = useRouter();
 
 const correo = ref("");
 const nuevaContrasenia = ref("");
@@ -98,7 +99,7 @@ const solicitar = async () => {
 
   cargando.value = true;
   try {
-    const resp = await solicitarRecuperacionFachada(correo.value);
+    const resp = await solicitarRecuperacionFachada(correo.value.trim().toLowerCase());
     mensajeOk.value =
       resp?.mensaje ||
       "Si el correo existe, se envió un enlace de recuperación.";
@@ -116,6 +117,11 @@ const restablecer = async () => {
   errorMsg.value = "";
   mensajeOk.value = "";
 
+  if (!token.value) {
+    errorMsg.value = "El enlace de recuperación no es válido.";
+    return;
+  }
+
   if (!nuevaContrasenia.value || !confirmacion.value) {
     errorMsg.value = "Completa ambos campos.";
     return;
@@ -132,8 +138,13 @@ const restablecer = async () => {
       token.value,
       nuevaContrasenia.value
     );
+
     mensajeOk.value =
       resp?.mensaje || "La contraseña se actualizó correctamente.";
+
+    setTimeout(() => {
+      router.push("/login");
+    }, 1500);
   } catch (e) {
     errorMsg.value =
       e?.response?.data?.mensaje ||
@@ -150,7 +161,7 @@ const restablecer = async () => {
   margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(34, 197, 94, 0.10);
+  background: rgba(34, 197, 94, 0.1);
   border: 1px solid rgba(34, 197, 94, 0.22);
   color: #166534;
   font-weight: 800;

@@ -4,6 +4,8 @@
       <div class="preguntas-container">
         <h1 class="preguntas-titulo">Administrador de Preguntas</h1>
 
+
+
         <div class="form-grid">
           <div class="field-block field-full">
             <label class="field-label">Tema</label>
@@ -11,7 +13,7 @@
               v-model="tema"
               type="text"
               class="input-base"
-              placeholder="Ingresa el tema de la pregunta."
+              placeholder="Ejemplo: Fundamentos de termodinámica cuantica"
             />
           </div>
 
@@ -197,6 +199,10 @@ import { crearPreguntaBancoFachada } from "../client/PreguntasBancoClient.js";
 import { generarPreguntasFachada } from "../client/OllamaClient.js";
 import "../styles/Global.css";
 import "../styles/ProfesorPreguntas.css";
+
+
+
+
 
 const router = useRouter();
 const menuAbierto = ref(false);

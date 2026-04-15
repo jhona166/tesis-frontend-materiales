@@ -13,10 +13,40 @@
           </div>
         </header>
 
+        <div class="botonera-centrada">
+          <button class="btn-temas btn-ruta" @click="irRutaAprendizaje">
+            <span class="btn-icono">🧭</span>
+            <span>Ruta de aprendizaje</span>
+          </button>
+
+          <button class="btn-temas btn-banco" @click="irPreguntasEstudiante">
+            <span class="btn-icono">📘</span>
+            <span>Banco de preguntas</span>
+          </button>
+        </div>
+
+        <p class="frase-elegante">
+          Asistente virtual, plantea tus preguntas o dudas generales y recibe apoyo de inmediato
+        </p>
+        <section class="ollama-section">
+          <OllamaComponente :key="`ollama_${usuarioId}`" />
+        </section>
+
+
+        <p class="frase-elegante">
+          Realiza tus consultas específicas en OpenAlex: aquí puedes buscar artículos, papers e investigaciones
+          académicas
+        </p>
+
         <section class="buscador-section">
-          <div class="buscador-row">
+          <div class="buscador-row buscador-row-con-filtros">
             <input v-model="searchText" type="text" class="buscador-input"
               placeholder="Buscar por título, autores, palabra clave..." @keyup.enter="buscar" />
+
+            <label class="toggle-filtros-inline">
+              <input v-model="showOpenAlexFilters" type="checkbox" />
+              <span>Mostrar filtros</span>
+            </label>
 
             <div class="buscador-actions">
               <button class="btn-buscar" @click="buscar" :disabled="cargandoBusqueda || cargandoOpenAlex">
@@ -24,6 +54,8 @@
               </button>
             </div>
           </div>
+
+
 
 
           <label class="toggle-filtros-check">
@@ -78,19 +110,8 @@
 
 
 
-          <div class="botonera-centrada">
-            <button class="btn-temas" @click="irRutaAprendizaje">
-              Ruta de aprendizaje
-            </button>
 
-            <button class="btn-temas" @click="irPreguntasEstudiante">
-              Banco de preguntas
-            </button>
-          </div>
 
-          <section class="ollama-section">
-            <OllamaComponente :key="`ollama_${usuarioId}`" />
-          </section>
         </section>
 
         <section v-if="busquedaRealizada" class="resultados-section">
@@ -893,8 +914,41 @@ export default {
   opacity: 1;
 }
 
+.buscador-row-con-filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 
+.toggle-filtros-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid #bfd5ea;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #144a75;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
 
+.toggle-filtros-inline:hover {
+  background: #eef6fd;
+  border-color: #8fb8dd;
+}
+
+.toggle-filtros-inline input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #1f7cc1;
+  margin: 0;
+}
 
 .filtros-openalex {
   margin-top: 14px;
@@ -980,6 +1034,22 @@ export default {
   text-align: left;
 }
 
+.toggle-filtros-check {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .buscador-row-con-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toggle-filtros-inline {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 768px) {
   .filtros-grid {
     grid-template-columns: 1fr;
@@ -994,25 +1064,5 @@ export default {
     width: 100%;
     justify-content: flex-start;
   }
-}
-
-.toggle-filtros-check {
-  width: 100%;
-  max-width: 880px;
-  margin: 12px auto 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #144a75;
-  font-weight: 500;
-  cursor: pointer;
-  user-select: none;
-}
-
-.toggle-filtros-check input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #1f7cc1;
-  margin: 0;
 }
 </style>

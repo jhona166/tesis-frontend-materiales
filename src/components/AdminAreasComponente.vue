@@ -6,6 +6,10 @@
         <p>Gestiona áreas de estudio y áreas específicas.</p>
       </header>
 
+      <div v-if="errorMsg" class="alert-banner alert-error">
+        {{ errorMsg }}
+      </div>
+
       <section class="admin-section">
         <div class="section-title-row">
           <div>
@@ -112,9 +116,7 @@
               class="input-base custom-select-trigger"
               @click="toggleDropdown"
             >
-              <span>
-                {{ areaActualNombre || "Selecciona un área" }}
-              </span>
+              <span>{{ areaActualNombre || "Selecciona un área" }}</span>
               <span class="custom-select-arrow" :class="{ open: dropdownAbierto }">⌄</span>
             </button>
 
@@ -217,6 +219,27 @@ const bloqueEspecificas = ref(null);
 const dropdownAbierto = ref(false);
 const selectRef = ref(null);
 
+const errorMsg = ref("");
+
+const obtenerMensajeError = (error, fallback = "Ocurrió un error inesperado.") => {
+  const status = error?.response?.status;
+  const data = error?.response?.data;
+
+  if (typeof data === "string" && data.trim()) {
+    return status ? `HTTP ${status}: ${data}` : data;
+  }
+
+  if (data?.message) {
+    return status ? `HTTP ${status}: ${data.message}` : data.message;
+  }
+
+  if (data?.error) {
+    return status ? `HTTP ${status}: ${data.error}` : data.error;
+  }
+
+  return error?.message || fallback;
+};
+
 const areaActualNombre = computed(() => {
   const encontrada = areas.value.find(
     (a) => Number(a.id) === Number(areaSeleccionada.value)
@@ -263,7 +286,7 @@ const cargarTodasLasEspecificas = async () => {
       const lista = normalizarSubareas(data, area.id);
       acumulado.push(...lista);
     } catch {
-      // ignorar errores individuales
+      //
     }
   }
 
@@ -293,8 +316,9 @@ const cargarAreas = async () => {
   try {
     const data = await listarAreasFachada();
     areas.value = normalizarAreas(data);
-  } catch {
+  } catch (error) {
     areas.value = [];
+    errorMsg.value = obtenerMensajeError(error, "No se pudieron cargar las áreas.");
   } finally {
     loadingAreas.value = false;
   }
@@ -310,8 +334,9 @@ const cargarEspecificas = async () => {
   try {
     const data = await listarAreasEspecificasPorAreaFachada(areaSeleccionada.value);
     subareas.value = normalizarSubareas(data, areaSeleccionada.value);
-  } catch {
+  } catch (error) {
     subareas.value = [];
+    errorMsg.value = obtenerMensajeError(error, "No se pudieron cargar las áreas específicas.");
   } finally {
     loadingSubareas.value = false;
   }
@@ -326,6 +351,7 @@ const irABloqueEspecificas = async () => {
 };
 
 const seleccionarArea = async (id) => {
+  errorMsg.value = "";
   areaSeleccionada.value = id;
   await cargarEspecificas();
   await irABloqueEspecificas();
@@ -336,6 +362,7 @@ const toggleDropdown = () => {
 };
 
 const seleccionarAreaDesdeDropdown = async (id) => {
+  errorMsg.value = "";
   dropdownAbierto.value = false;
   areaSeleccionada.value = id || "";
   await cargarEspecificas();
@@ -348,6 +375,8 @@ const handleClickOutside = (event) => {
 };
 
 const agregarArea = async () => {
+  errorMsg.value = "";
+
   const nombre = String(nuevaArea.value || "").trim();
   if (!nombre) return;
 
@@ -355,8 +384,8 @@ const agregarArea = async () => {
   try {
     await crearAreaFachada({ nombre });
     nuevaArea.value = "";
-  } catch {
-    // aunque falle la respuesta, refrescamos la vista
+  } catch (error) {
+    errorMsg.value = obtenerMensajeError(error, "No se pudo crear el área.");
   } finally {
     await refrescarVista();
     loadingAreas.value = false;
@@ -364,16 +393,24 @@ const agregarArea = async () => {
 };
 
 const eliminarArea = async (areaId) => {
+  errorMsg.value = "";
   loadingAreas.value = true;
+
   try {
-    await eliminarAreaFachada(areaId);
+    await eliminarAreaFachada(Number(areaId));
 
     if (Number(areaSeleccionada.value) === Number(areaId)) {
       areaSeleccionada.value = "";
       subareas.value = [];
     }
-  } catch {
-    // ignorar error visual
+
+    areas.value = areas.value.filter((item) => Number(item.id) !== Number(areaId));
+    todasLasEspecificas.value = todasLasEspecificas.value.filter(
+      (item) => Number(item.areaId) !== Number(areaId)
+    );
+  } catch (error) {
+    errorMsg.value = obtenerMensajeError(error, "No se pudo eliminar el área.");
+    console.error("Error al eliminar área:", error);
   } finally {
     await refrescarVista();
     loadingAreas.value = false;
@@ -381,6 +418,8 @@ const eliminarArea = async (areaId) => {
 };
 
 const agregarSubarea = async () => {
+  errorMsg.value = "";
+
   const nombre = String(nuevaSubarea.value || "").trim();
   if (!areaSeleccionada.value || !nombre) return;
 
@@ -388,8 +427,8 @@ const agregarSubarea = async () => {
   try {
     await crearAreaEspecificaFachada(Number(areaSeleccionada.value), nombre);
     nuevaSubarea.value = "";
-  } catch {
-    // aunque falle la respuesta, refrescamos la vista
+  } catch (error) {
+    errorMsg.value = obtenerMensajeError(error, "No se pudo crear el área específica.");
   } finally {
     await refrescarVista();
     loadingSubareas.value = false;
@@ -397,11 +436,22 @@ const agregarSubarea = async () => {
 };
 
 const eliminarSubarea = async (espId) => {
+  errorMsg.value = "";
   loadingSubareas.value = true;
+
   try {
-    await eliminarAreaEspecificaFachada(espId);
-  } catch {
-    // ignorar error visual
+    await eliminarAreaEspecificaFachada(Number(espId));
+
+    subareas.value = subareas.value.filter(
+      (item) => Number(item.id) !== Number(espId)
+    );
+
+    todasLasEspecificas.value = todasLasEspecificas.value.filter(
+      (item) => Number(item.id) !== Number(espId)
+    );
+  } catch (error) {
+    errorMsg.value = obtenerMensajeError(error, "No se pudo eliminar el área específica.");
+    console.error("Error al eliminar área específica:", error);
   } finally {
     await refrescarVista();
     loadingSubareas.value = false;
@@ -453,6 +503,21 @@ onBeforeUnmount(() => {
   margin: 0;
   color: #64748b;
   font-size: 1rem;
+}
+
+.alert-banner {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.alert-error {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #475569;
 }
 
 .admin-section {
@@ -742,9 +807,16 @@ onBeforeUnmount(() => {
 }
 
 .btn-delete {
-  background: #ffffff;
-  color: #b91c1c;
-  border-color: rgba(220, 38, 38, 0.18);
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+
+.btn-delete:hover {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #bfc9d7;
 }
 
 .input-base {

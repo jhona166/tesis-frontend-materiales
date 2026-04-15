@@ -14,32 +14,45 @@
             <input
               v-model="tema"
               class="input-ingrese"
-              placeholder="Ingresa el tema de la pregunta."
+              placeholder="Ejem: Fundamentos de termodinámica cuántica"
+              style="font-size: 1.15rem;"
             />
           </div>
 
           <div>
             <label class="label-base">Área de estudio</label>
-            <select
-              v-model.number="areaId"
-              @change="cargarEspecificas(areaId)"
+            <input
+              v-model="areaTexto"
+              list="lista-areas-estudio"
               class="input-base"
-            >
-              <option :value="null">Selecciona un área</option>
-              <option v-for="a in areas" :key="a.id" :value="a.id">
-                {{ a.nombre }}
-              </option>
-            </select>
+              placeholder="Escribe o selecciona un área"
+              @input="onAreaInput"
+            />
+            <datalist id="lista-areas-estudio">
+              <option
+                v-for="a in areas"
+                :key="a.id"
+                :value="a.nombre"
+              />
+            </datalist>
           </div>
 
           <div>
             <label class="label-base">Área específica</label>
-            <select v-model.number="espId" class="input-base">
-              <option :value="null">Selecciona un área específica</option>
-              <option v-for="e in especificas" :key="e.id" :value="e.id">
-                {{ e.nombre }}
-              </option>
-            </select>
+            <input
+              v-model="espTexto"
+              list="lista-areas-especificas"
+              class="input-base"
+              placeholder="Escribe o selecciona un área específica"
+              @input="onEspInput"
+            />
+            <datalist id="lista-areas-especificas">
+              <option
+                v-for="e in especificas"
+                :key="e.id"
+                :value="e.nombre"
+              />
+            </datalist>
           </div>
 
           <div>
@@ -207,6 +220,9 @@ const especificas = ref([]);
 const areaId = ref(null);
 const espId = ref(null);
 
+const areaTexto = ref("");
+const espTexto = ref("");
+
 const tema = ref("");
 const nivel = ref("intermedio");
 const tipo = ref("desarrollo");
@@ -254,14 +270,26 @@ const errText = (e) => {
   return e?.message || "Ocurrió un error inesperado.";
 };
 
+const buscarAreaPorNombre = (nombre) => {
+  const texto = String(nombre || "").trim().toLowerCase();
+  return areas.value.find(
+    (a) => String(a.nombre || "").trim().toLowerCase() === texto
+  );
+};
+
+const buscarEspecificaPorNombre = (nombre) => {
+  const texto = String(nombre || "").trim().toLowerCase();
+  return especificas.value.find(
+    (e) => String(e.nombre || "").trim().toLowerCase() === texto
+  );
+};
+
 const cargarAreas = async () => {
   const data = await listarAreasFachada();
   areas.value = Array.isArray(data) ? data : [];
 };
 
 const cargarEspecificas = async (aId) => {
-  espId.value = null;
-
   if (!aId) {
     especificas.value = [];
     return;
@@ -269,6 +297,30 @@ const cargarEspecificas = async (aId) => {
 
   const data = await listarEspecificasFachada(aId);
   especificas.value = Array.isArray(data) ? data : [];
+};
+
+const onAreaInput = async () => {
+  const encontrada = buscarAreaPorNombre(areaTexto.value);
+
+  if (encontrada) {
+    const cambioDeArea = Number(areaId.value) !== Number(encontrada.id);
+    areaId.value = encontrada.id;
+
+    if (cambioDeArea) {
+      espId.value = null;
+      espTexto.value = "";
+      await cargarEspecificas(encontrada.id);
+    }
+  } else {
+    areaId.value = null;
+    espId.value = null;
+    especificas.value = [];
+  }
+};
+
+const onEspInput = () => {
+  const encontrada = buscarEspecificaPorNombre(espTexto.value);
+  espId.value = encontrada ? encontrada.id : null;
 };
 
 const siguienteNumero = () => {
