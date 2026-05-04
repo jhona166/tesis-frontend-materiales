@@ -9,21 +9,13 @@
         <div class="form-grid">
           <div class="field-block field-full">
             <label class="field-label">Tema</label>
-            <input
-              v-model="tema"
-              type="text"
-              class="input-base"
-              placeholder="Ejemplo: Fundamentos de termodinámica cuantica"
-            />
+            <input v-model="tema" type="text" class="input-base"
+              placeholder="Ejemplo: Fundamentos de termodinámica cuántica" />
           </div>
 
           <div class="field-block">
             <label class="field-label">Área de estudio</label>
-            <select
-              v-model.number="areaId"
-              @change="cargarEspecificas(areaId)"
-              class="input-base"
-            >
+            <select v-model.number="areaId" @change="cargarEspecificas(areaId)" class="input-base">
               <option :value="null">Selecciona un área</option>
               <option v-for="a in areas" :key="a.id" :value="a.id">
                 {{ a.nombre }}
@@ -61,48 +53,25 @@
 
           <div class="field-block">
             <label class="field-label">Cantidad</label>
-            <input
-              v-model.number="cantidad"
-              type="number"
-              min="1"
-              max="10"
-              class="input-base"
-              @blur="normalizarCantidadInput"
-            />
+            <input v-model.number="cantidad" type="number" min="1" max="10" class="input-base"
+              @blur="normalizarCantidadInput" />
           </div>
         </div>
 
         <div class="actions-row">
-          <button
-            @click="generar"
-            :disabled="loadingGen"
-            class="btn-base btn-primary"
-            type="button"
-          >
+          <button @click="generar" :disabled="loadingGen" class="btn-base btn-primary" type="button">
             {{ loadingGen ? "Generando..." : "Generar preguntas" }}
           </button>
 
-          <button
-            @click="crearPreguntaManual"
-            class="btn-base btn-secondary"
-            type="button"
-          >
+          <button @click="crearPreguntaManual" class="btn-base btn-secondary" type="button">
             Crear pregunta
           </button>
 
-          <button
-            @click="irBancoPreguntas"
-            class="btn-base btn-outline"
-            type="button"
-          >
+          <button @click="irBancoPreguntas" class="btn-base btn-outline" type="button">
             Banco de Preguntas
           </button>
 
-          <button
-            @click="irAdministrarAreas"
-            class="btn-base btn-areas"
-            type="button"
-          >
+          <button @click="irAdministrarAreas" class="btn-base btn-areas" type="button">
             <span class="btn-areas-icon">🗂️</span>
             <span>Administrar áreas</span>
           </button>
@@ -118,34 +87,22 @@
         </div>
 
         <div v-if="preguntas.length" class="cards-grid">
-          <div
-            v-for="p in preguntas"
-            :key="`${p.numero}-${p.enunciado}`"
-            class="question-card"
-            :class="{ 'manual-card': p.manual }"
-          >
+          <div v-for="p in preguntas" :key="`${p.numero}-${p.enunciado}`" class="question-card"
+            :class="{ 'manual-card': p.manual }">
             <div class="question-inline-row">
               <div class="question-content">
                 <template v-if="p.manual">
                   <label class="question-manual-label">
                     <strong>{{ p.numero }}.</strong> Pregunta
                   </label>
-                  <textarea
-                    v-model="p.enunciado"
-                    class="input-base question-editor"
-                    placeholder="Escribe aquí la pregunta"
-                    rows="4"
-                  ></textarea>
+                  <textarea v-model="p.enunciado" class="input-base question-editor"
+                    placeholder="Escribe aquí la pregunta" rows="4"></textarea>
 
                   <label class="question-manual-label respuesta-label">
                     <strong>R:</strong> Respuesta
                   </label>
-                  <textarea
-                    v-model="p.respuesta"
-                    class="input-base question-editor"
-                    placeholder="Escribe aquí la respuesta"
-                    rows="4"
-                  ></textarea>
+                  <textarea v-model="p.respuesta" class="input-base question-editor"
+                    placeholder="Escribe aquí la respuesta" rows="4"></textarea>
                 </template>
 
                 <template v-else>
@@ -153,27 +110,19 @@
                     <strong>{{ p.numero }}.</strong> {{ p.enunciado }}
                   </p>
 
-                  <p
-                    v-if="String(p.respuesta || '').trim()"
-                    class="question-answer-inline"
-                  >
+                  <p v-if="String(p.respuesta || '').trim()" class="question-answer-inline">
                     <strong>R:</strong> {{ p.respuesta }}
                   </p>
                 </template>
               </div>
 
-              <button
-                @click="guardarGenerada(p)"
-                :disabled="isGuardando(p.numero) || !!p.guardada"
-                :class="[
-                  'btn-base',
-                  'btn-inline-save',
-                  p.guardada
-                    ? 'saved-btn'
-                    : (isGuardando(p.numero) ? 'saving-btn' : 'success-btn')
-                ]"
-                type="button"
-              >
+              <button @click="guardarGenerada(p)" :disabled="isGuardando(p.numero) || !!p.guardada" :class="[
+                'btn-base',
+                'btn-inline-save',
+                p.guardada
+                  ? 'saved-btn'
+                  : (isGuardando(p.numero) ? 'saving-btn' : 'success-btn')
+              ]" type="button">
                 <span v-if="p.guardada">Guardada</span>
                 <span v-else-if="isGuardando(p.numero)">Guardando...</span>
                 <span v-else>Guardar</span>
@@ -191,6 +140,10 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+
+import { registrarInteraccionIa } from "../client/IaPersistenciaClient.js";
+
+
 import {
   listarAreasFachada,
   listarEspecificasFachada,
@@ -604,6 +557,7 @@ const generar = async () => {
   cantidad.value = cantidadDeseada;
 
   loadingGen.value = true;
+  const inicioPreguntas = performance.now();
 
   try {
     let acumuladas = [];
@@ -627,7 +581,20 @@ const generar = async () => {
 
     acumuladas = renumerarPreguntas(acumuladas.slice(0, cantidadDeseada));
     preguntas.value = acumuladas;
-    raw.value = rawPartes.length ? rawPartes.join("\n\n") : null;
+    const finPreguntas = performance.now();
+
+    await registrarInteraccionIa({
+      modulo: "PREGUNTAS",
+      tipo: "Generación de preguntas profesor",
+      tiempoAsistenteMs: 0,
+      tiempoPreguntasMs: Math.round(finPreguntas - inicioPreguntas),
+      tiempoOpenalexMs: 0,
+      cantidadPreguntas: preguntas.value.length,
+      cantidadResultados: 0,
+      detalle: `Generación de preguntas por profesor. Tema: ${tema.value}. Preguntas obtenidas: ${preguntas.value.length}`,
+    }).catch((e) => {
+      console.error("No se pudo registrar generación de preguntas:", e);
+    });
 
     if (!preguntas.value.length && !raw.value) {
       errorMsg.value = "No se obtuvieron preguntas en este intento.";

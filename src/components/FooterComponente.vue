@@ -5,7 +5,17 @@
         <p class="footer-top-line">
           <strong>Proyecto de Tesis</strong> - Facultad de Ingeniería y Ciencias Aplicadas - Facultad de Ingeniería Química - Universidad Central del Ecuador
         </p>
-       
+
+        <p class="footer-top-line encuesta">
+          Encuesta:
+          <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLSe8hMkhmgnTweKoN8l9AzRnke0iQ1li81ZRXKxdJ2aV7tviSw/viewform?usp=publish-editor"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Completar formulario
+          </a>
+        </p>
       </div>
     </div>
 
@@ -67,7 +77,20 @@ export default {
   font-weight: 700;
 }
 
-/* Franja inferior azul */
+/* Estilo link encuesta */
+.encuesta a {
+  color: #0284c7;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 6px;
+}
+
+.encuesta a:hover {
+  text-decoration: underline;
+  color: #0369a1;
+}
+
+/* Franja inferior */
 .footer-bottom {
   background: #071a57;
   padding: 12px 0 10px;

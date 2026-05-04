@@ -697,6 +697,52 @@
   background: rgba(100, 116, 139, 0.75);
 }
 
+/* ====== FRASES DESCRIPTIVAS ELEGANTES ====== */
+.frase-elegante {
+  color: var(--color-text-soft);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.6;
+  text-align: left;
+  margin: 20px 0;
+  padding: 14px 22px;
+  background: var(--color-surface);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0 8px 8px 0;
+  font-family: "Georgia", "Times New Roman", serif;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.frase-elegante:hover {
+  transform: translateX(5px);
+  box-shadow: 0 12px 32px rgba(8, 71, 113, 0.12);
+}
+
+.frase-elegante--centrada {
+  color: var(--color-text-soft);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.6;
+  text-align: center;
+  margin: 20px auto;
+  padding: 14px 22px;
+  background: var(--color-surface);
+  border-top: 2px solid var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+  border-radius: 8px;
+  font-family: "Georgia", "Times New Roman", serif;
+  box-shadow: var(--shadow-soft);
+  max-width: 80%;
+  transition: transform 0.3s ease;
+}
+
+.frase-elegante--centrada:hover {
+  transform: scale(1.01);
+}
+
 /* ====== RESPONSIVE ====== */
 @media (max-width: 768px) {
   .home-container {
@@ -819,28 +865,4 @@
   .modal-seccion h3 {
     font-size: 1rem;
   }
-
-  /* ====== FRASES DESCRIPTIVAS ELEGANTES ====== */
-.frase-elegante {
-  color: #6b7280;
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-  line-height: 1.6;
-  text-align: left;
-  margin: 6px 0 14px;
-  font-family: "Georgia", "Times New Roman", serif;
-  
-}
-
-.frase-elegante--centrada {
-  color: #6b7280;
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-  line-height: 1.6;
-  text-align: center;
-  margin: 8px 0 16px;
-  font-family: "Georgia", "Times New Roman", serif;
-}
 }

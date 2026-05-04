@@ -2,36 +2,27 @@
   <div class="ruta-page">
     <!-- Contenido -->
     <main class="page-wrap">
-
       <div class="ruta-container">
-        <!-- HERO -->
-
+        <!-- HEADER -->
         <header class="home-header">
-          <div>
-            <h3 class="titulo-principal">
-              Ruta de aprendizaje
-            </h3>
-          </div>
+          <h3 class="titulo-principal">Ruta de Aprendizaje</h3>
         </header>
 
+        <!-- CONTROLES -->
         <header class="hero">
           <div class="hero-top">
-            <div class="hero-actions">
-              <div class="search-wrap">
-                <input v-model="textoFiltro" class="input-filtro" type="text"
-                  placeholder="Buscar por nombre de la matería" />
-                <span class="search-ico">🔎</span>
-              </div>
+            <div class="search-wrap">
+              <span class="search-ico">🔎</span>
+              <input v-model="textoFiltro" class="input-filtro" type="text"
+                placeholder="Buscar por nombre de materia, código o nivel..." />
             </div>
           </div>
 
           <!-- Segment Tabs -->
-
           <div class="segment">
             <button v-for="s in semestres" :key="s.key" class="seg-btn" :class="{ active: semestreActivo === s.key }"
               @click="semestreActivo = s.key" type="button">
               <span class="seg-icon">{{ s.icon }}</span>
-
               <span class="seg-text">
                 <span class="seg-kicker">Nivel</span>
                 <span class="seg-label">Semestre {{ s.num }}</span>
@@ -39,21 +30,15 @@
             </button>
           </div>
 
-
-
-
           <!-- mini resumen -->
           <div class="hero-bottom">
             <div class="pill">
               <span class="dot"></span>
               <strong>{{ tituloSemestre }}</strong>
-
               <span class="muted">•</span>
-              <span class="muted">{{ materiasFiltradas.length }} materias</span>
+              <span>{{ materiasFiltradas.length }} materias</span>
               <span class="muted">•</span>
-              <span class="muted">
-                Guardados en este semestre: {{ totalGuardadosSemestre }}
-              </span>
+              <span>Guardados: {{ totalGuardadosSemestre }}</span>
             </div>
           </div>
         </header>

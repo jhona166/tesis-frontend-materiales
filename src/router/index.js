@@ -13,6 +13,8 @@ import MateriasPage from "../pages/MateriasPage.vue";
 import PreguntasGenEstudiantePage from "../pages/PreguntasGenEstudiantePage.vue";
 import PreguntasApoyoEstudiantePage from "../pages/PreguntasApoyoEstudiantePage.vue";
 import AdminAreasPage from "../pages/AdminAreasPage.vue";
+import IaPersistenciaPage from "../pages/IaPersistenciaPage.vue";
+
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
 
@@ -177,6 +179,24 @@ const routes = [
     component: MateriasPage,
     meta: { requiresAuth: true, roles: ["ADMIN"] },
   },
+
+{
+  path: "/preguntas-genestudiante/expandir-ollama",
+  name: "ExpandirPreguntaOllama",
+  component: () => import("../components/ExpandirPreguntaOllamaComponente.vue"),
+  meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+},
+
+
+  {
+  path: "/admin/ia-persistencia",
+  name: "IaPersistencia",
+  component: IaPersistenciaPage,
+  meta: { requiresAuth: true, roles: ["ADMIN"] },
+},
+
+
+
 
   { path: "/profesor-preguntas", redirect: "/profesor/preguntas" },
   { path: "/:pathMatch(.*)*", redirect: "/login" },

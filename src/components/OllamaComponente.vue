@@ -1,14 +1,8 @@
 <template>
   <div class="ollama-component">
     <div class="ollama-header">
-      <button
-        type="button"
-        class="ollama-tab"
-        @click="togglePanel"
-        :aria-expanded="panelAbierto ? 'true' : 'false'"
-        aria-controls="ollamaBody"
-        title="Mostrar / Ocultar asistente"
-      >
+      <button type="button" class="ollama-tab" @click="togglePanel" :aria-expanded="panelAbierto ? 'true' : 'false'"
+        aria-controls="ollamaBody" title="Mostrar / Ocultar asistente">
         Asistente virtual
         <span class="tab-icon">{{ panelAbierto ? "▾" : "▸" }}</span>
       </button>
@@ -16,19 +10,10 @@
 
     <div id="ollamaBody" v-show="panelAbierto" class="ollama-body">
       <div class="input-group">
-        <input
-          v-model="query"
-          type="text"
-          placeholder="Hola, ¿en qué puedo ayudarte?"
-          @keyup.enter="generarRespuesta"
-          :disabled="loading"
-        />
+        <input v-model="query" type="text" placeholder="Hola, ¿en qué puedo ayudarte?" @keyup.enter="generarRespuesta"
+          :disabled="loading" />
 
-        <button
-          @click="generarRespuesta"
-          :disabled="loading || !query.trim()"
-          class="btn-generar"
-        >
+        <button @click="generarRespuesta" :disabled="loading || !query.trim()" class="btn-generar">
           {{ loading ? "Generando..." : "Generar Respuesta" }}
         </button>
 
@@ -38,18 +23,12 @@
       </div>
 
       <div class="chat-container" ref="chatContainer">
-        <div
-          v-for="(msg, index) in chatHistory"
-          :key="index"
-          class="message-row"
-          :class="msg.from === 'user' ? 'from-user' : 'from-bot'"
-        >
-          <div
-            :class="[
-              'message-bubble',
-              { 'user-message': msg.from === 'user', 'bot-message': msg.from === 'bot' }
-            ]"
-          >
+        <div v-for="(msg, index) in chatHistory" :key="index" class="message-row"
+          :class="msg.from === 'user' ? 'from-user' : 'from-bot'">
+          <div :class="[
+            'message-bubble',
+            { 'user-message': msg.from === 'user', 'bot-message': msg.from === 'bot' }
+          ]">
             <div v-if="msg.pending" class="typing">
               <span class="typing-text">Pensando</span>
               <span class="dot"></span>
@@ -57,11 +36,7 @@
               <span class="dot"></span>
             </div>
 
-            <div
-              v-else
-              class="msg-text"
-              v-html="formatText(msg.text || '')"
-            ></div>
+            <div v-else class="msg-text" v-html="formatText(msg.text || '')"></div>
           </div>
         </div>
       </div>
@@ -75,6 +50,9 @@
 
 <script>
 import { enviarMensajeFachada } from "../client/Ollama.js";
+import { registrarInteraccionIa } from "../client/IaPersistenciaClient.js";
+
+
 import { getUsuarioSesion } from "../client/UserClient.js";
 
 export default {
@@ -155,11 +133,35 @@ export default {
 
       this.$nextTick(() => this.scrollToBottom());
 
+
+
       try {
+        const inicioIa = performance.now();
+
         let responseText = await enviarMensajeFachada(
           [{ role: "user", content: prompt }],
           this.model
         );
+
+        const finIa = performance.now();
+
+        await registrarInteraccionIa({
+          modulo: "IA",
+          tipo: "Consulta al asistente virtual",
+          tiempoAsistenteMs: Math.round(finIa - inicioIa),
+          tiempoPreguntasMs: 0,
+          tiempoOpenalexMs: 0,
+          cantidadPreguntas: 1,
+          cantidadResultados: 0,
+          promptConsulta: prompt,
+          detalle: "Consulta realizada al asistente virtual Ollama",
+        }).catch((e) => {
+          console.error("No se pudo registrar interacción IA:", e);
+        });
+
+
+
+
 
         if (!responseText || String(responseText).trim() === "") {
           responseText =
@@ -221,11 +223,9 @@ export default {
   inset: 0;
   border-radius: 22px;
   padding: 2px;
-  background: linear-gradient(
-    135deg,
-    rgba(74, 136, 199, 0.55),
-    rgba(148, 163, 184, 0.45)
-  );
+  background: linear-gradient(135deg,
+      rgba(74, 136, 199, 0.55),
+      rgba(148, 163, 184, 0.45));
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -499,10 +499,14 @@ button.btn-generar:focus-visible {
 }
 
 @keyframes bounce {
-  0%, 80%, 100% {
+
+  0%,
+  80%,
+  100% {
     transform: translateY(0);
     opacity: 0.4;
   }
+
   40% {
     transform: translateY(-4px);
     opacity: 1;

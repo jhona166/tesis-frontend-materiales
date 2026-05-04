@@ -99,7 +99,9 @@ const links = computed(() => {
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
       { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
       { label: "Administrar Áreas", to: "/admin/areas" },
+      { label: "Panel IA - Persistencia", to: "/admin/ia-persistencia" },
 
+    
     ];
   }
   return [

@@ -29,11 +29,7 @@
               @input="onAreaInput"
             />
             <datalist id="lista-areas-estudio">
-              <option
-                v-for="a in areas"
-                :key="a.id"
-                :value="a.nombre"
-              />
+              <option v-for="a in areas" :key="a.id" :value="a.nombre" />
             </datalist>
           </div>
 
@@ -47,11 +43,7 @@
               @input="onEspInput"
             />
             <datalist id="lista-areas-especificas">
-              <option
-                v-for="e in especificas"
-                :key="e.id"
-                :value="e.nombre"
-              />
+              <option v-for="e in especificas" :key="e.id" :value="e.nombre" />
             </datalist>
           </div>
 
@@ -99,19 +91,11 @@
             <span v-else>Generar preguntas</span>
           </button>
 
-          <button
-            @click="crearPreguntaManual"
-            class="btn-base btn-secondary"
-            type="button"
-          >
+          <button @click="crearPreguntaManual" class="btn-base btn-secondary" type="button">
             Mis Apuntes
           </button>
 
-          <button
-            @click="irPreguntasApoyo"
-            class="btn-base btn-secondary"
-            type="button"
-          >
+          <button @click="irPreguntasApoyo" class="btn-base btn-secondary" type="button">
             Mis Preguntas
           </button>
         </div>
@@ -134,6 +118,7 @@
                   <label class="question-manual-label">
                     <strong>{{ p.numero }}.</strong> Comentario
                   </label>
+
                   <textarea
                     v-model="p.enunciado"
                     class="input-base question-editor"
@@ -144,6 +129,7 @@
                   <label class="question-manual-label respuesta-label">
                     <strong>R:</strong> Detalles
                   </label>
+
                   <textarea
                     v-model="p.respuesta"
                     class="input-base question-editor"
@@ -157,35 +143,37 @@
                     <strong>{{ p.numero }}.</strong> {{ p.enunciado }}
                   </p>
 
-                  <p
-                    v-if="String(p.respuesta || '').trim()"
-                    class="question-answer-inline"
-                  >
+                  <p v-if="String(p.respuesta || '').trim()" class="question-answer-inline">
                     <strong>R:</strong> {{ p.respuesta }}
                   </p>
                 </template>
               </div>
 
-              <button
-                @click="guardarGenerada(p)"
-                :disabled="isGuardando(p.numero) || !!p.guardada"
-                :class="[
-                  'btn-base',
-                  'btn-inline-save',
-                  p.guardada
-                    ? 'saved-btn'
-                    : (isGuardando(p.numero) ? 'saving-btn' : 'success-btn')
-                ]"
-              >
-                <span v-if="p.guardada">Guardada</span>
-                <span v-else-if="isGuardando(p.numero)">Guardando...</span>
-                <span v-else>Guardar</span>
-              </button>
+              <div class="acciones-pregunta">
+                <button
+                  @click="guardarGenerada(p)"
+                  class="btn-base btn-guardar"
+                  type="button"
+                  :disabled="isGuardando(p.numero) || p.guardada"
+                >
+                  <span v-if="isGuardando(p.numero)">GUARDANDO...</span>
+                  <span v-else-if="p.guardada">GUARDADO</span>
+                  <span v-else>GUARDAR</span>
+                </button>
+
+                <button
+                  @click="expandirConOllama(p)"
+                  class="btn-base btn-expandir"
+                  type="button"
+                >
+                  EXPANDIR (IA)
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div v-else class="empty-text">Aún no generas preguntas.</div>
+        <div v-else class="empty-text">Aún no ha generado preguntas.</div>
       </div>
     </main>
   </div>
@@ -195,12 +183,16 @@
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getUsuarioIdSesion } from "../client/UserClient.js";
+import { registrarInteraccionIa } from "../client/IaPersistenciaClient.js";
+
 import {
   listarAreasFachada,
   listarEspecificasFachada,
 } from "../client/AreasClient.js";
+
 import { generarPreguntasFachada } from "../client/OllamaClient.js";
 import { guardarPreguntaApoyoEstudianteFachada } from "../client/PreguntasApoyoEstudianteClient.js";
+
 import "../styles/Global.css";
 import "../styles/ProfesorPreguntas.css";
 
@@ -367,6 +359,7 @@ const extraerPrimerJsonValido = (texto) => {
 
   const inicioArray = limpio.indexOf("[");
   const finArray = limpio.lastIndexOf("]");
+
   if (inicioArray !== -1 && finArray !== -1 && finArray > inicioArray) {
     const candidato = limpio.slice(inicioArray, finArray + 1);
     const parsed = intentarParsearJson(candidato);
@@ -375,6 +368,7 @@ const extraerPrimerJsonValido = (texto) => {
 
   const inicioObj = limpio.indexOf("{");
   const finObj = limpio.lastIndexOf("}");
+
   if (inicioObj !== -1 && finObj !== -1 && finObj > inicioObj) {
     const candidato = limpio.slice(inicioObj, finObj + 1);
     const parsed = intentarParsearJson(candidato);
@@ -431,6 +425,7 @@ const extraerObjetosJson = (texto) => {
         }
         buffer = "";
       }
+
       continue;
     }
 
@@ -454,6 +449,7 @@ const extraerPreguntasPorLineas = (texto) => {
   return partes
     .map((bloque, idx) => {
       const lineas = bloque.split("\n").map((x) => x.trim()).filter(Boolean);
+
       const enunciado = (lineas[0] || "")
         .replace(/^\d+\.\s*/, "")
         .replace(/^Pregunta\s*\d+[:.]?\s*/i, "")
@@ -530,6 +526,7 @@ const construirDesdeTextoCrudo = (texto) => {
   }
 
   const objetos = extraerObjetosJson(texto);
+
   if (objetos.length) {
     return objetos
       .map((p, idx) => normalizarPregunta(p, idx))
@@ -628,7 +625,9 @@ const generarLote = async (cantidadSolicitada) => {
     rawTexto:
       typeof resp?.raw === "string"
         ? resp.raw
-        : (typeof resp?.textoCrudo === "string" ? resp.textoCrudo : null),
+        : typeof resp?.textoCrudo === "string"
+          ? resp.textoCrudo
+          : null,
   };
 };
 
@@ -646,6 +645,7 @@ const generar = async () => {
   cantidad.value = cantidadDeseada;
 
   loadingGen.value = true;
+  const inicioPreguntas = performance.now();
 
   try {
     let acumuladas = [];
@@ -659,10 +659,7 @@ const generar = async () => {
 
       if (lote.rawTexto) rawPartes.push(lote.rawTexto);
 
-      acumuladas = deduplicarPreguntas([
-        ...acumuladas,
-        ...lote.lista,
-      ]);
+      acumuladas = deduplicarPreguntas([...acumuladas, ...lote.lista]);
 
       if (acumuladas.length >= cantidadDeseada) break;
     }
@@ -671,13 +668,28 @@ const generar = async () => {
     preguntas.value = acumuladas;
     raw.value = rawPartes.length ? rawPartes.join("\n\n") : null;
 
+    const finPreguntas = performance.now();
+
+    await registrarInteraccionIa({
+      modulo: "PREGUNTAS",
+      tipo: "Generación de preguntas estudiante",
+      tiempoAsistenteMs: 0,
+      tiempoPreguntasMs: Math.round(finPreguntas - inicioPreguntas),
+      tiempoOpenalexMs: 0,
+      cantidadPreguntas: preguntas.value.length,
+      cantidadResultados: 0,
+      detalle: `Generación de preguntas para estudiante. Tema: ${tema.value}. Preguntas obtenidas: ${preguntas.value.length}`,
+    }).catch((e) => {
+      console.error("No se pudo registrar generación de preguntas:", e);
+    });
+
     if (!preguntas.value.length && !raw.value) {
       errorMsg.value = "No se obtuvieron preguntas en este intento.";
       return;
     }
 
     if (preguntas.value.length < cantidadDeseada) {
-      errorMsg.value = `Se solicitaron ${cantidadDeseada} preguntas, pero solo se pudieron obtener. Porfavor intenta de nuevo.`;
+      errorMsg.value = `Se solicitaron ${cantidadDeseada} preguntas, pero solo se pudieron obtener ${preguntas.value.length}. Por favor intenta de nuevo.`;
     }
   } catch (e) {
     errorMsg.value = errText(e);
@@ -689,7 +701,7 @@ const generar = async () => {
 const guardarGenerada = async (p) => {
   const key = k(p.numero);
 
-  if (p.guardada) return;
+  if (p.guardada || isGuardando(p.numero)) return;
 
   if (!usuarioId.value) {
     errorMsg.value = "No se encontró la sesión del estudiante.";
@@ -706,6 +718,7 @@ const guardarGenerada = async (p) => {
     return;
   }
 
+  errorMsg.value = "";
   guardandoIds.value.add(key);
   guardandoIds.value = new Set(guardandoIds.value);
 
@@ -722,6 +735,7 @@ const guardarGenerada = async (p) => {
     });
 
     const idx = preguntas.value.findIndex((x) => k(x.numero) === key);
+
     if (idx !== -1) {
       preguntas.value[idx] = {
         ...preguntas.value[idx],
@@ -741,6 +755,21 @@ const irPreguntasApoyo = () => {
   router.push("/preguntas-apoyo-estudiante");
 };
 
+const expandirConOllama = (p) => {
+  const payload = {
+    pregunta: p.enunciado || "",
+    respuesta: p.respuesta || "",
+    tema: tema.value || "",
+    areaId: areaId.value || null,
+    espId: espId.value || null,
+    nivel: nivel.value || "",
+    tipo: p.tipo || tipo.value || "GENERADA_IA",
+  };
+
+  sessionStorage.setItem("preguntaExpandirOllama", JSON.stringify(payload));
+  router.push("/preguntas-genestudiante/expandir-ollama");
+};
+
 onMounted(async () => {
   cantidad.value = CANTIDAD_DEFAULT;
 
@@ -757,4 +786,79 @@ onMounted(async () => {
   margin-top: 10px;
   display: block;
 }
+
+.question-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.question-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.acciones-pregunta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 170px;
+}
+
+.btn-guardar {
+  background: #08a870 !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 14px 24px rgba(8, 168, 112, 0.18);
+}
+
+.btn-guardar:hover:not(:disabled) {
+  background: #079260 !important;
+}
+
+.btn-guardar:disabled {
+  background: #9ca3af !important;
+  color: #ffffff !important;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.85;
+}
+
+.btn-expandir {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.18);
+}
+
+.btn-expandir:hover {
+  background: #1d4ed8 !important;
+}
+
+@media (max-width: 800px) {
+  .question-inline-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acciones-pregunta {
+    align-items: stretch;
+    width: 100%;
+  }
+
+
+
+}
+.acciones-pregunta .btn-base {
+  width: 170px;
+  min-width: 170px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 </style>

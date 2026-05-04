@@ -303,6 +303,12 @@ import "../styles/Principal.css";
 import OllamaComponente from "./OllamaComponente.vue";
 import FooterComponente from "./FooterComponente.vue";
 
+
+
+import { registrarInteraccionIa } from "../client/IaPersistenciaClient.js";
+
+
+
 import { http } from "../client/http.js";
 import { guardarRecursoFachada } from "../client/RecursoClient.js";
 import { obtenerTodosFachada } from "../client/Materias.js";
@@ -657,37 +663,55 @@ export default {
       }
     },
 
-    async fetchOpenAlexPage(page, append = false) {
-      try {
-        const resp = await http.get("/openalex/cards-paged", {
-          params: {
-            q: this.searchText,
-            page,
-            perPage: 20,
-            sort: this.openAlexFilters.sort,
-            type: this.openAlexFilters.type || null,
-            fromYear: this.openAlexFilters.fromYear || null,
-            toYear: this.openAlexFilters.toYear || null,
-            openAccess: this.openAlexFilters.openAccess || null,
-            onlyPdf: this.openAlexFilters.onlyPdf || null,
-          },
-        });
+async fetchOpenAlexPage(page, append = false) {
+  const inicioOpenAlex = performance.now();
 
-        const items = resp.data?.items || [];
-        this.resultadosOpenAlex = append
-          ? [...this.resultadosOpenAlex, ...items]
-          : items;
+  try {
+    const resp = await http.get("/openalex/cards-paged", {
+      params: {
+        q: this.searchText,
+        page,
+        perPage: 20,
+        sort: this.openAlexFilters.sort,
+        type: this.openAlexFilters.type || null,
+        fromYear: this.openAlexFilters.fromYear || null,
+        toYear: this.openAlexFilters.toYear || null,
+        openAccess: this.openAlexFilters.openAccess || null,
+        onlyPdf: this.openAlexFilters.onlyPdf || null,
+      },
+    });
 
-        this.openAlexPage = resp.data?.page || page;
-        this.openAlexHasNext = !!resp.data?.hasNext;
-        this.openAlexMode = resp.data?.mode || "moderate";
-        this.openAlexRemainingCredits = resp.data?.remainingCredits ?? null;
+    const finOpenAlex = performance.now();
 
-      } catch (e) {
-        console.error("Error OpenAlex:", e?.response?.data || e.message || e);
-        if (!append) this.resultadosOpenAlex = [];
-      }
-    },
+    const items = resp.data?.items || [];
+
+    this.resultadosOpenAlex = append
+      ? [...this.resultadosOpenAlex, ...items]
+      : items;
+
+    this.openAlexPage = resp.data?.page || page;
+    this.openAlexHasNext = !!resp.data?.hasNext;
+    this.openAlexMode = resp.data?.mode || "moderate";
+    this.openAlexRemainingCredits = resp.data?.remainingCredits ?? null;
+
+    await registrarInteraccionIa({
+      modulo: "OPENALEX",
+      tipo: append ? "Carga de más resultados OpenAlex" : "Consulta académica en OpenAlex",
+      tiempoAsistenteMs: 0,
+      tiempoPreguntasMs: 0,
+      tiempoOpenalexMs: Math.round(finOpenAlex - inicioOpenAlex),
+      cantidadPreguntas: 0,
+      cantidadResultados: items.length,
+      detalle: `Consulta OpenAlex: "${this.searchText || "sin término"}". Resultados obtenidos: ${items.length}`,
+    }).catch((e) => {
+      console.error("No se pudo registrar consulta OpenAlex:", e);
+    });
+
+  } catch (e) {
+    console.error("Error OpenAlex:", e?.response?.data || e.message || e);
+    if (!append) this.resultadosOpenAlex = [];
+  }
+},
 
     async buscarOpenAlex() {
       this.openAlexPage = 1;
