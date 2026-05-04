@@ -14,6 +14,7 @@ import PreguntasGenEstudiantePage from "../pages/PreguntasGenEstudiantePage.vue"
 import PreguntasApoyoEstudiantePage from "../pages/PreguntasApoyoEstudiantePage.vue";
 import AdminAreasPage from "../pages/AdminAreasPage.vue";
 import IaPersistenciaPage from "../pages/IaPersistenciaPage.vue";
+import VerificarEmailPage from "../pages/VerificarEmailPage.vue";
 
 
 import { sesionActiva, getUsuarioSesion } from "../client/UserClient.js";
@@ -164,7 +165,12 @@ const routes = [
     meta: { requiresAuth: true, roles: ["PROFESOR", "ADMIN"] },
   },
 
-
+  {
+    path: "/verificar-email",
+    name: "VerificarEmail",
+    component: VerificarEmailPage,
+    meta: { public: true },
+  },
 
 
   {
@@ -180,20 +186,20 @@ const routes = [
     meta: { requiresAuth: true, roles: ["ADMIN"] },
   },
 
-{
-  path: "/preguntas-genestudiante/expandir-ollama",
-  name: "ExpandirPreguntaOllama",
-  component: () => import("../components/ExpandirPreguntaOllamaComponente.vue"),
-  meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
-},
+  {
+    path: "/preguntas-genestudiante/expandir-ollama",
+    name: "ExpandirPreguntaOllama",
+    component: () => import("../components/ExpandirPreguntaOllamaComponente.vue"),
+    meta: { requiresAuth: true, roles: ["ESTUDIANTE"] },
+  },
 
 
   {
-  path: "/admin/ia-persistencia",
-  name: "IaPersistencia",
-  component: IaPersistenciaPage,
-  meta: { requiresAuth: true, roles: ["ADMIN"] },
-},
+    path: "/admin/ia-persistencia",
+    name: "IaPersistencia",
+    component: IaPersistenciaPage,
+    meta: { requiresAuth: true, roles: ["ADMIN"] },
+  },
 
 
 
