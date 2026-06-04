@@ -3,7 +3,7 @@
     <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
       <div class="banco-container">
         <header class="banco-header">
-          <h3 class="banco-titulo">Preguntas de apoyo</h3>
+          <h3 class="banco-titulo">PREGUNTAS DE APOYO</h3>
         </header>
 
         <div v-if="errorMsg" class="banco-error">

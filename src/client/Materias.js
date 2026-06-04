@@ -2,8 +2,6 @@ import axios from "axios";
 
 const URL_BASE = "/api/asignaturas";
 
-// ================== HELPERS ================== //
-
 /**
  * Normaliza la descripción para que soporte:
  * - Array: ["a","b"]
@@ -27,7 +25,7 @@ export const normalizarDescripcion = (descripcion) => {
       .filter(Boolean);
   }
 
-  // 2) Si viene como objeto raro (por ejemplo {items:[...]})
+  // 2) Si viene como objeto desconocido (por ejemplo {items:[...]})
   if (typeof descripcion === "object") {
     if (Array.isArray(descripcion.items)) return normalizarDescripcion(descripcion.items);
     return JSON.stringify(descripcion);
@@ -37,8 +35,8 @@ export const normalizarDescripcion = (descripcion) => {
   let s = String(descripcion).trim();
   if (!s || s === "{}") return "";
 
-  // ✅ 3.1) Si viene como array de PostgreSQL en texto: {"a","b"}
-  // (Tu caso más probable según pgAdmin)
+  // 3.1) Si viene como array de PostgreSQL en texto: {"a","b"}
+
   if (s.startsWith("{") && s.endsWith("}")) {
     const inner = s.slice(1, -1).trim(); // quita llaves
     if (!inner) return "";
@@ -65,7 +63,7 @@ export const normalizarDescripcion = (descripcion) => {
       if (typeof parsed === "string") return parsed.trim();
       return JSON.stringify(parsed);
     } catch {
-      // sigue abajo
+    
     }
   }
 
@@ -86,19 +84,11 @@ export const normalizarDescripcion = (descripcion) => {
 
 const obtenerTodos = async () => {
   const { data } = await axios.get(URL_BASE);
-
-  // 🔎 DEBUG opcional: descomenta 1 vez para ver qué llega
-  // console.log("obtenerTodos -> ejemplo item:", data?.[0]);
-
   return data;
 };
 
 const obtenerPorId = async (id) => {
   const { data } = await axios.get(`${URL_BASE}/${id}`);
-
-  // 🔎 DEBUG opcional: descomenta para ver el detalle real
-  // console.log("obtenerPorId ->", data);
-
   return data;
 };
 

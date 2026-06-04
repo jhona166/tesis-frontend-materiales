@@ -28,6 +28,7 @@
 }
 
 .page-wrap {
+  margin-top: -70px;
   transition: margin-left 0.25s ease;
   min-height: 100vh;
   background: transparent;
@@ -41,7 +42,8 @@
   color: var(--color-primary-dark);
   position: relative;
   display: inline-block;
-  margin-bottom: 2rem;
+
+  margin-bottom: 10px;
 }
 
 .titulo-principal::after {

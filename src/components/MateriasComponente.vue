@@ -4,7 +4,7 @@
       <div class="materias-container">
         <div class="materias-header">
           <div>
-            <h1 class="materias-titulo">Materias de la carrera</h1>
+            <h1 class="materias-titulo">MATERIAS DE LA CARRERA</h1>
             <p class="materias-subtitulo">
               Administra las asignaturas organizadas por semestre.
             </p>

@@ -2,46 +2,59 @@
   <div class="principal-page">
     <div class="page-wrap">
       <div class="home-container">
-        <header class="home-header">
-          <div class="branding-header">
-            <div class="branding-texto">
-              <h1 class="titulo-principal titulo-sublime">
-                Libreria Digital de Ingeniería en materiales
+
+        <header
+          class="home-header hero-fiq"
+          :style="{ backgroundImage: `url(${facultadImg})` }"
+        >
+          <div class="hero-fiq-content">
+            <div class="hero-fiq-text">
+              <h1 class="titulo-principal">
+                BIBLIOTECA DIGITAL DE INGENIERÍA EN MATERIALES
               </h1>
+
+              <p class="hero-fiq-subtitle">
+                
+              </p>
+
+              <div class="hero-fiq-buttons">
+                <button class="btn-hero btn-hero-light" @click="irRutaAprendizaje">
+                  <span>🧭</span>
+                  Ruta de aprendizaje
+                </button>
+
+                <button class="btn-hero btn-hero-outline" @click="irPreguntasEstudiante">
+                  <span>📘</span>
+                  Banco de preguntas
+                </button>
+              </div>
             </div>
-            <img :src="logoUce" alt="Logo UCE" class="logo-uce" />
+
+            <!-- <img :src="logoUce" alt="Logo UCE" class="hero-logo-uce" /> -->
           </div>
         </header>
-
-        <div class="botonera-centrada">
-          <button class="btn-temas btn-ruta" @click="irRutaAprendizaje">
-            <span class="btn-icono">🧭</span>
-            <span>Ruta de aprendizaje</span>
-          </button>
-
-          <button class="btn-temas btn-banco" @click="irPreguntasEstudiante">
-            <span class="btn-icono">📘</span>
-            <span>Banco de preguntas</span>
-          </button>
-        </div>
 
         <p class="frase-elegante">
           Asistente virtual, plantea tus preguntas o dudas generales y recibe apoyo de inmediato
         </p>
+
         <section class="ollama-section">
           <OllamaComponente :key="`ollama_${usuarioId}`" />
         </section>
 
-
         <p class="frase-elegante">
-          Realiza tus consultas específicas en OpenAlex: aquí puedes buscar artículos, papers e investigaciones
-          académicas
+          Realiza tus consultas específicas en OpenAlex: aquí puedes buscar artículos, papers e investigaciones académicas
         </p>
 
         <section class="buscador-section">
           <div class="buscador-row buscador-row-con-filtros">
-            <input v-model="searchText" type="text" class="buscador-input"
-              placeholder="Buscar por título, autores, palabra clave..." @keyup.enter="buscar" />
+            <input
+              v-model="searchText"
+              type="text"
+              class="buscador-input"
+              placeholder="Buscar por título, autores, palabra clave..."
+              @keyup.enter="buscar"
+            />
 
             <label class="toggle-filtros-inline">
               <input v-model="showOpenAlexFilters" type="checkbox" />
@@ -49,14 +62,15 @@
             </label>
 
             <div class="buscador-actions">
-              <button class="btn-buscar" @click="buscar" :disabled="cargandoBusqueda || cargandoOpenAlex">
+              <button
+                class="btn-buscar"
+                @click="buscar"
+                :disabled="cargandoBusqueda || cargandoOpenAlex"
+              >
                 {{ cargandoBusqueda || cargandoOpenAlex ? "Buscando..." : "Buscar" }}
               </button>
             </div>
           </div>
-
-
-
 
           <label class="toggle-filtros-check">
             <input v-model="showOpenAlexFilters" type="checkbox" />
@@ -81,11 +95,23 @@
                 <option value="review">Reviews</option>
               </select>
 
-              <input v-model="openAlexFilters.fromYear" type="number" class="filtro-input" placeholder="Año desde"
-                min="1900" max="2100" />
+              <input
+                v-model="openAlexFilters.fromYear"
+                type="number"
+                class="filtro-input"
+                placeholder="Año desde"
+                min="1900"
+                max="2100"
+              />
 
-              <input v-model="openAlexFilters.toYear" type="number" class="filtro-input" placeholder="Año hasta"
-                min="1900" max="2100" />
+              <input
+                v-model="openAlexFilters.toYear"
+                type="number"
+                class="filtro-input"
+                placeholder="Año hasta"
+                min="1900"
+                max="2100"
+              />
             </div>
 
             <div class="filtros-extra">
@@ -103,15 +129,9 @@
             <p v-if="openAlexRemainingCredits !== null" class="estado-openalex">
               Créditos restantes: {{ openAlexRemainingCredits }} |
               Modo de búsqueda:
-              {{ openAlexMode === 'simple' ? 'ahorro' : 'optimizado' }}
+              {{ openAlexMode === "simple" ? "ahorro" : "optimizado" }}
             </p>
           </div>
-
-
-
-
-
-
         </section>
 
         <section v-if="busquedaRealizada" class="resultados-section">
@@ -122,19 +142,24 @@
           <p v-if="cargandoOpenAlex" class="texto-vacio">Consultando OpenAlex...</p>
 
           <ul v-if="resultadosOpenAlex.length" class="lista-resultados">
-            <li v-for="paper in resultadosOpenAlex" :key="paper.doi || paper.id || paper.title" class="card-recurso">
+            <li
+              v-for="paper in resultadosOpenAlex"
+              :key="paper.doi || paper.id || paper.title"
+              class="card-recurso"
+            >
               <div class="card-header">
                 <h3 class="recurso-titulo">{{ paper.title }}</h3>
 
-                <button class="btn-favorito" :class="{ activo: esFavoritoExterno(keyForPaper(paper)) }"
-                  @click="toggleFavoritoExterno(keyForPaper(paper), paper.title)" aria-label="Me gusta"
-                  title="Me gusta">
+                <button
+                  class="btn-favorito"
+                  :class="{ activo: esFavoritoExterno(keyForPaper(paper)) }"
+                  @click="toggleFavoritoExterno(keyForPaper(paper), paper.title)"
+                  aria-label="Me gusta"
+                  title="Me gusta"
+                >
                   👍
                 </button>
               </div>
-
-
-
 
               <p class="recurso-meta">
                 <span v-if="paper.year">{{ paper.year }} • </span>
@@ -153,11 +178,6 @@
                 <strong>Keywords:</strong> {{ paper.keywords.join(", ") }}
               </p>
 
-
-
-
-
-
               <div class="recurso-acciones">
                 <button v-if="paper.landingPageUrl || paper.id || paper.doi" @click="abrirOpenAlex(paper)">
                   Abrir recurso
@@ -167,14 +187,17 @@
                   Descargar PDF
                 </button>
 
-                <button @click="guardarPaper(paper)"
-                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))" :class="[
+                <button
+                  @click="guardarPaper(paper)"
+                  :disabled="savingExternos.has(keyForPaper(paper)) || savedExternos.has(keyForPaper(paper))"
+                  :class="[
                     'btn-guardar-paper',
                     {
                       'btn-guardado': savedExternos.has(keyForPaper(paper)),
                       'btn-guardando': savingExternos.has(keyForPaper(paper))
                     }
-                  ]">
+                  ]"
+                >
                   {{
                     savedExternos.has(keyForPaper(paper))
                       ? "Guardado"
@@ -192,8 +215,12 @@
           </p>
 
           <div v-if="resultadosOpenAlex.length" style="display:flex; justify-content:center; margin-top:16px;">
-            <button class="btn-confirmar" v-if="openAlexHasNext" @click="cargarMasOpenAlex"
-              :disabled="cargandoMasOpenAlex || cargandoOpenAlex">
+            <button
+              class="btn-confirmar"
+              v-if="openAlexHasNext"
+              @click="cargarMasOpenAlex"
+              :disabled="cargandoMasOpenAlex || cargandoOpenAlex"
+            >
               {{ cargandoMasOpenAlex ? "Cargando..." : "Cargar más" }}
             </button>
 
@@ -207,8 +234,12 @@
           <div class="reco-header">
             <h2 class="titulo-resultados">Recomendado para ti</h2>
 
-            <button class="btn-actualizar" @click="cargarRecomendaciones" :disabled="cargandoRecomendaciones"
-              title="Actualizar recomendaciones">
+            <button
+              class="btn-actualizar"
+              @click="cargarRecomendaciones"
+              :disabled="cargandoRecomendaciones"
+              title="Actualizar recomendaciones"
+            >
               {{ cargandoRecomendaciones ? "Actualizando..." : "Actualizar" }}
             </button>
           </div>
@@ -216,12 +247,13 @@
           <p v-if="errorRecomendaciones" class="mensaje-error">
             {{ errorRecomendaciones }}
           </p>
+
           <p v-else-if="cargandoRecomendaciones" class="texto-vacio">
             Generando recomendaciones...
           </p>
 
           <p v-else-if="recomendaciones.length === 0" class="texto-vacio">
-            Aún no hay recomendaciones. Abre recursos (internos o OpenAlex) y se irán personalizando.
+            Aún no hay recomendaciones. Abre recursos internos o de OpenAlex y se irán personalizando.
           </p>
 
           <ul v-else class="lista-resultados">
@@ -255,9 +287,15 @@
 
         <div class="modal-seccion">
           <h3>Paso 1: Selecciona el Semestre</h3>
+
           <div class="semestres-lista">
-            <button v-for="semestre in semestres" :key="semestre.key" class="semestre-item"
-              :class="{ activo: semestreSeleccionado === semestre.key }" @click="semestreSeleccionado = semestre.key">
+            <button
+              v-for="semestre in semestres"
+              :key="semestre.key"
+              class="semestre-item"
+              :class="{ activo: semestreSeleccionado === semestre.key }"
+              @click="semestreSeleccionado = semestre.key"
+            >
               Semestre {{ semestre.num }}
             </button>
           </div>
@@ -275,8 +313,13 @@
               No hay materias disponibles para este semestre.
             </div>
 
-            <button v-for="materia in filtrarMateriasActuales()" :key="materia.id" class="materia-item"
-              :class="{ activa: materiaSeleccionada?.id === materia.id }" @click="materiaSeleccionada = materia">
+            <button
+              v-for="materia in filtrarMateriasActuales()"
+              :key="materia.id"
+              class="materia-item"
+              :class="{ activa: materiaSeleccionada?.id === materia.id }"
+              @click="materiaSeleccionada = materia"
+            >
               <span class="materia-nombre">{{ materia.nombre }}</span>
             </button>
           </div>
@@ -287,8 +330,11 @@
             Cancelar
           </button>
 
-          <button class="btn-confirmar" :disabled="!semestreSeleccionado || !materiaSeleccionada"
-            @click="confirmarGuardarPaper">
+          <button
+            class="btn-confirmar"
+            :disabled="!semestreSeleccionado || !materiaSeleccionada"
+            @click="confirmarGuardarPaper"
+          >
             Guardar
           </button>
         </div>
@@ -303,18 +349,11 @@ import "../styles/Principal.css";
 import OllamaComponente from "./OllamaComponente.vue";
 import FooterComponente from "./FooterComponente.vue";
 
-
-
 import { registrarInteraccionIa } from "../client/IaPersistenciaClient.js";
-
-
-
 import { http } from "../client/http.js";
 import { guardarRecursoFachada } from "../client/RecursoClient.js";
 import { obtenerTodosFachada } from "../client/Materias.js";
-import {
-  obtenerRecomendacionesFachada,
-} from "../client/RecommendationClient.js";
+import { obtenerRecomendacionesFachada } from "../client/RecommendationClient.js";
 import { getUsuarioSesion } from "../client/UserClient.js";
 import {
   guardarUserResourceFachada,
@@ -323,6 +362,7 @@ import {
 import { obtenerRecursoPorIdFachada } from "../client/RecursoClient.js";
 
 import logoUce from "../image/logo_uce.png";
+import facultadImg from "../image/facultad.png";
 
 export default {
   name: "PrincipalComponente",
@@ -331,10 +371,9 @@ export default {
   data() {
     return {
       logoUce,
-
+      facultadImg,
 
       showOpenAlexFilters: false,
-
       menuAbierto: false,
       searchText: "",
       filtros: { subjectId: null, topicId: null, nivel: "", tipo: "", anio: "" },
@@ -355,6 +394,7 @@ export default {
       openAlexPage: 1,
       openAlexHasNext: false,
       cargandoMasOpenAlex: false,
+
       openAlexFilters: {
         sort: "relevance",
         type: "",
@@ -366,7 +406,6 @@ export default {
 
       openAlexMode: "moderate",
       openAlexRemainingCredits: null,
-
 
       favoritosInternos: new Set(),
       favoritosExternos: new Map(),
@@ -541,10 +580,7 @@ export default {
             ? resp.items
             : [];
       } catch (e) {
-        console.error(
-          "Error cargando recomendaciones:",
-          e?.response?.data || e.message || e
-        );
+        console.error("Error cargando recomendaciones:", e?.response?.data || e.message || e);
         this.errorRecomendaciones = "No se pudieron cargar recomendaciones.";
         this.recomendaciones = [];
       } finally {
@@ -566,10 +602,7 @@ export default {
           relevancia,
         });
       } catch (e) {
-        console.error(
-          "Error registrando click OpenAlex:",
-          e?.response?.data || e.message || e
-        );
+        console.error("Error registrando click OpenAlex:", e?.response?.data || e.message || e);
       }
     },
 
@@ -623,10 +656,7 @@ export default {
           });
         }
       } catch (e) {
-        console.error(
-          "Error registrando click recomendación:",
-          e?.response?.data || e.message || e
-        );
+        console.error("Error registrando click recomendación:", e?.response?.data || e.message || e);
       }
 
       window.open(it.url, "_blank", "noopener,noreferrer");
@@ -663,55 +693,54 @@ export default {
       }
     },
 
-async fetchOpenAlexPage(page, append = false) {
-  const inicioOpenAlex = performance.now();
+    async fetchOpenAlexPage(page, append = false) {
+      const inicioOpenAlex = performance.now();
 
-  try {
-    const resp = await http.get("/openalex/cards-paged", {
-      params: {
-        q: this.searchText,
-        page,
-        perPage: 20,
-        sort: this.openAlexFilters.sort,
-        type: this.openAlexFilters.type || null,
-        fromYear: this.openAlexFilters.fromYear || null,
-        toYear: this.openAlexFilters.toYear || null,
-        openAccess: this.openAlexFilters.openAccess || null,
-        onlyPdf: this.openAlexFilters.onlyPdf || null,
-      },
-    });
+      try {
+        const resp = await http.get("/openalex/cards-paged", {
+          params: {
+            q: this.searchText,
+            page,
+            perPage: 20,
+            sort: this.openAlexFilters.sort,
+            type: this.openAlexFilters.type || null,
+            fromYear: this.openAlexFilters.fromYear || null,
+            toYear: this.openAlexFilters.toYear || null,
+            openAccess: this.openAlexFilters.openAccess || null,
+            onlyPdf: this.openAlexFilters.onlyPdf || null,
+          },
+        });
 
-    const finOpenAlex = performance.now();
+        const finOpenAlex = performance.now();
 
-    const items = resp.data?.items || [];
+        const items = resp.data?.items || [];
 
-    this.resultadosOpenAlex = append
-      ? [...this.resultadosOpenAlex, ...items]
-      : items;
+        this.resultadosOpenAlex = append
+          ? [...this.resultadosOpenAlex, ...items]
+          : items;
 
-    this.openAlexPage = resp.data?.page || page;
-    this.openAlexHasNext = !!resp.data?.hasNext;
-    this.openAlexMode = resp.data?.mode || "moderate";
-    this.openAlexRemainingCredits = resp.data?.remainingCredits ?? null;
+        this.openAlexPage = resp.data?.page || page;
+        this.openAlexHasNext = !!resp.data?.hasNext;
+        this.openAlexMode = resp.data?.mode || "moderate";
+        this.openAlexRemainingCredits = resp.data?.remainingCredits ?? null;
 
-    await registrarInteraccionIa({
-      modulo: "OPENALEX",
-      tipo: append ? "Carga de más resultados OpenAlex" : "Consulta académica en OpenAlex",
-      tiempoAsistenteMs: 0,
-      tiempoPreguntasMs: 0,
-      tiempoOpenalexMs: Math.round(finOpenAlex - inicioOpenAlex),
-      cantidadPreguntas: 0,
-      cantidadResultados: items.length,
-      detalle: `Consulta OpenAlex: "${this.searchText || "sin término"}". Resultados obtenidos: ${items.length}`,
-    }).catch((e) => {
-      console.error("No se pudo registrar consulta OpenAlex:", e);
-    });
-
-  } catch (e) {
-    console.error("Error OpenAlex:", e?.response?.data || e.message || e);
-    if (!append) this.resultadosOpenAlex = [];
-  }
-},
+        await registrarInteraccionIa({
+          modulo: "OPENALEX",
+          tipo: append ? "Carga de más resultados OpenAlex" : "Consulta académica en OpenAlex",
+          tiempoAsistenteMs: 0,
+          tiempoPreguntasMs: 0,
+          tiempoOpenalexMs: Math.round(finOpenAlex - inicioOpenAlex),
+          cantidadPreguntas: 0,
+          cantidadResultados: items.length,
+          detalle: `Consulta OpenAlex: "${this.searchText || "sin término"}". Resultados obtenidos: ${items.length}`,
+        }).catch((e) => {
+          console.error("No se pudo registrar consulta OpenAlex:", e);
+        });
+      } catch (e) {
+        console.error("Error OpenAlex:", e?.response?.data || e.message || e);
+        if (!append) this.resultadosOpenAlex = [];
+      }
+    },
 
     async buscarOpenAlex() {
       this.openAlexPage = 1;
@@ -823,7 +852,7 @@ async fetchOpenAlexPage(page, append = false) {
         url: landingUrl,
         landingPageUrl: landingUrl,
         openalexUrl: paper?.id || null,
-        pdfUrl: pdfUrl,
+        pdfUrl,
         urlArchivo: null,
         url_archivo: null,
         resumen:
@@ -872,10 +901,7 @@ async fetchOpenAlexPage(page, append = false) {
         await this.registrarClickOpenAlex(paper, landingUrl || pdfUrl || null, 5);
         await this.cargarRecomendaciones();
       } catch (e) {
-        console.error(
-          "Error guardando paper en ruta:",
-          e?.response?.data || e.message || e
-        );
+        console.error("Error guardando paper en ruta:", e?.response?.data || e.message || e);
         alert("Ocurrió un error al guardar el recurso.");
       } finally {
         this.savingExternos.delete(key);
@@ -1088,5 +1114,29 @@ async fetchOpenAlexPage(page, append = false) {
     width: 100%;
     justify-content: flex-start;
   }
+}
+
+.reco-header .btn-actualizar {
+  padding: 13px 30px !important;
+  border-radius: 14px !important;
+  border: none !important;
+
+  background: linear-gradient(180deg, #0B84CE 0%, #0076BD 100%) !important;
+  color: #ffffff !important;
+
+  cursor: pointer !important;
+  font-weight: 700 !important;
+
+  box-shadow: 0 12px 24px rgba(0, 118, 189, 0.22) !important;
+}
+
+.reco-header .btn-actualizar:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0A6AA7 0%, #084771 100%) !important;
+  transform: translateY(-1px);
+}
+
+.reco-header .btn-actualizar:disabled {
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
 }
 </style>

@@ -51,3 +51,15 @@ export const eliminarAreaEspecificaFachada = async (espId) => {
 export const eliminarEspecificaFachada = async (espId) => {
   return await eliminarAreaEspecificaFachada(espId);
 };
+
+export const actualizarAreaFachada = async (areaId, nombre) => {
+  const payload = typeof nombre === "object" && nombre !== null ? nombre : { nombre };
+  const { data } = await http.put(`/areas/${Number(areaId)}`, payload);
+  return data;
+};
+
+export const actualizarAreaEspecificaFachada = async (espId, nombre) => {
+  const payload = typeof nombre === "object" && nombre !== null ? nombre : { nombre };
+  const { data } = await http.put(`/areas/especifica/${Number(espId)}`, payload);
+  return data;
+};

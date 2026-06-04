@@ -1,15 +1,12 @@
 <template>
   <div class="admin-areas-page">
     <div class="admin-areas-container">
-      <header class="admin-areas-header">
-        <h1 class="admin-areas-title">Áreas de estudio</h1>
+      <header class="admin-areas-header ">
+        <h3 class="admin-areas-title titulo-principal"  >ÁREAS DE ESTUDIO</h3>
         <p>Gestiona áreas de estudio y áreas específicas.</p>
       </header>
 
-      <div v-if="errorMsg" class="alert-banner alert-error">
-        {{ errorMsg }}
-      </div>
-
+     
       <section class="admin-section">
         <div class="section-title-row">
           <div>
@@ -74,6 +71,16 @@
                 type="button"
               >
                 {{ Number(areaSeleccionada) === Number(area.id) ? "Seleccionada" : "Ver específicas" }}
+              </button>
+
+              <button
+                class="btn-mini btn-edit"
+                @click="editarArea(area)"
+                :disabled="loadingAreas"
+                type="button"
+                title="Modificar nombre"
+              >
+                Modificar
               </button>
 
               <button
@@ -175,6 +182,16 @@
 
             <div class="card-actions card-actions-footer-left">
               <button
+                class="btn-mini btn-edit"
+                @click="editarSubarea(sub)"
+                :disabled="loadingSubareas"
+                type="button"
+                title="Modificar nombre"
+              >
+                Modificar
+              </button>
+
+              <button
                 class="btn-mini btn-delete"
                 @click="eliminarSubarea(sub.id)"
                 :disabled="loadingSubareas"
@@ -203,6 +220,8 @@ import {
   crearAreaEspecificaFachada,
   eliminarAreaFachada,
   eliminarAreaEspecificaFachada,
+  actualizarAreaFachada,
+  actualizarAreaEspecificaFachada,
 } from "../client/AreasClient.js";
 
 const nuevaArea = ref("");
@@ -392,6 +411,28 @@ const agregarArea = async () => {
   }
 };
 
+const editarArea = async (area) => {
+  errorMsg.value = "";
+
+  const actual = String(area?.nombre || "").trim();
+  const nuevo = window.prompt("Modificar nombre del área de estudio:", actual);
+
+  if (nuevo === null) return;
+
+  const nombre = String(nuevo || "").trim();
+  if (!nombre || nombre === actual) return;
+
+  loadingAreas.value = true;
+  try {
+    await actualizarAreaFachada(Number(area.id), { nombre });
+    await refrescarVista();
+  } catch (error) {
+    errorMsg.value = obtenerMensajeError(error, "No se pudo modificar el área.");
+  } finally {
+    loadingAreas.value = false;
+  }
+};
+
 const eliminarArea = async (areaId) => {
   errorMsg.value = "";
   loadingAreas.value = true;
@@ -431,6 +472,28 @@ const agregarSubarea = async () => {
     errorMsg.value = obtenerMensajeError(error, "No se pudo crear el área específica.");
   } finally {
     await refrescarVista();
+    loadingSubareas.value = false;
+  }
+};
+
+const editarSubarea = async (subarea) => {
+  errorMsg.value = "";
+
+  const actual = String(subarea?.nombre || "").trim();
+  const nuevo = window.prompt("Modificar nombre del área específica:", actual);
+
+  if (nuevo === null) return;
+
+  const nombre = String(nuevo || "").trim();
+  if (!nombre || nombre === actual) return;
+
+  loadingSubareas.value = true;
+  try {
+    await actualizarAreaEspecificaFachada(Number(subarea.id), { nombre });
+    await refrescarVista();
+  } catch (error) {
+    errorMsg.value = obtenerMensajeError(error, "No se pudo modificar el área específica.");
+  } finally {
     loadingSubareas.value = false;
   }
 };
@@ -804,6 +867,20 @@ onBeforeUnmount(() => {
   background: #ffffff;
   color: #084771;
   border-color: rgba(0, 118, 189, 0.18);
+}
+
+.btn-edit {
+  min-width: 38px;
+  background: #ffffff;
+  color: #084771;
+  border-color: rgba(0, 118, 189, 0.22);
+  box-shadow: none;
+  font-size: 0.95rem;
+}
+
+.btn-edit:hover {
+  background: rgba(0, 118, 189, 0.08);
+  border-color: rgba(0, 118, 189, 0.34);
 }
 
 .btn-delete {

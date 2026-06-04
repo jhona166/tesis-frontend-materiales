@@ -1,7 +1,6 @@
 <template>
-  <!-- Botón hamburguesa (solo PC/laptop) -->
   <button
-    v-if="mostrar && esPC"
+    v-if="mostrar && !menuAbierto"
     class="menu-btn"
     @click="toggleMenu"
     aria-label="Abrir menú"
@@ -9,20 +8,37 @@
     ☰
   </button>
 
-  <!-- Overlay (solo PC/laptop) -->
   <div
-    v-if="mostrar && menuAbierto && esPC"
+    v-if="mostrar && menuAbierto"
     class="overlay"
     @click="cerrarMenu"
   ></div>
 
-  <!-- Menú Lateral (solo PC/laptop) -->
   <aside
-    v-if="mostrar && esPC"
+    v-if="mostrar"
     :class="['sidebar', { open: menuAbierto }]"
     aria-label="Menú lateral"
   >
-    <div class="sidebar-inner">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <img class="brand-icon-img" src="../image/selloFiq.png" alt="FIQ" />
+
+        <div class="brand-text">
+          <span class="brand-title">UCE</span>
+          <span class="brand-subtitle">Materiales</span>
+        </div>
+      </div>
+
+      <button class="close-btn" @click="cerrarMenu">
+        ×
+      </button>
+    </div>
+
+    <div class="sidebar-body">
+      <p class="sidebar-section-title">
+        {{ esAdmin ? "Administrador" : (esProfesor ? "Docente" : "Portal Estudiante") }}
+      </p>
+
       <nav class="menu-content">
         <router-link
           v-for="(l, idx) in links"
@@ -30,15 +46,17 @@
           :to="l.to"
           @click="cerrarMenu"
         >
-          {{ l.label }}
+          <span class="menu-icon">{{ iconoMenu(l.label) }}</span>
+          <span>{{ l.label }}</span>
         </router-link>
       </nav>
+    </div>
 
-      <div class="logout-zone">
-        <button class="logout-btn" @click="cerrarSesion">
-          Cerrar sesión
-        </button>
-      </div>
+    <div class="logout-zone">
+      <button class="logout-btn" @click="cerrarSesion">
+        <span class="logout-icon">↪</span>
+        <span>Cerrar sesión</span>
+      </button>
     </div>
   </aside>
 </template>
@@ -55,11 +73,11 @@ const route = useRoute();
 const menuAbierto = ref(false);
 const rolRef = ref("");
 
-const BP = 900; // laptops + PC
+const BP = 900;
 const esPC = ref(window.innerWidth >= BP);
 
-/**Mapeo robusto (igual que el router) */
 const norm = (v) => (v ?? "").toString().trim().toUpperCase();
+
 const mapearRol = (rol) => {
   const r = norm(rol);
 
@@ -75,35 +93,32 @@ const syncRol = () => {
   rolRef.value = mapearRol(getRolSesion());
 };
 
-const esProfesor = computed(() => ["PROFESOR"].includes(rolRef.value));
-const esAdmin = computed(() => ["ADMIN"].includes(rolRef.value));
+const esProfesor = computed(() => rolRef.value === "PROFESOR");
+const esAdmin = computed(() => rolRef.value === "ADMIN");
 const mostrar = computed(() => !!route.meta?.requiresAuth && sesionActiva());
 
-/**  Rutas libreria digital*/
 const links = computed(() => {
   if (esProfesor.value) {
     return [
-      
       { label: "Administración Preguntas", to: "/profesor/preguntas" },
       { label: "Panel Profesor", to: "/profesor" },
       { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
       { label: "Administrar Áreas", to: "/admin/areas" },
-      
-    ];
-  } if (esAdmin.value) {
-    return [
-      
-      { label: "Administración Profesores", to: "/admin/profesores" },
-      { label: "Administración Materias", to: "/admin/materias" },
-      { label: "Panel Profesor", to: "/profesor" },
-      { label: "Administración Preguntas", to: "/profesor/preguntas" },
-      { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
-      { label: "Administrar Áreas", to: "/admin/areas" },
-      { label: "Panel IA - Persistencia", to: "/admin/ia-persistencia" },
-
-    
     ];
   }
+
+  if (esAdmin.value) {
+    return [
+      { label: "Administración Docentes", to: "/admin/profesores" },
+      { label: "Administración Materias", to: "/admin/materias" },
+      { label: "Panel Docente", to: "/profesor" },
+      { label: "Administración Preguntas", to: "/profesor/preguntas" },
+      { label: "Banco de Preguntas", to: "/profesor/banco-preguntas" },
+      { label: "Administrar Áreas", to: "/admin/areas" },
+      { label: "Panel Admin", to: "/admin/ia-persistencia" },
+    ];
+  }
+
   return [
     { label: "Inicio", to: "/home" },
     { label: "Ruta de aprendizaje", to: "/ruta-aprendizaje" },
@@ -112,9 +127,24 @@ const links = computed(() => {
   ];
 });
 
+const iconoMenu = (label) => {
+  const texto = norm(label);
+
+  if (texto.includes("INICIO")) return "⌂";
+  if (texto.includes("RUTA")) return "↔";
+  if (texto.includes("HISTORIAL")) return "↺";
+  if (texto.includes("BANCO")) return "□";
+  if (texto.includes("PREGUNTAS")) return "✎";
+  if (texto.includes("PROFESOR")) return "●";
+  if (texto.includes("MATERIAS")) return "▤";
+  if (texto.includes("ÁREAS") || texto.includes("AREAS")) return "◎";
+  if (texto.includes("ADMINISTRACIÓN") || texto.includes("ADMINISTRACION")) return "⚙";
+
+  return "•";
+};
+
 const aplicarEmpuje = () => {
-  const activo = esPC.value && menuAbierto.value;
-  document.body.classList.toggle("has-sidebar-open", activo);
+  document.body.classList.toggle("has-sidebar-open", esPC.value && menuAbierto.value);
 };
 
 const toggleMenu = () => {
@@ -129,7 +159,6 @@ const cerrarMenu = () => {
 
 const onResize = () => {
   esPC.value = window.innerWidth >= BP;
-  if (!esPC.value) menuAbierto.value = false;
   aplicarEmpuje();
 };
 
@@ -137,7 +166,7 @@ watch(
   () => route.fullPath,
   () => {
     syncRol();
-    cerrarMenu(); //importante para quitar sidebar
+    cerrarMenu();
   },
   { immediate: true }
 );

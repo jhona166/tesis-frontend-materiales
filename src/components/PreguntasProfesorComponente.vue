@@ -1,10 +1,9 @@
 <template>
   <div class="preguntas-page">
-    <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
+    <div class="page-wrap">
+    <main  :class="{ 'with-sidebar': menuAbierto }">
       <div class="preguntas-container">
-        <h1 class="preguntas-titulo">Administrador de Preguntas</h1>
-
-
+        <h3 class="titulo-principal">ADMINISTRADOR DE PREGUNTAS</h3>
 
         <div class="form-grid">
           <div class="field-block field-full">
@@ -134,6 +133,7 @@
         <div v-else class="empty-text">Aún no generas preguntas.</div>
       </div>
     </main>
+  </div>
   </div>
 </template>
 

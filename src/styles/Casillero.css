@@ -26,7 +26,7 @@ body,
   --radius-sm: 12px;
 }
 
-/* ===== Layout general ===== */
+/******* Layout general ******/
 .page-wrap {
   width: 100%;
   min-height: 100vh;
@@ -54,7 +54,7 @@ body,
   overflow: visible;
 }
 
-/* ===== Empuje del sidebar ===== */
+/******* Empuje del sidebar *******/
 @media (min-width: 1024px) {
   .page-wrap.with-sidebar {
     margin-left: 280px;
@@ -69,7 +69,7 @@ body,
   }
 }
 
-/* ===== Títulos ===== */
+/******* Títulos *******/
 .titulo-principal {
   font-family: "Playfair Display SC", serif;
   font-weight: 500;
@@ -100,7 +100,7 @@ body,
   margin-top: 6px;
 }
 
-/* ===== Mensajes ===== */
+/******* Mensajes *******/
 .mensaje-error {
   padding: 0.85rem 1rem;
   border-radius: 14px;
@@ -119,7 +119,7 @@ body,
   margin: 1.2rem 0;
 }
 
-/* ===== Lista ===== */
+/******* Lista *******/
 .casillero-lista {
   list-style: none;
   margin: 0;
@@ -130,7 +130,7 @@ body,
   align-items: stretch;
 }
 
-/* ===== Cards ===== */
+/******* Cards *******/
 .card-item {
   background: var(--color-surface);
   border-radius: 18px;
@@ -175,7 +175,7 @@ body,
   justify-content: flex-end;
 }
 
-/* ===== Badges ===== */
+/******* Badges *******/
 .badge {
   font-size: 0.74rem;
   font-weight: 800;
@@ -201,7 +201,7 @@ body,
   white-space: nowrap;
 }
 
-/* ===== Texto ===== */
+/******* Texto *******/
 .titulo {
   margin: 0 0 0.42rem;
   font-size: 1rem;
@@ -224,7 +224,7 @@ body,
   line-height: 1.48;
 }
 
-/* ===== Acciones ===== */
+/******* Acciones *******/
 .acciones {
   margin-top: auto;
   display: flex;
@@ -233,7 +233,7 @@ body,
   flex-wrap: wrap;
 }
 
-/* ===== Botones ===== */
+/******* Botones *******/
 .btn {
   padding: 0.58rem 0.95rem;
   border-radius: 12px;
@@ -275,7 +275,7 @@ body,
   box-shadow: none;
 }
 
-/* ===== Botón sutil ===== */
+/******* Botón sutil *******/
 .btn-suave {
   background: #ffffff;
   color: #475569;
@@ -289,7 +289,7 @@ body,
   box-shadow: 0 8px 18px rgba(148, 163, 184, 0.14);
 }
 
-/* ===== Botón icono ===== */
+/******* Botón icono *******/
 .icon-link {
   border: 1px solid rgba(148, 163, 184, 0.28);
   background: rgba(248, 250, 252, 0.92);
@@ -315,7 +315,7 @@ body,
   box-shadow: 0 8px 16px rgba(0, 118, 189, 0.10);
 }
 
-/* ===== Responsive ===== */
+/******* Responsive *******/
 @media (max-width: 1024px) {
   .casillero-lista {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -4,8 +4,9 @@
 
     <section class="ia-content">
       <header class="ia-header">
-        <p>Monitoreo multiplataforma de Ollama, banco de preguntas y OpenAlex</p>
-        <h1>PANEL IA - PERSISTENCIA EN SERVIDOR</h1>
+       
+        <h3 class="titulo-principal" >PANEL DE ADMINISTRACIÓN</h3>
+         <p>Monitoreo multiplataforma de Ollama, banco de preguntas y OpenAlex</p>
       </header>
 
       <section class="ia-card">
@@ -431,6 +432,7 @@ export default {
 }
 
 .ia-header p {
+  
   text-align: left;
   margin: 0 0 8px;
   font-size: 14px;
@@ -438,7 +440,7 @@ export default {
 }
 
 .ia-header h1 {
-  margin: 0;
+  
   font-family: Georgia, "Times New Roman", serif;
   font-size: 24px;
   letter-spacing: 1px;
@@ -707,5 +709,9 @@ export default {
   .ia-header h1 {
     font-size: 19px;
   }
+}
+
+.ia-content {
+  margin-top: 35px !important;
 }
 </style>

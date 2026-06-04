@@ -1,12 +1,10 @@
 <template>
   <div class="admin-profesores-page">
     <header class="page-header">
-      <h3 class="titulo-principal profesor-titulo">Administración de Profesores</h3>
-      <p class="admin-subtitulo">
-        Profesores pendientes y activos.
-      </p>
-    </header>
+      <h3 class="titulo-principal profesor-titulo">ADMINISTRACIÓN DE DOCENTES</h3>
 
+    </header>
+    
     <section class="panel-admin">
       <div class="panel-top">
         <div class="panel-info-admin">
@@ -30,16 +28,16 @@
         <!-- PENDIENTES -->
         <div class="bloque-profesores">
           <div class="bloque-header">
-            <h2>Profesores pendientes</h2>
+            <h2>Docentes pendientes</h2>
             <span class="contador contador-pendientes">{{ pendientes.length }}</span>
           </div>
 
           <div v-if="loading && pendientes.length === 0" class="estado-vacio">
-            Cargando profesores pendientes...
+            Cargando docentes pendientes...
           </div>
 
           <div v-else-if="!loading && pendientes.length === 0" class="estado-vacio">
-            No hay profesores pendientes por aprobar.
+            No hay docentes pendientes por aprobar.
           </div>
 
           <div v-else class="tabla-wrap">
@@ -67,37 +65,24 @@
                   <td>{{ item.estado }}</td>
 
                   <td>
-                    <textarea
-                      v-model="comentariosPendientes[obtenerId(item)]"
-                      class="textarea-comentario-tabla"
-                      rows="2"
-                      placeholder="Escribe un comentario para la aprobación"
-                    ></textarea>
+                    <textarea v-model="comentariosPendientes[obtenerId(item)]" class="textarea-comentario-tabla"
+                      rows="2" placeholder="Escribe un comentario para la aprobación"></textarea>
                   </td>
 
                   <td>
                     <div class="acciones">
-                      <button
-                        class="btn-aprobar"
-                        @click="aprobarProfesor(item)"
-                        :disabled="procesandoId === obtenerId(item)"
-                      >
+                      <button class="btn-aprobar" @click="aprobarProfesor(item)"
+                        :disabled="procesandoId === obtenerId(item)">
                         {{ procesandoId === obtenerId(item) ? "Procesando..." : "Aprobar" }}
                       </button>
 
-                      <button
-                        class="btn-rechazar"
-                        @click="abrirRechazo(item)"
-                        :disabled="procesandoId === obtenerId(item)"
-                      >
+                      <button class="btn-rechazar" @click="abrirRechazo(item)"
+                        :disabled="procesandoId === obtenerId(item)">
                         Rechazar
                       </button>
 
-                      <button
-                        class="btn-eliminar"
-                        @click="eliminarProfesor(item)"
-                        :disabled="procesandoId === obtenerId(item)"
-                      >
+                      <button class="btn-eliminar" @click="eliminarProfesor(item)"
+                        :disabled="procesandoId === obtenerId(item)">
                         Eliminar
                       </button>
                     </div>
@@ -111,16 +96,16 @@
         <!-- ACTIVOS -->
         <div class="bloque-profesores">
           <div class="bloque-header">
-            <h2>Profesores activos</h2>
+            <h2>Docentes activos</h2>
             <span class="contador contador-activos">{{ activos.length }}</span>
           </div>
 
           <div v-if="loading && activos.length === 0" class="estado-vacio">
-            Cargando profesores activos...
+            Cargando docentes activos...
           </div>
 
           <div v-else-if="!loading && activos.length === 0" class="estado-vacio">
-            No hay profesores activos para mostrar.
+            No hay docentes activos para mostrar.
           </div>
 
           <div v-else class="tabla-wrap">
@@ -151,11 +136,8 @@
                   <td>{{ item.comentario || "-" }}</td>
                   <td>
                     <div class="acciones">
-                      <button
-                        class="btn-eliminar"
-                        @click="eliminarProfesor(item)"
-                        :disabled="procesandoId === obtenerId(item)"
-                      >
+                      <button class="btn-eliminar" @click="eliminarProfesor(item)"
+                        :disabled="procesandoId === obtenerId(item)">
                         Eliminar
                       </button>
                     </div>
@@ -176,23 +158,15 @@
           <b>{{ profesorSeleccionado?.nombre }} {{ profesorSeleccionado?.apellido }}</b>.
         </p>
 
-        <textarea
-          v-model="motivoRechazo"
-          class="textarea-motivo"
-          rows="5"
-          placeholder="Ejemplo: No cumple con la información requerida."
-        ></textarea>
+        <textarea v-model="motivoRechazo" class="textarea-motivo" rows="5"
+          placeholder="Ejemplo: No cumple con la información requerida."></textarea>
 
         <div class="modal-acciones">
           <button class="btn-cancelar" @click="cerrarRechazo" :disabled="rechazando">
             Cancelar
           </button>
 
-          <button
-            class="btn-confirmar-rechazo"
-            @click="confirmarRechazo"
-            :disabled="rechazando"
-          >
+          <button class="btn-confirmar-rechazo" @click="confirmarRechazo" :disabled="rechazando">
             {{ rechazando ? "Rechazando..." : "Confirmar rechazo" }}
           </button>
         </div>
@@ -475,7 +449,10 @@ export default {
 
 .page-header {
   max-width: 1200px;
-  margin: 0 auto 20px auto;
+  margin: 0 auto 29px auto;
+  align-items: center;
+  text-align: center;
+
 }
 
 .page-header h1 {
@@ -784,7 +761,7 @@ button:disabled {
 }
 
 .admin-subtitulo {
-  margin: 6px 0 14px;
+  margin: 38px 35px 14px;
   color: #334155;
   font-size: 1.12rem;
   font-weight: 700;

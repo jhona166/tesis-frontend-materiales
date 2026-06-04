@@ -4,7 +4,7 @@
       <div class="historial-container">
         <header class="historial-header">
 
-          <h1 class="titulo-principal historial-titulo">Historial</h1>
+          <h1 class="titulo-principal historial-titulo">HISTORIAL</h1>
         
         
         </header>

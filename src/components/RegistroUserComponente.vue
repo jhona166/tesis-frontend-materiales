@@ -267,7 +267,7 @@ const registrar = async () => {
       resp?.mensaje ||
       (form.value.tipoUsuario === "DOCENTE"
         ? "Registro enviado. Revisa tu correo y espera la aprobación del administrador."
-        : "Registro exitoso. Revisa tu correo para verificar la cuenta.");
+        : "Registro exitoso. Ingresa desde la página de inicio de sesión.");
 
     limpiarFormulario();
   } catch (e) {

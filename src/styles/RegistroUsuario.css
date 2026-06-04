@@ -1,6 +1,4 @@
-/* =========================
-   RESET GENERAL
-   ========================= */
+/**********Reset General ********/
 *,
 *::before,
 *::after {
@@ -21,9 +19,7 @@ body,
     "Helvetica Neue", Arial, sans-serif;
 }
 
-/* =========================
-   CONTENEDOR REGISTRO
-   ========================= */
+/***** Contenedor registro ********/
 .registro-container {
   min-height: 100vh;
   width: 100%;
@@ -34,9 +30,7 @@ body,
   background: #eaf4ff;
 }
 
-/* =========================
-   CARD REGISTRO
-   ========================= */
+/****** Card registro *****/
 .registro-card {
   width: min(470px, 92vw);
   background: rgba(255, 255, 255, 0.97);
@@ -51,9 +45,7 @@ body,
   gap: 12px;
 }
 
-/* =========================
-   TITULO
-   ========================= */
+/****** Titulo *****/
 .titulo,
 h2 {
   margin: 0 0 6px;
@@ -64,9 +56,7 @@ h2 {
   letter-spacing: 0.5px;
 }
 
-/* =========================
-   CAMPOS
-   ========================= */
+/****** Campos *****/
 .campo {
   width: 100%;
   display: grid;
@@ -81,9 +71,7 @@ h2 {
   letter-spacing: 0.2px;
 }
 
-/* =========================
-   INPUTS Y SELECTS
-   ========================= */
+/****** Imput y select *****/
 input,
 select {
   width: 100%;
@@ -109,9 +97,7 @@ select:focus {
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
-/* =========================
-   PASSWORD WRAP + OJO
-   ========================= */
+/****** Contrasenia *****/
 .input-wrap,
 .password-container {
   position: relative;
@@ -155,9 +141,7 @@ select:focus {
   fill: currentColor;
 }
 
-/* =========================
-   REGLAS DE CONTRASEÑA
-   ========================= */
+/****** Reglas de contraseña *****/
 .password-box {
   margin: 2px 0 2px;
   padding: 14px 16px;
@@ -190,9 +174,7 @@ select:focus {
   font-weight: 700;
 }
 
-/* =========================
-   MENSAJES
-   ========================= */
+/****** Mensajes *****/
 .error,
 .error-msg {
   margin: 0;
@@ -216,9 +198,7 @@ select:focus {
   font-weight: 700;
 }
 
-/* =========================
-   BOTON PRINCIPAL
-   ========================= */
+/****** Boton principal *****/
 .btn-principal {
   width: 100%;
   display: block;
@@ -250,9 +230,7 @@ select:focus {
   box-shadow: none;
 }
 
-/* =========================
-   TEXTO PEQUEÑO
-   ========================= */
+/****** Texto pequeño *****/
 .texto-pequeno {
   margin: 2px 0 0;
   text-align: center;
@@ -270,9 +248,7 @@ select:focus {
   text-decoration: underline;
 }
 
-/* =========================
-   TABLET / MOBILE
-   ========================= */
+/****** Tablet / Mobile *****/
 @media (max-width: 768px) {
   .registro-container {
     padding: 18px 12px 28px;
@@ -295,9 +271,7 @@ select:focus {
   }
 }
 
-/* =========================
-   PANTALLAS BAJAS
-   ========================= */
+/****** Pantalla normal *****/
 @media (max-height: 760px) {
   .registro-container {
     align-items: flex-start;

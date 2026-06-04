@@ -5,7 +5,7 @@
       <div class="ruta-container">
         <!-- HEADER -->
         <header class="home-header">
-          <h3 class="titulo-principal">Ruta de Aprendizaje</h3>
+          <h3 class="titulo-principal">RUTA DE APRENDIZAJE</h3>
         </header>
 
         <!-- CONTROLES -->

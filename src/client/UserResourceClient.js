@@ -12,7 +12,7 @@ const api = axios.create({
   },
 });
 
-// ✅ interceptor: agrega Authorization a esta instancia
+// interceptor: agrega Authorization a esta instancia
 api.interceptors.request.use(
   (config) => {
     const token = getTokenSesion();
@@ -25,7 +25,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ✅ si da 401, limpia sesión (opcional)
+//para 401, limpia sesión (opcional)
 api.interceptors.response.use(
   (resp) => resp,
   (error) => {
@@ -39,7 +39,7 @@ api.interceptors.response.use(
 // Helpers
 const normUpper = (v) => (v == null ? null : String(v).trim().toUpperCase());
 
-// ✅ Quita null/undefined para query params
+// Quita null/undefined para query params
 const cleanParams = (params = {}) => {
   const out = {};
   Object.entries(params).forEach(([k, v]) => {
@@ -48,7 +48,6 @@ const cleanParams = (params = {}) => {
   return out;
 };
 
-// ✅ POST correcto: backend espera UserResourceRequest
 export const guardarUserResourceFachada = async (payload) => {
   try {
     const body = {

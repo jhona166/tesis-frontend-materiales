@@ -2,7 +2,7 @@
   <div class="profesor-page">
     <main class="page-wrap">
       <div class="profesor-container">
-        <h3 class="titulo-principal profesor-titulo">Panel del Profesor</h3>
+        <h3 class="titulo-principal">PANEL DEL DOCENTE</h3>
 
         <p class="profesor-subtitulo">
           Actividad de los estudiantes en la plataforma:

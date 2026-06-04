@@ -3,7 +3,7 @@
     <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
       <div class="banco-container">
         <header class="banco-header">
-          <h3 class="banco-titulo">Banco de Preguntas</h3>
+          <h3 class="titulo-principal">BANCO DE PREGUNTAS</h3>
         </header>
 
         <div v-if="errorMsg" class="banco-error">
@@ -330,5 +330,17 @@ onMounted(async () => {
   .btn-answer-inline {
     width: 100%;
   }
+.titulo-principal {
+  font-family: "Playfair Display", serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-primary-dark);
+  position: relative;
+  display: inline-block;
+  margin-bottom: 2rem;
 }
+
+
+}
+
 </style>

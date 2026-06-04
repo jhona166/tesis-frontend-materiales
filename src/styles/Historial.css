@@ -1,4 +1,4 @@
-/* ===== Base ===== */
+/******* Base *******/
 html,
 body,
 #app {
@@ -27,7 +27,7 @@ body,
   --radius-sm: 12px;
 }
 
-/* ===== Layout general ===== */
+/******* Layout general *******/
 .page-wrap {
   width: 100%;
   min-height: 100vh;
@@ -56,7 +56,7 @@ body,
   overflow: visible;
 }
 
-/* ===== Empuje del sidebar ===== */
+/******* Empuje del sidebar *******/
 @media (min-width: 1024px) {
   .page-wrap.with-sidebar {
     margin-left: 280px;
@@ -71,7 +71,7 @@ body,
   }
 }
 
-/* ===== Títulos ===== */
+/******* Títulos *******/
 .titulo-principal {
   font-family: "Playfair Display SC", serif;
   font-weight: 400;
@@ -105,7 +105,7 @@ body,
   line-height: 1.5;
 }
 
-/* ===== Mensajes ===== */
+/******* Mensajes *******/
 .mensaje-error {
   padding: 0.85rem 1rem;
   border-radius: 14px;
@@ -123,7 +123,7 @@ body,
   margin: 1.2rem 0;
 }
 
-/* ===== Grupos ===== */
+/******* Grupos *******/
 .grupos-historial {
   display: flex;
   flex-direction: column;
@@ -152,7 +152,7 @@ body,
   backdrop-filter: blur(8px);
 }
 
-/* ===== Lista ===== */
+/******* Lista *******/
 .lista-historial {
   list-style: none;
   margin: 0;
@@ -163,7 +163,7 @@ body,
   align-items: stretch;
 }
 
-/* ===== Cards ===== */
+/******* Cards *******/
 .card-item {
   background: var(--color-surface);
   border-radius: 18px;
@@ -198,7 +198,7 @@ body,
   margin-bottom: 0.55rem;
 }
 
-/* ===== Badges ===== */
+/******* Badges *******/
 .badge {
   font-size: 0.74rem;
   font-weight: 800;
@@ -224,7 +224,7 @@ body,
   white-space: nowrap;
 }
 
-/* ===== Texto card ===== */
+/******* Texto card *******/
 .titulo {
   margin: 0 0 0.42rem;
   font-size: 1rem;
@@ -240,7 +240,7 @@ body,
   line-height: 1.5;
 }
 
-/* ===== Acciones ===== */
+/******* Acciones *******/
 .acciones {
   margin-top: auto;
   display: flex;
@@ -249,7 +249,7 @@ body,
   flex-wrap: wrap;
 }
 
-/* ===== Botones ===== */
+/******* Botones *******/
 .btn {
   border: 1px solid rgba(0, 118, 189, 0.24);
   outline: none;
@@ -292,7 +292,7 @@ body,
   box-shadow: none;
 }
 
-/* ===== Footer de la sección ===== */
+/******* Footer de la sección *******/
 .footer {
   margin-top: 2.1rem;
   padding-bottom: 2rem;
@@ -330,7 +330,7 @@ body,
   box-shadow: none;
 }
 
-/* ===== Responsive ===== */
+/******* Responsive *******/
 @media (max-width: 1024px) {
   .lista-historial {
     grid-template-columns: repeat(2, minmax(0, 1fr));

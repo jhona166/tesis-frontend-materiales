@@ -1,177 +1,303 @@
 /* src/styles/Sidebar.css */
 
-/* ✅ Solo laptops/PC (no celular) */
-@media (min-width: 900px) {
-  :root {
-    --sidebar-w: clamp(240px, 22vw, 300px);
-  }
+:root {
+  --sidebar-w: 275px;
 }
 
-/* ================================
-   BOTÓN HAMBURGUESA
-================================ */
-.app-menu-btn {
-  position: fixed;
-  top: 14px;
-  left: 14px;
-  z-index: 1800;
+/* Botón hamburguesa */
+.menu-btn,
+.sidebar-menu-btn {
+  position: fixed !important;
+  top: 13px !important;
+  left: 18px !important;
+  z-index: 3000 !important;
 
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 42px !important;
+  height: 42px !important;
 
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  cursor: pointer;
-
-  font-size: 18px;
-  font-weight: 900;
-
-  /* ✅ mismo tono del sidebar (coherente) */
-  background: rgba(11, 31, 44, 0.92);
-  color: #fff;
-
-  display: none;
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  line-height: 1;
 
-  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.30);
+  border: none !important;
+  border-radius: 12px !important;
+
+  background: #082b3f !important;
+  color: #ffffff !important;
+
+  font-size: 26px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+
+  padding: 0 !important;
+  box-shadow: 0 10px 24px rgba(8, 71, 113, 0.25) !important;
 }
 
-@media (min-width: 900px) {
-  .app-menu-btn { display: flex; }
+/* Overlay */
+.overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1400 !important;
+  background: rgba(0, 0, 0, 0.38) !important;
 }
 
-/* ================================
-   OVERLAY
-================================ */
-.app-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
+/* Sidebar */
+.sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
 
-  background: rgba(2, 6, 23, 0.28);
-  backdrop-filter: blur(0.8px);
-}
+  width: var(--sidebar-w, 275px) !important;
+  height: 100vh !important;
+  z-index: 1500 !important;
 
-/* ================================
-   SIDEBAR
-================================ */
-.app-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100dvh;
-  z-index: 1150;
-
-  width: var(--sidebar-w, 280px);
+  background: #0b4d6f !important;
+  color: #ffffff !important;
 
   transform: translateX(-100%);
   transition: transform 0.25s ease;
 
-  /* ✅ Azul oscuro elegante + leve acento */
-  background: linear-gradient(180deg, #0b1f2c 0%, #081722 100%);
-  color: #e5e7eb;
-
-  padding-top: 70px;
-
-  box-shadow: 14px 0 40px rgba(2, 6, 23, 0.35);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-
-  display: block;
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.25);
+  overflow: hidden !important;
 }
 
-.app-sidebar.open { transform: translateX(0); }
+.sidebar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
 
-/* Contenedor interno */
-.sidebar-inner {
-  height: calc(100dvh - 70px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  width: 100%;
+  height: 76px;
+
+  background: #082b3f !important;
+  z-index: 0;
 }
 
-/* Menú con scroll */
+.sidebar.open {
+  transform: translateX(0) !important;
+}
+
+/* Header */
+.sidebar-header {
+  position: relative !important;
+  z-index: 2 !important;
+
+  height: 76px !important;
+  padding: 30px 14px 8px 14px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+
+/* Logo */
+.brand-box {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.brand-icon-img {
+  width: 38px !important;
+  height: 38px !important;
+
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+
+  background: #ffffff !important;
+}
+
+.brand-text {
+  display: flex !important;
+  flex-direction: column !important;
+  line-height: 1.05 !important;
+}
+
+.brand-title {
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+}
+
+.brand-subtitle {
+  margin-top: 3px !important;
+
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: #00f2ff !important;
+  letter-spacing: 0.2em !important;
+}
+
+/* Cerrar sidebar */
+.close-btn {
+  width: 32px !important;
+  height: 32px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  font-size: 28px !important;
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+
+  cursor: pointer !important;
+}
+
+.close-btn:hover {
+  color: #00f2ff !important;
+}
+
+/* Cuerpo */
+.sidebar-body {
+  position: relative !important;
+  z-index: 2 !important;
+
+  height: calc(100vh - 76px - 76px) !important;
+  overflow-y: auto !important;
+
+  padding: 22px 8px 12px 8px !important;
+  box-sizing: border-box !important;
+
+  background: #0b4d6f !important;
+}
+
+/* Título */
+.sidebar-section-title {
+  margin: 0 0 14px 10px !important;
+
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.25em !important;
+
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Links */
 .menu-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
 }
 
-/* ================================
-   LINKS
-================================ */
 .menu-content a {
-  color: rgba(229, 231, 235, 0.95);
-  text-decoration: none;
-  font-weight: 800;
+  position: relative !important;
 
-  padding: 12px 14px;
-  border-radius: 12px;
+  min-height: 54px !important;
+  padding: 0 18px !important;
 
-  /* ✅ glass más limpio */
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
 
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  border-radius: 10px !important;
+  text-decoration: none !important;
+  color: #ffffff !important;
+
+  font-size: 15px !important;
+  font-weight: 800 !important;
+
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
 .menu-content a:hover {
-  /* ✅ hover alineado al color #758BFD */
-  background: rgba(117, 139, 253, 0.14);
-  border-color: rgba(117, 139, 253, 0.22);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Activo (más marcado, sin exagerar) */
 .menu-content a.router-link-active {
-  background: rgba(117, 139, 253, 0.22);
-  border-color: rgba(117, 139, 253, 0.35);
-  outline: 1px solid rgba(117, 139, 253, 0.22);
+  background: rgba(255, 255, 255, 0.18) !important;
 }
 
-/* ================================
-   ZONA INFERIOR
-================================ */
+.menu-content a.router-link-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+
+  width: 4px;
+  height: 56%;
+
+  background: #00f2ff;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 0 0 10px rgba(0, 242, 255, 0.9);
+}
+
+/* Iconos */
+.menu-icon {
+  width: 22px !important;
+  min-width: 22px !important;
+
+  display: flex !important;
+  justify-content: center !important;
+
+  color: #ffffff !important;
+}
+
+/* Cerrar sesión */
 .logout-zone {
-  padding: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  position: absolute !important;
+  bottom: 10px !important;
+  left: 10px !important;
+  right: 10px !important;
+  z-index: 3 !important;
 }
 
-/* Botón cerrar sesión (mismo acento) */
 .logout-btn {
-  width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  cursor: pointer;
+  width: 100% !important;
+  height: 46px !important;
 
-  padding: 12px 14px;
-  border-radius: 12px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
 
-  font-weight: 900;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
 
-  /* ✅ MISMO color que los links */
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(229, 231, 235, 0.95);
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: white !important;
 
-  box-shadow: none;
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
 }
 
 .logout-btn:hover {
-  background: rgba(117, 139, 253, 0.14);
-  border-color: rgba(117, 139, 253, 0.22);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* Responsive */
-@media (max-width: 480px) {
-  .app-sidebar {
-    width: 82vw;
-    max-width: 320px;
+.logout-icon {
+  font-size: 15px !important;
+}
+
+/* Celular */
+@media (max-width: 899px) {
+  :root {
+    --sidebar-w: 82vw;
+  }
+
+  .sidebar {
+    max-width: 310px !important;
+  }
+
+  .sidebar-body {
+    height: calc(100vh - 76px - 82px) !important;
+    padding-bottom: 18px !important;
+  }
+
+  .logout-zone {
+    bottom: 18px !important;
+  }
+
+  .logout-btn {
+    height: 50px !important;
+    font-size: 14px !important;
   }
 }

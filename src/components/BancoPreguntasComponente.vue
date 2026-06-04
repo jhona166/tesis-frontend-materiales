@@ -3,7 +3,7 @@
     <main class="page-wrap" :class="{ 'with-sidebar': menuAbierto }">
       <div class="banco-container">
         <header class="banco-header">
-          <h3 class="banco-titulo">Banco de Preguntas</h3>
+          <h3 class="titulo-principal">BANCO DE PREGUNTAS</h3>
         </header>
 
         <div v-if="errorMsg" class="banco-error">
@@ -66,7 +66,6 @@
                   Editar
                 </button>
 
-              
                 <button
                   @click="eliminar(b.id)"
                   :disabled="borrandoIds.has(String(b.id))"
@@ -165,52 +164,6 @@
             </div>
           </div>
         </div>
-
-        <div v-if="respuestaOpen" class="modal-overlay" @click.self="cerrarResponder">
-          <div class="modal">
-            <h3 class="modal-title">Responder pregunta #{{ respuestaForm.id }}</h3>
-
-            <div class="modal-grid">
-              <div class="full-col">
-                <label class="label-base"><b>Tema</b></label>
-                <input :value="respuestaForm.tema" class="input-base" disabled />
-              </div>
-
-              <div class="full-col">
-                <label class="label-base"><b>Enunciado</b></label>
-                <textarea :value="respuestaForm.enunciado" class="input-base textarea-base" rows="4" disabled></textarea>
-              </div>
-
-              <div class="full-col">
-                <label class="label-base"><b>Respuesta</b></label>
-                <textarea
-                  v-model="respuestaForm.respuesta"
-                  class="input-base textarea-base"
-                  rows="5"
-                  placeholder="Escribe la respuesta"
-                ></textarea>
-              </div>
-            </div>
-
-            <div class="modal-actions">
-              <button @click="cerrarResponder" class="btn-base btn-light">
-                Cancelar
-              </button>
-
-              <button
-                @click="guardarRespuesta"
-                :class="['btn-base', 'btn-primary', { 'btn-loading': savingRespuesta }]"
-                :disabled="savingRespuesta"
-              >
-                <span v-if="savingRespuesta" class="typing">
-                  <span class="typing-text">Guardando</span>
-                  <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                </span>
-                <span v-else>Guardar respuesta</span>
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </main>
   </div>
@@ -223,6 +176,7 @@ import {
   eliminarPreguntaBancoFachada,
   actualizarPreguntaBancoFachada
 } from "../client/PreguntasBancoClient.js";
+
 import "../styles/Global.css";
 import "../styles/BancoPreguntas.css";
 
@@ -237,24 +191,12 @@ const borrandoIds = ref(new Set());
 
 const editOpen = ref(false);
 const savingEdit = ref(false);
+
 const edit = ref({
   id: null,
   tema: "",
   nivel: "intermedio",
   tipo: "desarrollo",
-  enunciado: "",
-  respuesta: null,
-  areaId: null,
-  espId: null
-});
-
-const respuestaOpen = ref(false);
-const savingRespuesta = ref(false);
-const respuestaForm = ref({
-  id: null,
-  tema: "",
-  nivel: "",
-  tipo: "",
   enunciado: "",
   respuesta: null,
   areaId: null,
@@ -313,6 +255,7 @@ const filtradas = computed(() => {
 
 const fmtFecha = (v) => {
   if (!v) return "-";
+
   try {
     const d = new Date(v);
     return d.toLocaleString("es-EC", {
@@ -342,6 +285,7 @@ const limpiarRespuesta = (valor) => {
 const buscarBanco = async () => {
   loadingBanco.value = true;
   errorMsg.value = "";
+
   try {
     const data = await listarPreguntasBancoFachada({});
     banco.value = Array.isArray(data) ? data : [];
@@ -379,6 +323,7 @@ const abrirEditar = (b) => {
     areaId: b.areaId ?? null,
     espId: b.espId ?? null,
   };
+
   editOpen.value = true;
 };
 
@@ -388,6 +333,7 @@ const cerrarEditar = () => {
 
 const guardarEdicion = async () => {
   savingEdit.value = true;
+
   try {
     await actualizarPreguntaBancoFachada(edit.value.id, {
       tema: edit.value.tema,
@@ -398,51 +344,13 @@ const guardarEdicion = async () => {
       areaId: edit.value.areaId,
       espId: edit.value.espId,
     });
+
     editOpen.value = false;
     await buscarBanco();
   } catch (e) {
     errorMsg.value = errText(e);
   } finally {
     savingEdit.value = false;
-  }
-};
-
-const abrirResponder = (b) => {
-  respuestaForm.value = {
-    id: b.id,
-    tema: b.tema,
-    nivel: b.nivel,
-    tipo: b.tipo,
-    enunciado: b.enunciado,
-    respuesta: b.respuesta ?? null,
-    areaId: b.areaId ?? null,
-    espId: b.espId ?? null,
-  };
-  respuestaOpen.value = true;
-};
-
-const cerrarResponder = () => {
-  respuestaOpen.value = false;
-};
-
-const guardarRespuesta = async () => {
-  savingRespuesta.value = true;
-  try {
-    await actualizarPreguntaBancoFachada(respuestaForm.value.id, {
-      tema: respuestaForm.value.tema,
-      nivel: respuestaForm.value.nivel,
-      tipo: respuestaForm.value.tipo,
-      enunciado: respuestaForm.value.enunciado,
-      respuesta: limpiarRespuesta(respuestaForm.value.respuesta),
-      areaId: respuestaForm.value.areaId,
-      espId: respuestaForm.value.espId,
-    });
-    respuestaOpen.value = false;
-    await buscarBanco();
-  } catch (e) {
-    errorMsg.value = errText(e);
-  } finally {
-    savingRespuesta.value = false;
   }
 };
 

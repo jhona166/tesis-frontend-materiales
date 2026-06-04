@@ -80,15 +80,28 @@
 
         <div class="action-row">
           <button
-            @click="generar"
+            @click="generarNormal"
             :disabled="loadingGen"
-            :class="['btn-base', 'btn-primary', { 'btn-loading': loadingGen }]"
+            :class="['btn-base', 'btn-primary', { 'btn-loading': loadingGen && modoGeneracion === 'normal' }]"
           >
-            <span v-if="loadingGen" class="typing">
+            <span v-if="loadingGen && modoGeneracion === 'normal'" class="typing">
               <span class="typing-text">Generando</span>
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             </span>
             <span v-else>Generar preguntas</span>
+          </button>
+
+          <button
+            @click="generarRapido"
+            :disabled="loadingGen"
+            :class="['btn-base', 'btn-rapido', { 'btn-loading': loadingGen && modoGeneracion === 'rapido' }]"
+            type="button"
+          >
+            <span v-if="loadingGen && modoGeneracion === 'rapido'" class="typing">
+              <span class="typing-text">Generando rápido</span>
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </span>
+            <span v-else>Generar rápido</span>
           </button>
 
           <button @click="crearPreguntaManual" class="btn-base btn-secondary" type="button">
@@ -221,6 +234,7 @@ const tipo = ref("desarrollo");
 const cantidad = ref(CANTIDAD_DEFAULT);
 
 const loadingGen = ref(false);
+const modoGeneracion = ref("normal");
 const preguntas = ref([]);
 const raw = ref(null);
 
@@ -243,21 +257,10 @@ const errText = (e) => {
   const status = e?.response?.status;
   const data = e?.response?.data;
 
-  if (typeof data === "string" && data.trim()) {
-    return `HTTP ${status || "?"}: ${data}`;
-  }
-
-  if (data?.mensaje) {
-    return `HTTP ${status || "?"}: ${data.mensaje}`;
-  }
-
-  if (data?.message) {
-    return `HTTP ${status || "?"}: ${data.message}`;
-  }
-
-  if (data?.error) {
-    return `HTTP ${status || "?"}: ${data.error}`;
-  }
+  if (typeof data === "string" && data.trim()) return `HTTP ${status || "?"}: ${data}`;
+  if (data?.mensaje) return `HTTP ${status || "?"}: ${data.mensaje}`;
+  if (data?.message) return `HTTP ${status || "?"}: ${data.message}`;
+  if (data?.error) return `HTTP ${status || "?"}: ${data.error}`;
 
   return e?.message || "Ocurrió un error inesperado.";
 };
@@ -429,9 +432,7 @@ const extraerObjetosJson = (texto) => {
       continue;
     }
 
-    if (depth > 0) {
-      buffer += ch;
-    }
+    if (depth > 0) buffer += ch;
   }
 
   return objetos;
@@ -609,7 +610,7 @@ const renumerarPreguntas = (lista) => {
   }));
 };
 
-const generarLote = async (cantidadSolicitada) => {
+const generarLote = async (cantidadSolicitada, modo = "normal") => {
   const resp = await generarPreguntasFachada({
     tema: String(tema.value || "").trim(),
     nivel: nivel.value,
@@ -618,6 +619,11 @@ const generarLote = async (cantidadSolicitada) => {
     areaId: areaId.value,
     espId: espId.value,
     incluirRespuestas: true,
+    modoRapido: modo === "rapido",
+    instruccionRapida:
+      modo === "rapido"
+        ? "Genera preguntas breves, claras y directas. Evita explicaciones largas."
+        : null,
   });
 
   return {
@@ -631,10 +637,19 @@ const generarLote = async (cantidadSolicitada) => {
   };
 };
 
-const generar = async () => {
+const generarNormal = async () => {
+  await generar("normal");
+};
+
+const generarRapido = async () => {
+  await generar("rapido");
+};
+
+const generar = async (modo = "normal") => {
   errorMsg.value = "";
   raw.value = null;
   preguntas.value = [];
+  modoGeneracion.value = modo;
 
   if (!tema.value.trim()) {
     errorMsg.value = "Ingresa un tema para continuar.";
@@ -650,12 +665,13 @@ const generar = async () => {
   try {
     let acumuladas = [];
     const rawPartes = [];
+    const maxIntentos = modo === "rapido" ? 1 : MAX_INTENTOS_GENERACION;
 
-    for (let intento = 1; intento <= MAX_INTENTOS_GENERACION; intento++) {
+    for (let intento = 1; intento <= maxIntentos; intento++) {
       const faltantes = cantidadDeseada - acumuladas.length;
       if (faltantes <= 0) break;
 
-      const lote = await generarLote(faltantes);
+      const lote = await generarLote(faltantes, modo);
 
       if (lote.rawTexto) rawPartes.push(lote.rawTexto);
 
@@ -672,13 +688,16 @@ const generar = async () => {
 
     await registrarInteraccionIa({
       modulo: "PREGUNTAS",
-      tipo: "Generación de preguntas estudiante",
+      tipo:
+        modo === "rapido"
+          ? "Generación rápida de preguntas estudiante"
+          : "Generación de preguntas estudiante",
       tiempoAsistenteMs: 0,
       tiempoPreguntasMs: Math.round(finPreguntas - inicioPreguntas),
       tiempoOpenalexMs: 0,
       cantidadPreguntas: preguntas.value.length,
       cantidadResultados: 0,
-      detalle: `Generación de preguntas para estudiante. Tema: ${tema.value}. Preguntas obtenidas: ${preguntas.value.length}`,
+      detalle: `Modo ${modo}. Tema: ${tema.value}. Preguntas obtenidas: ${preguntas.value.length}`,
     }).catch((e) => {
       console.error("No se pudo registrar generación de preguntas:", e);
     });
@@ -695,6 +714,7 @@ const generar = async () => {
     errorMsg.value = errText(e);
   } finally {
     loadingGen.value = false;
+    modoGeneracion.value = "normal";
   }
 };
 
@@ -837,20 +857,25 @@ onMounted(async () => {
   background: #1d4ed8 !important;
 }
 
-@media (max-width: 800px) {
-  .question-inline-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .acciones-pregunta {
-    align-items: stretch;
-    width: 100%;
-  }
-
-
-
+.btn-rapido {
+  background: #0ea5e9 !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 10px 18px rgba(14, 165, 233, 0.18);
 }
+
+.btn-rapido:hover:not(:disabled) {
+  background: #0284c7 !important;
+}
+
+.btn-rapido:disabled {
+  background: #9ca3af !important;
+  color: #ffffff !important;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.85;
+}
+
 .acciones-pregunta .btn-base {
   width: 170px;
   min-width: 170px;
@@ -861,4 +886,15 @@ onMounted(async () => {
   text-align: center;
 }
 
+@media (max-width: 800px) {
+  .question-inline-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acciones-pregunta {
+    align-items: stretch;
+    width: 100%;
+  }
+}
 </style>
